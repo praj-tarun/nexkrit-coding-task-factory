@@ -37,7 +37,7 @@ Not saved as a document: the chat itself. Its conclusions are in the files above
 | Model and spend | OpenAI, through the owner's key; cap 2 US dollars, enforced in code. Spend is in §6. |
 | Own tests | 63, all passing; 17 of them run real containers. |
 | Reviewer findings | Fed into the roles' instructions, never into a task (an edit to a task would be a manual edit). The reviewers' wrong implementations for the django-oscar task are kept in `workspace/audit-oscar-prefdefaults/` as material for the wrong-version grid. |
-| Version control | Not a Git repository yet (waiting for the owner's go-ahead). |
+| Version control | Git repository since 21 Nov, pushed to a **private** GitHub repository (`nexkrit-coding-task-factory`). It must be made public before the submission. Generated tasks under `output/` are committed; working copies, transcripts and logs are not. |
 | Container runtime | Working since 21 Nov. Every state runs in a Docker container; the code needs only the `docker` command, so it runs the same on a developer machine, in GitHub Codespaces and in GitHub Actions. |
 | Repositories | Trial finished, see §3. Working choice: django-oscar (main), Spring PetClinic (second), Flask's tutorial app (fast fixture). |
 | Task interface | No official specification in hand. We use the package layout from the explainer and keep it Harbor-compatible. See [HACKATHON.md §4](HACKATHON.md). |
@@ -88,7 +88,7 @@ What django-oscar costs us:
 | # | Item | When |
 |---|---|---|
 | 1 | *(a local set-up item, kept out of the repository)* | |
-| 2 | Go-ahead for a Git repository and first commit | Now: about 4,000 lines of code and tests have no history or backup |
+| 2 | ~~Go-ahead for a Git repository and first commit~~ Done 21 Nov (private repository). Still to do: make it public | Before 5 Dec |
 | 3 | ~~A model API key~~ Done 21 Nov (OpenAI key, in the local `.env`) | |
 | 4 | ~~A spending cap~~ Done 21 Nov: 2 US dollars. Optional: also set a monthly budget on the provider's dashboard, since the cap in code only guards calls made by this project | |
 | 7 | Review the two accepted tasks and their panel briefs (`review/panel.md` in each folder under `output/tasks/`): ship as is, ship with a marked manual edit, or regenerate after the wrong-version grid exists | Before 27 Nov, with item 6 |

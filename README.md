@@ -89,7 +89,7 @@ src/task_factory/
 recipes/                   # one TOML file per target repository
 examples/handwritten/      # hand-written task used to exercise the checker
 ledger/                    # ledger.jsonl: every model call and its cost
-output/                    # generated packages: tasks/ and rejected/ (not committed yet)
+output/                    # generated packages: tasks/ (accepted) and rejected/, each with its evidence
 config/factory.example.toml
 docs/                      # hackathon brief, research, decisions, status
 tests/                     # unit tests, plus container tests on the Flask tutorial app
