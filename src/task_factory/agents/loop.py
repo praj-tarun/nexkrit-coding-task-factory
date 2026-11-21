@@ -10,7 +10,7 @@ import time
 from dataclasses import dataclass, field
 
 from ..ledger import Budget, BudgetExceeded, Ledger
-from ..llm.client import Message, ModelClient, ModelError, Usage
+from ..llm.client import Message, ModelClient, ModelError, Reply, Usage
 from .tools import Toolbox
 
 RETRY_WAIT_S = 5
@@ -27,6 +27,36 @@ class AgentResult:
     messages: list[Message] = field(default_factory=list)
 
 
+def metered_chat(client: ModelClient, system: str, messages: list[Message], tools=(), max_tokens: int = 4096, *,
+                 ledger: Ledger | None = None, budget: Budget | None = None, role: str = "", task_id: str = "") -> Reply:
+    """One model call, checked against the spending cap first and written to the ledger.
+
+    Raises BudgetExceeded when the call could pass the cap, ModelError when the service fails. A dropped
+    connection is tried again; every failed try is counted at its highest possible cost.
+    """
+    if budget:
+        ledger = budget.ledger
+    started = time.monotonic()
+    for tries_left in (2, 1, 0):  # a dropped connection (a sleeping laptop, a proxy) is tried again
+        worst = client.worst_case_cost(system, messages, tools, max_tokens) if budget else 0.0
+        if budget:
+            budget.allow(worst)
+        try:
+            reply = client.chat(system, messages, tools, max_tokens)
+        except ModelError as exc:
+            if ledger:  # the call may have been billed: count its highest possible cost against the cap
+                ledger.record("model_failure", task_id, role=role, model=client.model, cost_usd=round(worst, 6),
+                              error=str(exc)[:300])
+            if not (exc.transient and tries_left):
+                raise
+            time.sleep(RETRY_WAIT_S)
+            continue
+        if ledger:
+            ledger.model_call(task_id, role, client.model, reply.usage, time.monotonic() - started)
+        return reply
+    raise ModelError("no answer from the model service")  # not reached
+
+
 def run_agent(client: ModelClient, system: str, prompt: str, toolbox: Toolbox, *, max_steps: int = 40,
               max_tokens: int = 4096, ledger: Ledger | None = None, budget: Budget | None = None,
               role: str = "", task_id: str = "") -> AgentResult:
@@ -37,27 +67,14 @@ def run_agent(client: ModelClient, system: str, prompt: str, toolbox: Toolbox, *
     usage = Usage()
     idle = 0
     for step in range(1, max_steps + 1):
-        started = time.monotonic()
-        reply = None
-        for tries_left in (2, 1, 0):  # a dropped connection (a sleeping laptop, a proxy) is tried again
-            worst = client.worst_case_cost(system, messages, toolbox.specs, max_tokens) if budget else 0.0
-            try:
-                if budget:
-                    budget.allow(worst)
-                reply = client.chat(system, messages, toolbox.specs, max_tokens)
-                break
-            except BudgetExceeded as exc:
-                return AgentResult(False, str(exc), step - 1, usage, "budget", messages)
-            except ModelError as exc:
-                if ledger:  # the call may have been billed: count its highest possible cost against the cap
-                    ledger.record("model_failure", task_id, role=role, model=client.model, cost_usd=round(worst, 6),
-                                  error=str(exc)[:300])
-                if not (exc.transient and tries_left):
-                    return AgentResult(False, str(exc), step - 1, usage, "model_error", messages)
-                time.sleep(RETRY_WAIT_S)
+        try:
+            reply = metered_chat(client, system, messages, toolbox.specs, max_tokens, ledger=ledger, budget=budget,
+                                 role=role, task_id=task_id)
+        except BudgetExceeded as exc:
+            return AgentResult(False, str(exc), step - 1, usage, "budget", messages)
+        except ModelError as exc:
+            return AgentResult(False, str(exc), step - 1, usage, "model_error", messages)
         usage = usage + reply.usage
-        if ledger:
-            ledger.model_call(task_id, role, client.model, reply.usage, time.monotonic() - started)
         message = {"role": "assistant", "content": reply.text, "tool_calls": list(reply.tool_calls)}
         if reply.raw:
             message["raw"] = reply.raw

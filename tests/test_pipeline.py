@@ -172,6 +172,31 @@ class PipelineOnFlaskr(unittest.TestCase):
         self.assertIn("did not finish implementing the reference (no_tool_calls)", attempt.reason)
         self.assertEqual(self.roles.test_writer.calls, [])
 
+    def test_a_check_that_was_killed_is_repeated_once(self):
+        from unittest import mock
+        from task_factory.generation import pipeline
+        from task_factory.models import StateOutcome, StateResult, ValidationReport
+
+        real, calls = pipeline.validate_in_container, []
+
+        def flaky(pkg, *args, **kwargs):
+            calls.append(pkg.spec.task_id)
+            if len(calls) == 1:  # the first run of the suite "hangs" and is killed
+                return ValidationReport(pkg.spec.task_id, pkg.repo.commit, [
+                    StateResult("baseline", StateOutcome.PASS, StateOutcome.PASS, 0, 1.0),
+                    StateResult("reference_applied", StateOutcome.PASS, StateOutcome.ERROR, None, 900.0, "[timeout]")])
+            return real(pkg, *args, **kwargs)
+
+        test_file = next(iter(self.files["tests/tests.diff"]))
+        factory = self.factory(self.propose(), [step(*self.writes("solution/solution.diff")), step(call("finish", summary="built"))],
+                               [step(*self.writes("tests/tests.diff")), step(call("finish", summary="tested"))])
+        with mock.patch.object(pipeline, "validate_in_container", flaky):
+            attempt = factory.generate()
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(attempt.accepted, attempt.reason)
+        self.assertIn("the check was repeated: the reference_applied run was killed or timed out after 900 s", attempt.notes)
+        self.assertTrue(test_file)
+
     def test_a_malformed_ticket_is_rejected_before_anything_is_built(self):
         factory = self.factory(self.propose("Add search."), [], [])
         attempt = factory.generate()

@@ -60,7 +60,7 @@ def _task_toml(pkg: TaskPackage) -> str:
                 "type": s.task_type.value,
                 "difficulty": s.difficulty,
                 "tags": s.tags,
-                "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "created_at": s.created_at or datetime.now(timezone.utc).isoformat(timespec="seconds"),
             },
             "repository": {
                 "source": r.source,
@@ -113,6 +113,7 @@ def read_package(package_dir: Path, repo_path: Path | None = None) -> TaskPackag
         instruction=(package_dir / TASK_LAYOUT["instruction"]).read_text(),
         difficulty=t.get("difficulty", "medium"),
         tags=t.get("tags", []),
+        created_at=t.get("created_at"),
     )
     repo = RepoProfile(
         path=repo_path or Path(r["source"]),
@@ -122,6 +123,7 @@ def read_package(package_dir: Path, repo_path: Path | None = None) -> TaskPackag
         framework=r.get("framework"),
     )
     return TaskPackage(
+        provenance=meta.get("generation"),
         spec=spec,
         repo=repo,
         solution_diff=(package_dir / TASK_LAYOUT["solution"]).read_text(),

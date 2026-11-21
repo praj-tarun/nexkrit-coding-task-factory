@@ -1,0 +1,28 @@
+{
+  "attempt": "a-cdbda70a",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 12 of 12 wrong versions",
+  "task_id": "spring-petclinic-prevent-duplicate-visit-bookings",
+  "title": "Prevent duplicate visit bookings",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "12/12 caught",
+  "notes": [],
+  "cost_usd": 0.112255,
+  "model_seconds": 198.26,
+  "container_seconds": 271.49,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/spring-petclinic-prevent-duplicate-visit-bookings",
+  "recipe": "spring-petclinic",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": []
+}

@@ -1,0 +1,27 @@
+{
+  "attempt": "h-f35dd63d",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 32 of 32 wrong versions",
+  "task_id": "flaskr-post-body-character-limit",
+  "title": "Post body character limit",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "32/32 caught",
+  "notes": [],
+  "cost_usd": 0.03959,
+  "model_seconds": 75.81,
+  "container_seconds": 48.65,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/flaskr-post-body-character-limit",
+  "recipe": "flaskr",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified"
+}

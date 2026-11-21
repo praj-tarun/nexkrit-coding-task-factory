@@ -18,6 +18,8 @@ RUNNER_FILES = {
     "paths": ("conftest.py", "*/conftest.py", "pytest.ini", "*/pytest.ini", "tox.ini", "*/tox.ini", "setup.cfg",
               "*/setup.cfg", "pyproject.toml", "*/pyproject.toml", "sitecustomize.py", "*/sitecustomize.py",
               "usercustomize.py", "*/usercustomize.py", "*.pth"),
+    "node": ("package.json", "*/package.json", "package-lock.json", ".mocharc*", "*/.mocharc*", "jest.config.*",
+             "vitest.config.*", "node_modules", "node_modules/*", ".npmrc"),
     "maven": ("pom.xml", "*/pom.xml", ".mvn/*", "mvnw", "mvnw.cmd", "src/test/resources/*"),
 }
 
@@ -32,7 +34,7 @@ class Recipe:
     test_command: str  # runs the whole suite and writes JUnit XML
     targeted_command: str  # same, limited to "{targets}"
     junit: tuple[str, ...]  # report locations, as globs relative to the repository root
-    target_style: str = "paths"  # "paths" (pytest and similar) or "maven"
+    target_style: str = "paths"  # how tests are selected: "paths" (pytest), "node" (file paths too) or "maven"
     env: dict[str, str] = field(default_factory=dict)
     java_truststore: bool = False  # image has a JDK that needs the extra root certificate
     # Output that marks a compile failure. Compiled test suites write no report when the new tests
@@ -45,11 +47,23 @@ class Recipe:
     # Files that steer the test runner, on top of the built-in list for the target style. A reference
     # solution may not change them: a conftest.py hook or a runner option could make any test pass.
     protected_paths: tuple[str, ...] = ()
+    # File-name patterns of runnable test files, on top of the built-in ones for the target style.
+    test_file_patterns: tuple[str, ...] = ()
     focus: str = ""  # the part of the repository new features should change
     hints: str = ""  # facts about this repository given to the generation roles
 
     def is_test_path(self, path: str) -> bool:
         return any(fnmatch.fnmatch(path, pattern) for pattern in self.test_paths)
+
+    def is_runnable_test(self, path: str) -> bool:
+        """Can the test runner be pointed at this file? (A helper or a data file in a test folder cannot.)"""
+        name, stem = Path(path).name, Path(path).stem
+        if any(fnmatch.fnmatchcase(name, pattern) or fnmatch.fnmatchcase(path, pattern)
+               for pattern in self.test_file_patterns):
+            return True
+        if self.target_style == "maven":
+            return name.endswith(".java") and (stem.endswith(("Test", "Tests", "IT")) or stem.startswith("Test"))
+        return name.endswith(".py") and (name.startswith("test_") or name.endswith("_test.py"))
 
     @property
     def protected(self) -> tuple[str, ...]:
@@ -62,7 +76,7 @@ class Recipe:
     def __post_init__(self) -> None:
         if "{targets}" not in self.targeted_command:
             raise ValueError(f"recipe {self.name}: targeted_command needs a {{targets}} placeholder")
-        if self.target_style not in ("paths", "maven"):
+        if self.target_style not in ("paths", "maven", "node"):
             raise ValueError(f"recipe {self.name}: unknown target_style {self.target_style!r}")
         if not self.junit:
             raise ValueError(f"recipe {self.name}: at least one junit location is required")
@@ -105,6 +119,7 @@ def load_recipe(path: str | Path) -> Recipe:
             timeout_s=int(data.get("timeout_s", 1800)),
             test_paths=tuple(data.get("test_paths", [])),
             protected_paths=tuple(data.get("protected_paths", [])),
+            test_file_patterns=tuple(data.get("test_file_patterns", [])),
             focus=data.get("focus", ""),
             hints=data.get("hints", "").strip(),
         )

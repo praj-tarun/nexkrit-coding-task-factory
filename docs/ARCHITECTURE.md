@@ -34,7 +34,9 @@
 | Dedupe or diversity check across proposed tasks | ⬜ |
 | Flakiness check: the baseline runs N times and unstable tests leave the regression set | ✅ (baseline only; reruns of the other states still to do) |
 | Instruction leakage check (instruction must not contain the solution code) | ⬜ |
-| Partial-solution check (mutated or partial solutions should fail the feature tests) | ⬜ |
+| Wrong-version grid: the reference with one hunk left out, small mechanical changes, and model-written wrong implementations must be caught by the tests (80% overall and per kind); survivors are listed in the evidence | ✅ |
+| Strengthening round: the test writer is told which wrong behaviours got past, in words only, and may add tests once | ✅ |
+| Wrong versions are staged once and copied into place inside the container, so no run can see the previous version's files | ✅ |
 | Docker-based execution environment: one image per repository and commit, built from a recipe | ✅ |
 | Per-test-ID grading: FAIL_TO_PASS / PASS_TO_PASS lists like SWE-bench (instead of the whole-command exit code) | ✅ |
 | Strip git history from the repo handed to solvers (SWE-bench #465 shortcut) | ⬜ |

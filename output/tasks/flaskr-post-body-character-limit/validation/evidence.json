@@ -9,7 +9,7 @@
       "actual": "pass",
       "exit_code": 0,
       "duration_s": 2.3,
-      "log_tail": "3 run(s) of the untouched suite, recorded 2026-11-21T00:21:48Z for this image; stored result reused",
+      "log_tail": "3 run(s) of the untouched suite, recorded 2026-11-21T00:21:48Z for this image; stored result reused. 24 tests pass in every run and form the regression set; 0 pass in some runs only and 0 in none (both left out). Exit code and counts are those of the last run.",
       "counts": {
         "passed": 24,
         "failed": 0,
@@ -24,14 +24,14 @@
       "expected": "pass",
       "actual": "pass",
       "exit_code": 0,
-      "duration_s": 1.29,
-      "log_tail": "...........                                                              [100%]\n11 passed in 0.17s\n\n...................................                                      [100%]\n35 passed in 0.55s\n",
+      "duration_s": 1.73,
+      "log_tail": ".........................                                                [100%]\n25 passed in 0.36s\n\n.................................................                        [100%]\n49 passed in 0.76s\n",
       "counts": {
-        "passed": 35,
+        "passed": 49,
         "failed": 0,
         "error": 0,
         "skipped": 0,
-        "total": 35
+        "total": 49
       },
       "ok": true
     },
@@ -40,14 +40,14 @@
       "expected": "fail",
       "actual": "fail",
       "exit_code": 1,
-      "duration_s": 0.5,
-      "log_tail": "k.\\n' = <WrapperTestResponse 189 bytes [303 SEE OTHER]>.data\n\nexamples/tutorial/tests/test_post_body_limit.py:28: AssertionError\n___ test_update_rejects_body_of_5001_characters_and_preserves_existing_post ____\n\nclient = <FlaskClient <Flask 'flaskr'>>\nauth = <conftest.AuthActions object at 0xe24032d6ab10>, app = <Flask 'flaskr'>\n\n    def test_update_rejects_body_of_5001_characters_and_preserves_existing_post(client, auth, app):\n        auth.login()\n        response = client.post(\"/1/update\", data={\"title\": \"must not save\", \"body\": \"x\" * 5001})\n>       assert response.status_code == 200\nE       assert 303 == 200\nE        +  where 303 = <WrapperTestResponse streamed [303 SEE OTHER]>.status_code\n\nexamples/tutorial/tests/test_post_body_limit.py:47: AssertionError\n_________ test_update_rejection_keeps_submitted_title_and_body_visible _________\n\nclient = <FlaskClient <Flask 'flaskr'>>\nauth = <conftest.AuthActions object at 0xe24032d6e900>\n\n    def test_update_rejection_keeps_submitted_title_and_body_visible(client, auth):\n        auth.login()\n        title, body = \"submitted update title\", \"q\" * 5001\n        response = client.post(\"/1/update\", data={\"title\": title, \"body\": body})\n>       assert title.encode() in response.data\nE       assert b'submitted update title' in b'<!doctype html>\\n<html lang=en>\\n<title>Redirecting...</title>\\n<h1>Redirecting...</h1>\\n<p>You should be redirected automatically to the target URL: <a href=\"/\">/</a>. If not, click the link.\\n'\nE        +  where b'submitted update title' = <built-in method encode of str object at 0xe24032d64d30>()\nE        +    where <built-in method encode of str object at 0xe24032d64d30> = 'submitted update title'.encode\nE        +  and   b'<!doctype html>\\n<html lang=en>\\n<title>Redirecting...</title>\\n<h1>Redirecting...</h1>\\n<p>You should be redirected automatically to the target URL: <a href=\"/\">/</a>. If not, click the link.\\n' = <WrapperTestResponse 189 bytes [303 SEE OTHER]>.data\n\nexamples/tutorial/tests/test_post_body_limit.py:59: AssertionError\n_________________ test_create_rejects_5001_unicode_characters __________________\n\nclient = <FlaskClient <Flask 'flaskr'>>\nauth = <conftest.AuthActions object at 0xe24032d6b590>\n\n    def test_create_rejects_5001_unicode_characters(client, auth):\n        auth.login()\n        response = client.post(\"/create\", data={\"title\": \"unicode too long\", \"body\": \"\u00e9\" * 5001})\n>       assert response.status_code == 200\nE       assert 303 == 200\nE        +  where 303 = <WrapperTestResponse streamed [303 SEE OTHER]>.status_code\n\nexamples/tutorial/tests/test_post_body_limit.py:90: AssertionError\n_________________ test_update_rejects_5001_unicode_characters __________________\n\nclient = <FlaskClient <Flask 'flaskr'>>\nauth = <conftest.AuthActions object at 0xe24032d69100>\n\n    def test_update_rejects_5001_unicode_characters(client, auth):\n        auth.login()\n        response = client.post(\"/1/update\", data={\"title\": \"unicode too long\", \"body\": \"\u00e9\" * 5001})\n>       assert response.status_code == 200\nE       assert 303 == 200\nE        +  where 303 = <WrapperTestResponse streamed [303 SEE OTHER]>.status_code\n\nexamples/tutorial/tests/test_post_body_limit.py:108: AssertionError\n=========================== short test summary info ============================\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_create_rejects_body_of_5001_characters_without_creating_post\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_create_rejection_keeps_submitted_title_and_body_visible\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_update_rejects_body_of_5001_characters_and_preserves_existing_post\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_update_rejection_keeps_submitted_title_and_body_visible\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_create_rejects_5001_unicode_characters\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_update_rejects_5001_unicode_characters\n6 failed, 5 passed in 0.17s\n",
+      "duration_s": 0.69,
+      "log_tail": "_too_long_body_flashes_limit_message_even_with_empty_title[/create] ____\n\nclient = <FlaskClient <Flask 'flaskr'>>\nauth = <conftest.AuthActions object at 0xe3b19b665a30>, app = <Flask 'flaskr'>\npath = '/create'\n\n    @pytest.mark.parametrize(\"path\", [\"/create\", \"/1/update\"])\n    def test_too_long_body_flashes_limit_message_even_with_empty_title(client, auth, app, path):\n        auth.login()\n        before = posts(app)\n        response = client.post(path, data={\"title\": \"\", \"body\": \"x\" * 5001})\n        assert response.status_code == 200\n>       assert \"Body must be 5000 characters or fewer.\" in flashes(response)\nE       AssertionError: assert 'Body must be 5000 characters or fewer.' in ['Title is required.']\nE        +  where ['Title is required.'] = flashes(<WrapperTestResponse 5633 bytes [200 OK]>)\n\nexamples/tutorial/tests/test_post_body_limit_regressions.py:85: AssertionError\n__ test_too_long_body_flashes_limit_message_even_with_empty_title[/1/update] ___\n\nclient = <FlaskClient <Flask 'flaskr'>>\nauth = <conftest.AuthActions object at 0xe3b19b6ec530>, app = <Flask 'flaskr'>\npath = '/1/update'\n\n    @pytest.mark.parametrize(\"path\", [\"/create\", \"/1/update\"])\n    def test_too_long_body_flashes_limit_message_even_with_empty_title(client, auth, app, path):\n        auth.login()\n        before = posts(app)\n        response = client.post(path, data={\"title\": \"\", \"body\": \"x\" * 5001})\n        assert response.status_code == 200\n>       assert \"Body must be 5000 characters or fewer.\" in flashes(response)\nE       AssertionError: assert 'Body must be 5000 characters or fewer.' in ['Title is required.']\nE        +  where ['Title is required.'] = flashes(<WrapperTestResponse 5819 bytes [200 OK]>)\n\nexamples/tutorial/tests/test_post_body_limit_regressions.py:85: AssertionError\n=========================== short test summary info ============================\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_create_rejects_body_of_5001_characters_without_creating_post\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_create_rejection_keeps_submitted_title_and_body_visible\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_update_rejects_body_of_5001_characters_and_preserves_existing_post\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_update_rejection_keeps_submitted_title_and_body_visible\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_create_rejects_5001_unicode_characters\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_update_rejects_5001_unicode_characters\nFAILED examples/tutorial/tests/test_post_body_limit_regressions.py::test_body_over_5000_characters_is_rejected_without_saving[body0-/create]\nFAILED examples/tutorial/tests/test_post_body_limit_regressions.py::test_body_over_5000_characters_is_rejected_without_saving[body0-/1/update]\nFAILED examples/tutorial/tests/test_post_body_limit_regressions.py::test_body_over_5000_characters_is_rejected_without_saving[body1-/create]\nFAILED examples/tutorial/tests/test_post_body_limit_regressions.py::test_body_over_5000_characters_is_rejected_without_saving[body1-/1/update]\nFAILED examples/tutorial/tests/test_post_body_limit_regressions.py::test_body_over_5000_characters_is_rejected_without_saving[body2-/create]\nFAILED examples/tutorial/tests/test_post_body_limit_regressions.py::test_body_over_5000_characters_is_rejected_without_saving[body2-/1/update]\nFAILED examples/tutorial/tests/test_post_body_limit_regressions.py::test_body_over_5000_characters_is_rejected_without_saving[body3-/create]\nFAILED examples/tutorial/tests/test_post_body_limit_regressions.py::test_body_over_5000_characters_is_rejected_without_saving[body3-/1/update]\nFAILED examples/tutorial/tests/test_post_body_limit_regressions.py::test_too_long_body_flashes_limit_message_even_with_empty_title[/create]\nFAILED examples/tutorial/tests/test_post_body_limit_regressions.py::test_too_long_body_flashes_limit_message_even_with_empty_title[/1/update]\n16 failed, 9 passed in 0.36s\n",
       "counts": {
-        "passed": 5,
-        "failed": 6,
+        "passed": 9,
+        "failed": 16,
         "error": 0,
         "skipped": 0,
-        "total": 11
+        "total": 25
       },
       "ok": true
     }
@@ -59,20 +59,35 @@
       "tests.test_post_body_limit::test_create_rejects_body_of_5001_characters_without_creating_post",
       "tests.test_post_body_limit::test_update_rejection_keeps_submitted_title_and_body_visible",
       "tests.test_post_body_limit::test_update_rejects_5001_unicode_characters",
-      "tests.test_post_body_limit::test_update_rejects_body_of_5001_characters_and_preserves_existing_post"
+      "tests.test_post_body_limit::test_update_rejects_body_of_5001_characters_and_preserves_existing_post",
+      "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body0-/1/update]",
+      "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body0-/create]",
+      "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body1-/1/update]",
+      "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body1-/create]",
+      "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body2-/1/update]",
+      "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body2-/create]",
+      "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body3-/1/update]",
+      "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body3-/create]",
+      "tests.test_post_body_limit_regressions::test_too_long_body_flashes_limit_message_even_with_empty_title[/1/update]",
+      "tests.test_post_body_limit_regressions::test_too_long_body_flashes_limit_message_even_with_empty_title[/create]"
     ],
     "fail_kinds": {
-      "failed": 6
+      "failed": 16
     },
     "new_passing_without_feature": [
       "tests.test_post_body_limit::test_create_accepts_body_of_exactly_5000_characters",
       "tests.test_post_body_limit::test_create_counts_unicode_characters_not_utf8_bytes",
       "tests.test_post_body_limit::test_empty_body_is_valid_on_create_and_update",
       "tests.test_post_body_limit::test_update_accepts_body_of_exactly_5000_characters",
-      "tests.test_post_body_limit::test_update_counts_unicode_characters_not_utf8_bytes"
+      "tests.test_post_body_limit::test_update_counts_unicode_characters_not_utf8_bytes",
+      "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/1/update]",
+      "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/create]",
+      "tests.test_post_body_limit_regressions::test_accepted_create_stores_entire_nonempty_body",
+      "tests.test_post_body_limit_regressions::test_empty_update_body_with_space_only_title_retains_existing_success_behavior"
     ],
     "new_skipped_without_feature": [],
     "new_not_passing": [],
+    "new_skipped_with_reference": [],
     "new_not_passing_in_suite": [],
     "pass_to_pass": 24,
     "regressions": [],
@@ -90,10 +105,624 @@
     "base_image": "python:3.12-slim",
     "network": "none",
     "suite_command": "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests",
-    "new_tests_command": "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests/test_post_body_limit.py",
+    "new_tests_command": "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests/test_post_body_limit.py examples/tutorial/tests/test_post_body_limit_regressions.py",
     "baseline_reused": true,
     "solution_only_suite_run": false,
     "tests_diff_changes_beyond_new_tests": [],
     "suite_rerun_to_confirm_regressions": false
+  },
+  "wrong_versions": {
+    "versions": [
+      {
+        "id": "part-01",
+        "kind": "partial",
+        "change": "examples/tutorial/flaskr/blog.py: the change at line 66 is left out (3 added line(s))",
+        "description": "",
+        "requirement": "",
+        "operator": "partial",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_create_rejection_keeps_submitted_title_and_body_visible",
+          "tests.test_post_body_limit::test_create_rejects_5001_unicode_characters",
+          "tests.test_post_body_limit::test_create_rejects_body_of_5001_characters_without_creating_post",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body0-/create]",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body1-/create]"
+        ],
+        "note": "8 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "part-02",
+        "kind": "partial",
+        "change": "examples/tutorial/flaskr/blog.py: the change at line 94 is left out (3 added line(s))",
+        "description": "",
+        "requirement": "",
+        "operator": "partial",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_update_rejection_keeps_submitted_title_and_body_visible",
+          "tests.test_post_body_limit::test_update_rejects_5001_unicode_characters",
+          "tests.test_post_body_limit::test_update_rejects_body_of_5001_characters_and_preserves_existing_post",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body0-/1/update]",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body1-/1/update]"
+        ],
+        "note": "8 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-03",
+        "kind": "operator",
+        "change": "examples/tutorial/flaskr/blog.py:99: `if len(body) > 5000:` -> `if len(body) >= 5000:`",
+        "description": "",
+        "requirement": "",
+        "operator": "boundary",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_update_accepts_body_of_exactly_5000_characters",
+          "tests.test_post_body_limit::test_update_counts_unicode_characters_not_utf8_bytes",
+          "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/1/update]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-04",
+        "kind": "operator",
+        "change": "examples/tutorial/flaskr/blog.py:99: `if len(body) > 5000:` -> `if not (len(body) > 5000):`",
+        "description": "",
+        "requirement": "",
+        "operator": "condition",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_empty_body_is_valid_on_create_and_update",
+          "tests.test_post_body_limit::test_update_accepts_body_of_exactly_5000_characters",
+          "tests.test_post_body_limit::test_update_counts_unicode_characters_not_utf8_bytes",
+          "tests.test_post_body_limit::test_update_rejection_keeps_submitted_title_and_body_visible",
+          "tests.test_post_body_limit::test_update_rejects_5001_unicode_characters"
+        ],
+        "note": "13 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-05",
+        "kind": "operator",
+        "change": "examples/tutorial/flaskr/blog.py:99: `if len(body) > 5000:` -> `if len(body) > 5001:`",
+        "description": "",
+        "requirement": "",
+        "operator": "limit",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_update_rejection_keeps_submitted_title_and_body_visible",
+          "tests.test_post_body_limit::test_update_rejects_5001_unicode_characters",
+          "tests.test_post_body_limit::test_update_rejects_body_of_5001_characters_and_preserves_existing_post",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body2-/1/update]",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body3-/1/update]"
+        ],
+        "note": "6 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-06",
+        "kind": "operator",
+        "change": "examples/tutorial/flaskr/blog.py:71: `elif not title:` -> `elif title:`",
+        "description": "",
+        "requirement": "",
+        "operator": "negation",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_create_accepts_body_of_exactly_5000_characters",
+          "tests.test_post_body_limit::test_create_counts_unicode_characters_not_utf8_bytes",
+          "tests.test_post_body_limit::test_empty_body_is_valid_on_create_and_update",
+          "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/create]",
+          "tests.test_post_body_limit_regressions::test_accepted_create_stores_entire_nonempty_body"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-07",
+        "kind": "operator",
+        "change": "examples/tutorial/flaskr/blog.py:69: `if len(body) > 5000:` -> `if len(body) >= 5000:`",
+        "description": "",
+        "requirement": "",
+        "operator": "boundary",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_create_accepts_body_of_exactly_5000_characters",
+          "tests.test_post_body_limit::test_create_counts_unicode_characters_not_utf8_bytes",
+          "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/create]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-08",
+        "kind": "operator",
+        "change": "examples/tutorial/flaskr/blog.py:69: `if len(body) > 5000:` -> `if not (len(body) > 5000):`",
+        "description": "",
+        "requirement": "",
+        "operator": "condition",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_create_accepts_body_of_exactly_5000_characters",
+          "tests.test_post_body_limit::test_create_counts_unicode_characters_not_utf8_bytes",
+          "tests.test_post_body_limit::test_create_rejection_keeps_submitted_title_and_body_visible",
+          "tests.test_post_body_limit::test_create_rejects_5001_unicode_characters",
+          "tests.test_post_body_limit::test_create_rejects_body_of_5001_characters_without_creating_post"
+        ],
+        "note": "13 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-09",
+        "kind": "operator",
+        "change": "examples/tutorial/flaskr/blog.py:69: `if len(body) > 5000:` -> `if len(body) > 4999:`",
+        "description": "",
+        "requirement": "",
+        "operator": "limit",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_create_accepts_body_of_exactly_5000_characters",
+          "tests.test_post_body_limit::test_create_counts_unicode_characters_not_utf8_bytes",
+          "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/create]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-10",
+        "kind": "operator",
+        "change": "examples/tutorial/flaskr/blog.py:101: `elif not title:` -> `elif title:`",
+        "description": "",
+        "requirement": "",
+        "operator": "negation",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_empty_body_is_valid_on_create_and_update",
+          "tests.test_post_body_limit::test_update_accepts_body_of_exactly_5000_characters",
+          "tests.test_post_body_limit::test_update_counts_unicode_characters_not_utf8_bytes",
+          "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/1/update]",
+          "tests.test_post_body_limit_regressions::test_empty_update_body_with_space_only_title_retains_existing_success_behavior"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-11",
+        "kind": "operator",
+        "change": "examples/tutorial/flaskr/blog.py:69: `if len(body) > 5000:` -> `if len(body) > 5001:`",
+        "description": "",
+        "requirement": "",
+        "operator": "limit",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_create_rejection_keeps_submitted_title_and_body_visible",
+          "tests.test_post_body_limit::test_create_rejects_5001_unicode_characters",
+          "tests.test_post_body_limit::test_create_rejects_body_of_5001_characters_without_creating_post",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body2-/create]",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body3-/create]"
+        ],
+        "note": "6 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-12",
+        "kind": "operator",
+        "change": "examples/tutorial/flaskr/blog.py:99: `if len(body) > 5000:` -> `if len(body) > 4999:`",
+        "description": "",
+        "requirement": "",
+        "operator": "limit",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_update_accepts_body_of_exactly_5000_characters",
+          "tests.test_post_body_limit::test_update_counts_unicode_characters_not_utf8_bytes",
+          "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/1/update]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-01",
+        "kind": "model",
+        "change": "examples/tutorial/flaskr/blog.py: `def create():\n    \"\"\"Create a new post for the current user.\"\"\"\n    if request.m` -> `def create():\n    \"\"\"Create a new post for the current user.\"\"\"\n    if request.m`",
+        "description": "A create submission with exactly 5,000 characters is rejected.",
+        "requirement": "1",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_create_accepts_body_of_exactly_5000_characters",
+          "tests.test_post_body_limit::test_create_counts_unicode_characters_not_utf8_bytes",
+          "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/create]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-02",
+        "kind": "model",
+        "change": "examples/tutorial/flaskr/blog.py: `def update(id):\n    \"\"\"Update a post if the current user is the author.\"\"\"\n    p` -> `def update(id):\n    \"\"\"Update a post if the current user is the author.\"\"\"\n    p`",
+        "description": "An update with a body of 5,001 characters is accepted.",
+        "requirement": "1",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_update_rejection_keeps_submitted_title_and_body_visible",
+          "tests.test_post_body_limit::test_update_rejects_5001_unicode_characters",
+          "tests.test_post_body_limit::test_update_rejects_body_of_5001_characters_and_preserves_existing_post",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body2-/1/update]",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body3-/1/update]"
+        ],
+        "note": "6 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-03",
+        "kind": "model",
+        "change": "examples/tutorial/flaskr/blog.py: `if error is not None:\n            flash(error)\n        else:\n            db = ge` -> `if error is not None:\n            flash(error.replace(\"fewer.\", \"less.\"))\n      `",
+        "description": "A too-long create submission shows a message that does not match the required text.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_create_rejects_5001_unicode_characters",
+          "tests.test_post_body_limit::test_create_rejects_body_of_5001_characters_without_creating_post",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body0-/create]",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body1-/create]",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body2-/create]"
+        ],
+        "note": "7 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-04",
+        "kind": "model",
+        "change": "examples/tutorial/flaskr/blog.py: `return render_template(\"blog/update.html\", post=post)` -> `if request.method == \"POST\" and len(request.form[\"body\"]) > 5000:\n        return`",
+        "description": "A too-long update renders the form with HTTP 400 instead of HTTP 200.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_update_rejects_5001_unicode_characters",
+          "tests.test_post_body_limit::test_update_rejects_body_of_5001_characters_and_preserves_existing_post",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body0-/1/update]",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body1-/1/update]",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body2-/1/update]"
+        ],
+        "note": "7 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-05",
+        "kind": "model",
+        "change": "examples/tutorial/flaskr/blog.py: `return render_template(\"blog/create.html\")` -> `if request.method == \"POST\" and len(request.form[\"body\"]) > 5000:\n        reques`",
+        "description": "A too-long create submission loses the submitted title in the form.",
+        "requirement": "3",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_create_rejection_keeps_submitted_title_and_body_visible"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-06",
+        "kind": "model",
+        "change": "examples/tutorial/flaskr/blog.py: `return render_template(\"blog/update.html\", post=post)` -> `if request.method == \"POST\" and len(request.form[\"body\"]) > 5000:\n        reques`",
+        "description": "A too-long update loses the submitted body in the form.",
+        "requirement": "3",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_update_rejection_keeps_submitted_title_and_body_visible"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-07",
+        "kind": "model",
+        "change": "examples/tutorial/flaskr/blog.py: `elif not title:\n            error = \"Title is required.\"\n\n        if error is no` -> `elif not title:\n            error = \"Title is required.\"\n        elif not body:\n`",
+        "description": "A create submission with an empty body is rejected.",
+        "requirement": "4",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_empty_body_is_valid_on_create_and_update"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-08",
+        "kind": "model",
+        "change": "examples/tutorial/flaskr/blog.py: `def create():\n    \"\"\"Create a new post for the current user.\"\"\"\n    if request.m` -> `def create():\n    \"\"\"Create a new post for the current user.\"\"\"\n    if request.m`",
+        "description": "A create submission containing 5,000 instances of \u00e9 is rejected.",
+        "requirement": "5",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_create_counts_unicode_characters_not_utf8_bytes",
+          "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/create]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-09",
+        "kind": "model",
+        "change": "examples/tutorial/flaskr/blog.py: `db.commit()\n            return redirect(url_for(\"blog.index\"))\n\n    return rende` -> `db.commit()\n            return redirect(url_for(\"blog.create\"))\n\n    return rend`",
+        "description": "An accepted create submission is saved but redirects to /create instead of / .",
+        "requirement": "7",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_create_accepts_body_of_exactly_5000_characters",
+          "tests.test_post_body_limit::test_create_counts_unicode_characters_not_utf8_bytes",
+          "tests.test_post_body_limit::test_empty_body_is_valid_on_create_and_update",
+          "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/create]",
+          "tests.test_post_body_limit_regressions::test_accepted_create_stores_entire_nonempty_body"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-10",
+        "kind": "model",
+        "change": "examples/tutorial/flaskr/blog.py: `db.commit()\n            return redirect(url_for(\"blog.index\"))\n\n    return rende` -> `db.rollback()\n            return redirect(url_for(\"blog.index\"))\n\n    return ren`",
+        "description": "An accepted update redirects to / but the changes are not saved.",
+        "requirement": "7",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit::test_empty_body_is_valid_on_create_and_update",
+          "tests.test_post_body_limit::test_update_accepts_body_of_exactly_5000_characters",
+          "tests.test_post_body_limit::test_update_counts_unicode_characters_not_utf8_bytes",
+          "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/1/update]",
+          "tests.test_post_body_limit_regressions::test_empty_update_body_with_space_only_title_retains_existing_success_behavior"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-01",
+        "kind": "targeted",
+        "change": "examples/tutorial/flaskr/blog.py: `def create():\n    \"\"\"Create a new post for the current user.\"\"\"\n    if request.m` -> `def create():\n    \"\"\"Create a new post for the current user.\"\"\"\n    if request.m`",
+        "description": "A create body of 5,002 characters is accepted instead of rejected.",
+        "requirement": "1",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body0-/create]",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body1-/create]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-02",
+        "kind": "targeted",
+        "change": "examples/tutorial/flaskr/blog.py: `def update(id):\n    \"\"\"Update a post if the current user is the author.\"\"\"\n    p` -> `def update(id):\n    \"\"\"Update a post if the current user is the author.\"\"\"\n    p`",
+        "description": "An update body of 5,002 characters is accepted instead of rejected.",
+        "requirement": "1",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body0-/1/update]",
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body1-/1/update]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-03",
+        "kind": "targeted",
+        "change": "examples/tutorial/flaskr/blog.py: `def create():\n    \"\"\"Create a new post for the current user.\"\"\"\n    if request.m` -> `def create():\n    \"\"\"Create a new post for the current user.\"\"\"\n    if request.m`",
+        "description": "A create body of 5,001 characters containing a newline is accepted instead of rejected.",
+        "requirement": "1",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body2-/create]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-04",
+        "kind": "targeted",
+        "change": "examples/tutorial/flaskr/blog.py: `def update(id):\n    \"\"\"Update a post if the current user is the author.\"\"\"\n    p` -> `def update(id):\n    \"\"\"Update a post if the current user is the author.\"\"\"\n    p`",
+        "description": "An update body of 5,001 characters containing a space is accepted instead of rejected.",
+        "requirement": "1",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body3-/1/update]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-05",
+        "kind": "targeted",
+        "change": "examples/tutorial/flaskr/blog.py: `def create():\n    \"\"\"Create a new post for the current user.\"\"\"\n    if request.m` -> `def create():\n    \"\"\"Create a new post for the current user.\"\"\"\n    if request.m`",
+        "description": "A create body of 5,000 emoji characters is rejected instead of accepted.",
+        "requirement": "5",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/create]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-06",
+        "kind": "targeted",
+        "change": "examples/tutorial/flaskr/blog.py: `def update(id):\n    \"\"\"Update a post if the current user is the author.\"\"\"\n    p` -> `def update(id):\n    \"\"\"Update a post if the current user is the author.\"\"\"\n    p`",
+        "description": "An update body of 5,000 emoji characters is rejected instead of accepted.",
+        "requirement": "5",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/1/update]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-07",
+        "kind": "targeted",
+        "change": "examples/tutorial/flaskr/blog.py: `(title, body, g.user[\"id\"]),` -> `(title, body[:1], g.user[\"id\"]),`",
+        "description": "An accepted create submission with a nonempty body saves only its first character.",
+        "requirement": "7",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/create]",
+          "tests.test_post_body_limit_regressions::test_accepted_create_stores_entire_nonempty_body"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-08",
+        "kind": "targeted",
+        "change": "examples/tutorial/flaskr/blog.py: `def create():\n    \"\"\"Create a new post for the current user.\"\"\"\n    if request.m` -> `def create():\n    \"\"\"Create a new post for the current user.\"\"\"\n    if request.m`",
+        "description": "A too-long create submission with an empty title shows the title error instead of the body limit message.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit_regressions::test_too_long_body_flashes_limit_message_even_with_empty_title[/create]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-09",
+        "kind": "targeted",
+        "change": "examples/tutorial/flaskr/blog.py: `def update(id):\n    \"\"\"Update a post if the current user is the author.\"\"\"\n    p` -> `def update(id):\n    \"\"\"Update a post if the current user is the author.\"\"\"\n    p`",
+        "description": "A too-long update submission with an empty title shows the title error instead of the body limit message.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit_regressions::test_too_long_body_flashes_limit_message_even_with_empty_title[/1/update]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-10",
+        "kind": "targeted",
+        "change": "examples/tutorial/flaskr/blog.py: `def update(id):\n    \"\"\"Update a post if the current user is the author.\"\"\"\n    p` -> `def update(id):\n    \"\"\"Update a post if the current user is the author.\"\"\"\n    p`",
+        "description": "An empty update body with a nonempty title consisting of spaces is rejected instead of accepted.",
+        "requirement": "4",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.test_post_body_limit_regressions::test_empty_update_body_with_space_only_title_retains_existing_success_behavior"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      }
+    ],
+    "caught": 32,
+    "survived": 0,
+    "discarded": 0,
+    "survivors_judged_unobservable": 0,
+    "caught_rate_raw": 1.0,
+    "caught_rate": 1.0,
+    "by_kind": {
+      "model": {
+        "versions": 10,
+        "caught": 10,
+        "survived": 0,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      },
+      "operator": {
+        "versions": 10,
+        "caught": 10,
+        "survived": 0,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      },
+      "partial": {
+        "versions": 2,
+        "caught": 2,
+        "survived": 0,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      },
+      "targeted": {
+        "versions": 10,
+        "caught": 10,
+        "survived": 0,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      }
+    },
+    "existing_suite_run_against_survivors": true,
+    "required_caught_rate": 0.8,
+    "passed": true,
+    "strengthening_rounds": 1,
+    "before_strengthening": {
+      "versions": 32,
+      "caught": 22,
+      "survived": 10,
+      "discarded": 0,
+      "survivors_judged_unobservable": 0,
+      "caught_rate_raw": 0.688,
+      "caught_rate": 0.688,
+      "by_kind": {
+        "model": {
+          "versions": 10,
+          "caught": 10,
+          "survived": 0,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 1.0,
+          "caught_rate": 1.0
+        },
+        "operator": {
+          "versions": 10,
+          "caught": 10,
+          "survived": 0,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 1.0,
+          "caught_rate": 1.0
+        },
+        "partial": {
+          "versions": 2,
+          "caught": 2,
+          "survived": 0,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 1.0,
+          "caught_rate": 1.0
+        },
+        "targeted": {
+          "versions": 10,
+          "caught": 0,
+          "survived": 10,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 0.0,
+          "caught_rate": 0.0
+        }
+      },
+      "existing_suite_run_against_survivors": true
+    }
   }
 }

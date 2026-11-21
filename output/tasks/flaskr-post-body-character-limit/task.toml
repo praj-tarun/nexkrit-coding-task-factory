@@ -13,8 +13,9 @@ language = "python"
 framework = "pytest"
 
 [tests]
-feature_command = "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests/test_post_body_limit.py"
+feature_command = "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests/test_post_body_limit.py examples/tutorial/tests/test_post_body_limit_regressions.py"
 regression_command = "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests"
+must_pass = "every test run by feature_command, and every test of regression_command that passed before the change"
 
 [generation]
 proposer_model = "gpt-6-luna"
@@ -27,3 +28,8 @@ manual_edits = 0
 model_cost_usd = 0.008307
 model_seconds = 142.11
 container_seconds = 7.27
+hardening_attempt = "h-f35dd63d"
+strengthening_rounds = 1
+hardening_model_cost_usd = 0.03959
+wrong_version_writer_model = "gpt-6.1-terra"
+test_strengthening_model = "gpt-6.1-terra"

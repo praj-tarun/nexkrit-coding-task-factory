@@ -2,6 +2,7 @@
 
     task-factory analyze  <repo> [--ref REF]
     task-factory generate --recipe recipes/<name>.toml --model MODEL [-n N] [--budget USD]
+    task-factory harden   <package_dir>... --recipe recipes/<name>.toml --model MODEL   (wrong-version grid)
     task-factory validate <package_dir>... --repo <repo>
     task-factory validate <package_dir>... --recipe recipes/<name>.toml   (in containers, per test)
     task-factory env      recipes/<name>.toml [--source PATH] [--runs N]
@@ -17,7 +18,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .config import FactoryConfig, load_env_file
-from .generation.pipeline import Factory, Roles, existing_titles, funnel
+from .generation.pipeline import Factory, GridOptions, Roles, existing_titles, funnel
 from .ledger import Budget, Ledger
 from .llm.client import get_client
 from .packaging.writer import read_package, write_evidence, write_package
@@ -45,8 +46,8 @@ def cmd_analyze(args, cfg: FactoryConfig) -> int:
     return 0
 
 
-def cmd_generate(args, cfg: FactoryConfig) -> int:
-    """Generate candidates for one repository and check each. Needs a model key and a spending cap."""
+def _factory(args, cfg: FactoryConfig):
+    """The pieces `generate` and `harden` share: spending cap, environment, model roles, grid options."""
     import os
 
     load_env_file()
@@ -61,26 +62,56 @@ def cmd_generate(args, cfg: FactoryConfig) -> int:
         return get_client(args.provider, role_model or args.model, effort=args.effort,
                           cache_key=f"task-factory-{recipe.name}-{role}")
 
+    grid = None if args.no_grid else GridOptions(limit=args.grid_limit, model_versions=args.wrong_versions,
+                                                 targeted_versions=args.targeted_versions,
+                                                 min_caught_rate=args.min_caught_rate)
     roles = Roles(client(args.proposer_model, "proposer"), client(args.implementer_model, "implementer"),
-                  client(args.test_model, "tests"))
+                  client(args.test_model, "tests"), client(args.wrong_model, "wrong") if grid else None)
     factory = Factory(recipe, sandbox, image, base, cfg.workspace_dir, cfg.output_dir, roles, budget=budget,
-                      repairs=args.repairs, baseline_runs=args.runs, keep=args.keep)
+                      repairs=args.repairs, baseline_runs=args.runs, keep=args.keep, grid=grid)
     print(f"spending cap ${cap:.2f}; spent so far ${budget.ledger.spent():.4f}; models {roles.models()}")
+    return factory, recipe, budget, cap
+
+
+def _show(attempt) -> None:
+    if attempt.report is not None:
+        print(format_report(attempt.report))
+    print(f"{'ACCEPTED' if attempt.accepted else 'REJECTED'} {attempt.task_id}: {attempt.reason} -> {attempt.package_dir}")
+    for note in attempt.notes:
+        print(f"  note: {note}")
+
+
+def cmd_generate(args, cfg: FactoryConfig) -> int:
+    """Generate candidates for one repository and check each. Needs a model key and a spending cap."""
+    factory, recipe, budget, cap = _factory(args, cfg)
     attempts = []
     for _ in range(args.n):
         avoid = existing_titles(recipe, cfg.output_dir, Path("examples")) + [a.title for a in attempts if a.title]
         attempt = factory.generate(list(dict.fromkeys(avoid)))
         attempts.append(attempt)
-        if attempt.report is not None:
-            print(format_report(attempt.report))
-        print(f"{'ACCEPTED' if attempt.accepted else 'REJECTED'} {attempt.task_id}: {attempt.reason} -> {attempt.package_dir}")
-        for note in attempt.notes:
-            print(f"  note: {note}")
+        _show(attempt)
         if attempt.out_of_budget:
             break
     print(funnel(attempts))
     print(f"spent in total ${budget.ledger.spent():.4f} of ${cap:.2f}")
     return 0 if any(a.accepted for a in attempts) else 1
+
+
+def cmd_harden(args, cfg: FactoryConfig) -> int:
+    """Run the three-state check and the wrong-version grid on existing packages, strengthening their tests."""
+    if args.no_grid:
+        raise SystemExit("harden is the grid; it cannot run with --no-grid")
+    factory, _, budget, cap = _factory(args, cfg)
+    attempts = []
+    for pkg_dir in map(Path, args.packages):
+        attempt = factory.harden_existing(pkg_dir)
+        attempts.append(attempt)
+        _show(attempt)
+        if attempt.out_of_budget:
+            break
+    print(funnel(attempts))
+    print(f"spent in total ${budget.ledger.spent():.4f} of ${cap:.2f}")
+    return 0 if all(a.accepted for a in attempts) else 1
 
 
 def _environment(recipe, source: str | None, cfg: FactoryConfig, rebuild: bool = False):
@@ -154,21 +185,35 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("repo")
     a.add_argument("--ref")
 
+    def model_options(q) -> None:
+        q.add_argument("--recipe", required=True)
+        q.add_argument("--source", help="clone from here instead of the recipe's URL")
+        q.add_argument("--provider", default="openai")
+        q.add_argument("--model", required=True, help="model for every role unless overridden below")
+        q.add_argument("--proposer-model")
+        q.add_argument("--implementer-model")
+        q.add_argument("--test-model")
+        q.add_argument("--wrong-model", help="model that writes wrong versions and judges survivors")
+        q.add_argument("--effort", default="low", help="reasoning effort passed to the model")
+        q.add_argument("--budget", type=float, help="spending cap in US dollars over the whole ledger")
+        q.add_argument("--ledger", default="ledger/ledger.jsonl")
+        q.add_argument("--repairs", type=int, default=1, help="repair rounds per side")
+        q.add_argument("--runs", type=int, default=2, help="baseline runs")
+        q.add_argument("--keep", action="store_true", help="keep working copies")
+        q.add_argument("--no-grid", action="store_true", help="skip the wrong-version grid")
+        q.add_argument("--grid-limit", type=int, default=24, help="mechanical wrong versions per task")
+        q.add_argument("--wrong-versions", type=int, default=10, help="model-written wrong versions per task")
+        q.add_argument("--targeted-versions", type=int, default=10,
+                       help="wrong versions written with sight of the tests, aimed at their gaps")
+        q.add_argument("--min-caught-rate", type=float, default=0.8, help="share of wrong versions the tests must catch")
+
     g = sub.add_parser("generate", help="generate candidate tasks for a repository and check each one")
-    g.add_argument("--recipe", required=True)
-    g.add_argument("--source", help="clone from here instead of the recipe's URL")
-    g.add_argument("--provider", default="openai")
-    g.add_argument("--model", required=True, help="model for every role unless overridden below")
-    g.add_argument("--proposer-model")
-    g.add_argument("--implementer-model")
-    g.add_argument("--test-model")
-    g.add_argument("--effort", default="low", help="reasoning effort passed to the model")
+    model_options(g)
     g.add_argument("-n", type=int, default=1, help="number of candidates to try")
-    g.add_argument("--budget", type=float, help="spending cap in US dollars over the whole ledger")
-    g.add_argument("--ledger", default="ledger/ledger.jsonl")
-    g.add_argument("--repairs", type=int, default=1, help="repair rounds for the implementer")
-    g.add_argument("--runs", type=int, default=2, help="baseline runs")
-    g.add_argument("--keep", action="store_true", help="keep working copies")
+
+    h = sub.add_parser("harden", help="run the wrong-version grid on existing packages and strengthen their tests")
+    h.add_argument("packages", nargs="+")
+    model_options(h)
 
     v = sub.add_parser("validate", help="run the 3-state validation matrix on packages")
     v.add_argument("packages", nargs="+")
@@ -187,7 +232,8 @@ def main(argv: list[str] | None = None) -> int:
 
     args = p.parse_args(argv)
     cfg = FactoryConfig.load(args.config)
-    handlers = {"analyze": cmd_analyze, "generate": cmd_generate, "validate": cmd_validate, "env": cmd_env}
+    handlers = {"analyze": cmd_analyze, "generate": cmd_generate, "harden": cmd_harden, "validate": cmd_validate,
+                "env": cmd_env}
     return handlers[args.command](args, cfg)
 
 

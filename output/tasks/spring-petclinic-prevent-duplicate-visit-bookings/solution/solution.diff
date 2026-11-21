@@ -1,0 +1,19 @@
+diff --git a/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java b/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java
+index b8b2700..c4781c3 100644
+--- a/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java
++++ b/src/main/java/org/springframework/samples/petclinic/owner/VisitController.java
+@@ -100,6 +100,14 @@ class VisitController {
+ 		if (visit.getDate() != null && !visit.getDate().isAfter(LocalDate.now())) {
+ 			result.rejectValue("date", "typeMismatch.visitDate");
+ 		}
++		else if (visit.getDate() != null
++				&& result.getFieldErrors("date").stream().noneMatch(error -> error.isBindingFailure())
++				&& owner.getPet(petId)
++					.getVisits()
++					.stream()
++					.anyMatch(existing -> existing.getId() != null && visit.getDate().equals(existing.getDate()))) {
++			result.rejectValue("date", "duplicate.visitDate", "This pet already has a visit on this date");
++		}
+ 
+ 		if (result.hasErrors()) {
+ 			return "pets/createOrUpdateVisitForm";

@@ -1,0 +1,22 @@
+# Express, the Node.js web framework (MIT). JavaScript with the mocha test runner: a third stack next to
+# Python/pytest and Java/Maven.
+name = "express"
+source = "https://github.com/expressjs/express"
+commit = "43fca52d28a422c8be48fd489cbd4f2d6152bab6"
+image = "node:22-slim"
+# Dependencies are installed inside the image, not in the working copy, and linked in for each run.
+setup = ["mkdir -p /opt/deps && cp package.json /opt/deps/ && cd /opt/deps && npm install --no-audit --no-fund && npm install --no-audit --no-fund mocha-junit-reporter"]
+test_command = "ln -sfn /opt/deps/node_modules node_modules && node_modules/.bin/mocha --require test/support/env --reporter mocha-junit-reporter --reporter-options mochaFile=.tf/junit.xml --check-leaks test/ test/acceptance/"
+targeted_command = "ln -sfn /opt/deps/node_modules node_modules && node_modules/.bin/mocha --require test/support/env --reporter mocha-junit-reporter --reporter-options mochaFile=.tf/junit.xml --check-leaks {targets}"
+junit = [".tf/junit.xml"]
+target_style = "node"
+test_file_patterns = ["test/*.js"]
+timeout_s = 600
+test_paths = ["test/*"]
+focus = "lib"
+hints = """
+Express is a web framework for Node.js, written in plain JavaScript (CommonJS). The code is in lib/
+(application.js, request.js, response.js, utils.js, view.js). Tests are mocha files in test/, one per method
+(for example test/res.json.js), and drive the framework through HTTP with supertest. Dependencies are already
+installed; do not add any and do not edit package.json.
+"""

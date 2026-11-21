@@ -39,6 +39,7 @@ class TaskSpec:
     target_files: list[str] = field(default_factory=list)
     difficulty: str = "medium"
     tags: list[str] = field(default_factory=list)
+    created_at: str | None = None  # kept when a package is read and written again
 
 
 @dataclass
@@ -82,6 +83,7 @@ class ValidationReport:
     states: list[StateResult]
     grading: dict | None = None  # per-test verdict (validation/pertest.py), when available
     environment: dict | None = None  # image and commands the states ran with
+    wrong_versions: dict | None = None  # the wrong-version grid (validation/wrong_versions.py), when it ran
 
     @property
     def valid(self) -> bool:
@@ -101,4 +103,6 @@ class ValidationReport:
             data["grading"] = self.grading
         if self.environment is not None:
             data["environment"] = self.environment
+        if self.wrong_versions is not None:
+            data["wrong_versions"] = self.wrong_versions
         return data

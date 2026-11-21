@@ -171,8 +171,13 @@ def files_in_diff(diff_text: str) -> list[str]:
     return sorted(set(_DIFF_TARGET.findall(diff_text)))
 
 
+def runnable_tests(recipe: Recipe, diff_text: str) -> list[str]:
+    """The files in a tests diff that this repository's test runner can be pointed at."""
+    return [path for path in files_in_diff(diff_text) if recipe.is_runnable_test(path)]
+
+
 def test_files_in_diff(diff_text: str, style: str = "paths") -> list[str]:
-    """The files in a tests diff that a test runner can be pointed at."""
+    """The same for the two built-in styles, without a recipe."""
     out = []
     for path in files_in_diff(diff_text):
         name = Path(path).name
@@ -199,12 +204,13 @@ class Run:
         return self.result.exit_code is None or self.result.exit_code in ENV_ERROR_CODES
 
 
-def run_tests(sandbox: Sandbox, recipe: Recipe, image: str, workdir: Path, command: str) -> Run:
+def run_tests(sandbox: Sandbox, recipe: Recipe, image: str, workdir: Path, command: str,
+              env: dict[str, str] | None = None) -> Run:
     """Run one test command in a container and read the reports it wrote."""
     # Old reports are removed inside the container. Deleting them from the host and writing the
     # same path again from the container fails on some shared-folder mounts (seen with virtiofs).
     clean = "rm -f " + " ".join(recipe.junit)
-    result = sandbox.run(image, workdir, f"{clean}; {command}", recipe.timeout_s, recipe.env)
+    result = sandbox.run(image, workdir, f"{clean}; {command}", recipe.timeout_s, {**recipe.env, **(env or {})})
     reports = sorted(p for pattern in recipe.junit for p in workdir.glob(pattern))
     try:
         tests = parse_junit_files(reports) if reports else None
@@ -270,10 +276,10 @@ def _baseline_summary(runs: list[Results]) -> str:
             f"some runs only and {len(never)} in none (both left out). Exit code and counts are those of the last run.")
 
 
-def masking_files(base: Path, commit: str, tests_diff: str, style: str) -> list[str]:
+def masking_files(base: Path, commit: str, tests_diff: str, recipe: Recipe) -> list[str]:
     """Files in a tests diff that could hide a regression: anything that existed before, and
     anything that is not a plain new test file (a new conftest.py, a fixture, a data file)."""
-    new_tests = set(test_files_in_diff(tests_diff, style))
+    new_tests = set(runnable_tests(recipe, tests_diff))
     out = []
     for path in files_in_diff(tests_diff):
         existed = run(["git", "cat-file", "-e", f"{commit}:{path}"], cwd=base).exit_code == 0
@@ -322,7 +328,7 @@ def validate_in_container(pkg: TaskPackage, recipe: Recipe, sandbox: Sandbox, im
         stray = [f for f in files_in_diff(pkg.tests_diff) if not recipe.is_test_path(f)]
         if stray:
             return stop("reference_applied", P, "the tests diff changes files outside the test folders: " + ", ".join(stray))
-    targets = test_files_in_diff(pkg.tests_diff, recipe.target_style)
+    targets = runnable_tests(recipe, pkg.tests_diff)
     if not targets:
         return stop("reference_applied", P, "the tests diff contains no test file the runner can be pointed at")
     new_command = recipe.targeted(targets)
@@ -358,7 +364,7 @@ def validate_in_container(pkg: TaskPackage, recipe: Recipe, sandbox: Sandbox, im
         ref_runs = [ref_new, ref_full]
 
         # State 2, solution alone: only when the tests diff could hide a regression.
-        masking = masking_files(base, commit, pkg.tests_diff, recipe.target_style)
+        masking = masking_files(base, commit, pkg.tests_diff, recipe)
         env["solution_only_suite_run"] = bool(masking)
         env["tests_diff_changes_beyond_new_tests"] = masking
         solution_only = None

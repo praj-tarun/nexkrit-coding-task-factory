@@ -31,7 +31,7 @@ def fetch_repo(source: str, workspace: Path, ref: str | None = None) -> tuple[Pa
 
 def fresh_copy(base: Path, commit: str, workspace: Path, label: str) -> Path:
     """Clone the pristine base at `commit` into a new directory for one run."""
-    workspace = workspace.resolve()
+    workspace, base = workspace.resolve(), base.resolve()  # git runs inside the workspace
     dest = workspace / "runs" / f"{label}-{uuid.uuid4().hex[:8]}"
     dest.parent.mkdir(parents=True, exist_ok=True)
     git("clone", "--quiet", "--no-hardlinks", str(base), str(dest), cwd=workspace)

@@ -1,0 +1,355 @@
+{
+  "task_id": "express-strict-jsonp-callback-names",
+  "base_commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "valid": true,
+  "states": [
+    {
+      "name": "baseline",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 0,
+      "duration_s": 4.7,
+      "log_tail": "3 run(s) of the untouched suite, recorded 2026-11-21T09:08:53Z for this image; stored result reused. 1282 tests pass in every run and form the regression set; 0 pass in some runs only and 0 in none (both left out). Exit code and counts are those of the last run.",
+      "counts": {
+        "passed": 1282,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "total": 1282
+      },
+      "ok": true
+    },
+    {
+      "name": "reference_applied",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 0,
+      "duration_s": 1.83,
+      "log_tail": "\n",
+      "counts": {
+        "passed": 1292,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "total": 1292
+      },
+      "ok": true
+    },
+    {
+      "name": "feature_removed",
+      "expected": "fail",
+      "actual": "fail",
+      "exit_code": 7,
+      "duration_s": 0.28,
+      "log_tail": "",
+      "counts": {
+        "passed": 3,
+        "failed": 7,
+        "error": 0,
+        "skipped": 0,
+        "total": 10
+      },
+      "ok": true
+    }
+  ],
+  "grading": {
+    "fail_to_pass": [
+      "examines only the first element of arrays including subclasses::res.jsonp strict callback examines only the first element of arrays including subclasses",
+      "is unset by default and only boolean true enables strict mode::res.jsonp strict callback is unset by default and only boolean true enables strict mode",
+      "preserves JSONP serialization settings, escaping and security for valid names::res.jsonp strict callback preserves JSONP serialization settings, escaping and security for valid names",
+      "preserves status, explicit content type, HEAD and conditional response behavior on fallback::res.jsonp strict callback preserves status, explicit content type, HEAD and conditional response behavior on fallback",
+      "returns ordinary JSON for a callback ending in a newline::res.jsonp strict callback regressions returns ordinary JSON for a callback ending in a newline",
+      "returns the missing-callback JSON response for every invalid scalar and array first element::res.jsonp strict callback returns the missing-callback JSON response for every invalid scalar and array first element",
+      "selects the configured callback parameter after query parsing::res.jsonp strict callback selects the configured callback parameter after query parsing"
+    ],
+    "fail_kinds": {
+      "failed": 7
+    },
+    "new_passing_without_feature": [
+      "accepts only primitive dotted ASCII identifier strings without modification::res.jsonp strict callback accepts only primitive dotted ASCII identifier strings without modification",
+      "preserves the JSONP security header for a valid callback with an explicit content type::res.jsonp strict callback regressions preserves the JSONP security header for a valid callback with an explicit content type",
+      "propagates serialization errors even for invalid callbacks::res.jsonp strict callback propagates serialization errors even for invalid callbacks"
+    ],
+    "new_skipped_without_feature": [],
+    "new_not_passing": [],
+    "new_skipped_with_reference": [],
+    "new_not_passing_in_suite": [],
+    "pass_to_pass": 1282,
+    "regressions": [],
+    "regressions_solution_only": null,
+    "regressions_not_confirmed": [],
+    "baseline_not_passing": [],
+    "baseline_flaky": [],
+    "ok": true,
+    "problems": [],
+    "warnings": []
+  },
+  "environment": {
+    "image": "tf-env-express:43fca52d28a4-b526604f",
+    "image_id": "sha256:a725a5ad191e718f5cfaa19fe13fb1558e40b1e10971f1e190c622a029974085",
+    "base_image": "node:22-slim",
+    "network": "none",
+    "suite_command": "ln -sfn /opt/deps/node_modules node_modules && node_modules/.bin/mocha --require test/support/env --reporter mocha-junit-reporter --reporter-options mochaFile=.tf/junit.xml --check-leaks test/ test/acceptance/",
+    "new_tests_command": "ln -sfn /opt/deps/node_modules node_modules && node_modules/.bin/mocha --require test/support/env --reporter mocha-junit-reporter --reporter-options mochaFile=.tf/junit.xml --check-leaks test/res.jsonp.strict.js test/res.jsonp.strict.regression.js",
+    "baseline_reused": true,
+    "solution_only_suite_run": false,
+    "tests_diff_changes_beyond_new_tests": [],
+    "suite_rerun_to_confirm_regressions": false
+  },
+  "wrong_versions": {
+    "versions": [
+      {
+        "id": "op-01",
+        "kind": "operator",
+        "change": "lib/response.js:285: `if (app.get('jsonp strict callback') === true && typeof callback === 'string' &&` -> `if (app.get('jsonp strict callback') !== true && typeof callback === 'string' &&`",
+        "description": "",
+        "requirement": "",
+        "operator": "comparison",
+        "outcome": "caught",
+        "caught_by": [
+          "examines only the first element of arrays including subclasses::res.jsonp strict callback examines only the first element of arrays including subclasses",
+          "is unset by default and only boolean true enables strict mode::res.jsonp strict callback is unset by default and only boolean true enables strict mode",
+          "preserves JSONP serialization settings, escaping and security for valid names::res.jsonp strict callback preserves JSONP serialization settings, escaping and security for valid names",
+          "preserves status, explicit content type, HEAD and conditional response behavior on fallback::res.jsonp strict callback preserves status, explicit content type, HEAD and conditional response behavior on fallback",
+          "returns ordinary JSON for a callback ending in a newline::res.jsonp strict callback regressions returns ordinary JSON for a callback ending in a newline"
+        ],
+        "note": "7 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-02",
+        "kind": "operator",
+        "change": "lib/response.js:285: `if (app.get('jsonp strict callback') === true && typeof callback === 'string' &&` -> `if (app.get('jsonp strict callback') === false && typeof callback === 'string' &&`",
+        "description": "",
+        "requirement": "",
+        "operator": "constant",
+        "outcome": "caught",
+        "caught_by": [
+          "examines only the first element of arrays including subclasses::res.jsonp strict callback examines only the first element of arrays including subclasses",
+          "is unset by default and only boolean true enables strict mode::res.jsonp strict callback is unset by default and only boolean true enables strict mode",
+          "preserves JSONP serialization settings, escaping and security for valid names::res.jsonp strict callback preserves JSONP serialization settings, escaping and security for valid names",
+          "preserves status, explicit content type, HEAD and conditional response behavior on fallback::res.jsonp strict callback preserves status, explicit content type, HEAD and conditional response behavior on fallback",
+          "returns ordinary JSON for a callback ending in a newline::res.jsonp strict callback regressions returns ordinary JSON for a callback ending in a newline"
+        ],
+        "note": "7 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-03",
+        "kind": "operator",
+        "change": "lib/response.js:285: `if (app.get('jsonp strict callback') === true && typeof callback === 'string' &&` -> `if (app.get('jsonp strict callback') === true || typeof callback === 'string' &&`",
+        "description": "",
+        "requirement": "",
+        "operator": "logic",
+        "outcome": "caught",
+        "caught_by": [
+          "accepts only primitive dotted ASCII identifier strings without modification::res.jsonp strict callback accepts only primitive dotted ASCII identifier strings without modification",
+          "examines only the first element of arrays including subclasses::res.jsonp strict callback examines only the first element of arrays including subclasses",
+          "is unset by default and only boolean true enables strict mode::res.jsonp strict callback is unset by default and only boolean true enables strict mode",
+          "preserves JSONP serialization settings, escaping and security for valid names::res.jsonp strict callback preserves JSONP serialization settings, escaping and security for valid names",
+          "preserves the JSONP security header for a valid callback with an explicit content type::res.jsonp strict callback regressions preserves the JSONP security header for a valid callback with an explicit content type"
+        ],
+        "note": "6 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-01",
+        "kind": "model",
+        "change": "lib/response.js: `app.get('jsonp strict callback') === true && typeof callback === 'string'` -> `app.get('jsonp strict callback') && typeof callback === 'string'`",
+        "description": "With the strict setting set to the string \"true\", an invalid callback receives ordinary JSON instead of legacy JSONP.",
+        "requirement": "1",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "is unset by default and only boolean true enables strict mode::res.jsonp strict callback is unset by default and only boolean true enables strict mode"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-02",
+        "kind": "model",
+        "change": "lib/response.js: `var callback = this.req.query[app.get('jsonp callback name')];` -> `var callback = this.req.query[app.get('jsonp strict callback') === true ? 'callb`",
+        "description": "With a configured callback name of `cb`, a valid `cb` value is ignored in strict mode.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "selects the configured callback parameter after query parsing::res.jsonp strict callback selects the configured callback parameter after query parsing"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-03",
+        "kind": "model",
+        "change": "lib/response.js: `if (Array.isArray(callback)) {\n    callback = callback[0];\n  }` -> `if (Array.isArray(callback) && (app.get('jsonp strict callback') !== true || Obj`",
+        "description": "An array subclass containing a valid first callback receives ordinary JSON in strict mode.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "examines only the first element of arrays including subclasses::res.jsonp strict callback examines only the first element of arrays including subclasses"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-04",
+        "kind": "model",
+        "change": "lib/response.js: `if (Array.isArray(callback)) {\n    callback = callback[0];\n  }` -> `if (Array.isArray(callback) || (app.get('jsonp strict callback') === true && cal`",
+        "description": "An array-like object with a valid first element receives JSONP in strict mode instead of ordinary JSON.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "returns the missing-callback JSON response for every invalid scalar and array first element::res.jsonp strict callback returns the missing-callback JSON response for every invalid scalar and array first element"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-05",
+        "kind": "model",
+        "change": "lib/response.js: `!/^[A-Za-z_$][A-Za-z0-9_$]*(?:\\.[A-Za-z_$][A-Za-z0-9_$]*)*(?![\\s\\S])/.test(callb` -> `!/^[A-Za-z_$][A-Za-z0-9_$]*(?:\\.[A-Za-z_][A-Za-z0-9_$]*)*(?![\\s\\S])/.test(callba`",
+        "description": "The valid callback `client.$done` receives ordinary JSON instead of JSONP.",
+        "requirement": "3",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "accepts only primitive dotted ASCII identifier strings without modification::res.jsonp strict callback accepts only primitive dotted ASCII identifier strings without modification"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-06",
+        "kind": "model",
+        "change": "lib/response.js: `!/^[A-Za-z_$][A-Za-z0-9_$]*(?:\\.[A-Za-z_$][A-Za-z0-9_$]*)*(?![\\s\\S])/.test(callb` -> `!/^[A-Za-z_$][A-Za-z0-9_$]*(?:\\.[A-Za-z_$][A-Za-z_$]*)*(?![\\s\\S])/.test(callback`",
+        "description": "The valid callback `client.done2` receives ordinary JSON instead of JSONP.",
+        "requirement": "3",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "accepts only primitive dotted ASCII identifier strings without modification::res.jsonp strict callback accepts only primitive dotted ASCII identifier strings without modification"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-07",
+        "kind": "model",
+        "change": "lib/response.js: `!/^[A-Za-z_$][A-Za-z0-9_$]*(?:\\.[A-Za-z_$][A-Za-z0-9_$]*)*(?![\\s\\S])/.test(callb` -> `!/^[A-Za-z_$][A-Za-z0-9_$]*(?:\\.[A-Za-z_$][A-Za-z0-9_$]*)*$/.test(callback)`",
+        "description": "A callback ending in a newline receives sanitized JSONP instead of ordinary JSON.",
+        "requirement": "5",
+        "operator": "model",
+        "outcome": "survived",
+        "caught_by": [],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-08",
+        "kind": "model",
+        "change": "lib/response.js: `!/^[A-Za-z_$][A-Za-z0-9_$]*(?:\\.[A-Za-z_$][A-Za-z0-9_$]*)*(?![\\s\\S])/.test(callb` -> `!/^[A-Za-z_$][A-Za-z0-9_$]*(?:\\.[A-Za-z_$][A-Za-z0-9_$]*|\\[[0-9]+\\])*(?![\\s\\S])/`",
+        "description": "A bracket expression such as `client[0]` receives JSONP instead of ordinary JSON.",
+        "requirement": "5",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "returns the missing-callback JSON response for every invalid scalar and array first element::res.jsonp strict callback returns the missing-callback JSON response for every invalid scalar and array first element"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-09",
+        "kind": "model",
+        "change": "lib/response.js: `if (typeof callback === 'string' && callback.length !== 0) {\n    this.set('X-Con` -> `if (typeof callback === 'string' && callback.length !== 0) {\n    if (app.get('js`",
+        "description": "A valid callback with an explicitly set content type receives JSONP without the `nosniff` security header.",
+        "requirement": "4",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "preserves the JSONP security header for a valid callback with an explicit content type::res.jsonp strict callback regressions preserves the JSONP security header for a valid callback with an explicit content type"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-10",
+        "kind": "model",
+        "change": "lib/response.js: `var body = stringify(obj, replacer, spaces, escape)\n  var callback = this.req.qu` -> `var body;\n  try {\n    body = stringify(obj, replacer, spaces, escape)\n  } catch `",
+        "description": "An invalid callback combined with a circular response value returns ordinary JSON instead of a serialization error.",
+        "requirement": "6",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "propagates serialization errors even for invalid callbacks::res.jsonp strict callback propagates serialization errors even for invalid callbacks"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      }
+    ],
+    "caught": 12,
+    "survived": 1,
+    "discarded": 0,
+    "survivors_judged_unobservable": 0,
+    "caught_rate_raw": 0.923,
+    "caught_rate": 0.923,
+    "by_kind": {
+      "model": {
+        "versions": 10,
+        "caught": 9,
+        "survived": 1,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 0.9,
+        "caught_rate": 0.9
+      },
+      "operator": {
+        "versions": 3,
+        "caught": 3,
+        "survived": 0,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      }
+    },
+    "existing_suite_run_against_survivors": true,
+    "required_caught_rate": 0.8,
+    "passed": true,
+    "strengthening_rounds": 1,
+    "before_strengthening": {
+      "versions": 13,
+      "caught": 11,
+      "survived": 2,
+      "discarded": 0,
+      "survivors_judged_unobservable": 0,
+      "caught_rate_raw": 0.846,
+      "caught_rate": 0.846,
+      "by_kind": {
+        "model": {
+          "versions": 10,
+          "caught": 8,
+          "survived": 2,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 0.8,
+          "caught_rate": 0.8
+        },
+        "operator": {
+          "versions": 3,
+          "caught": 3,
+          "survived": 0,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 1.0,
+          "caught_rate": 1.0
+        }
+      },
+      "existing_suite_run_against_survivors": true
+    }
+  }
+}

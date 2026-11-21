@@ -5,8 +5,10 @@ commit = "500158f732419217507c7656904b8e6aa1bcc0d6"
 image = "maven:3.9-eclipse-temurin-25"
 # The first build downloads every dependency into the image; later runs are offline (-o).
 setup = ["mvn test"]
-test_command = "mvn -o test"
-targeted_command = "mvn -o test {targets}"
+# The build of this project also checks code formatting and style. Both are switched off for test runs:
+# a task is graded on behaviour, and a stray space must not decide whether a version can be run.
+test_command = "mvn -o -Dspring-javaformat.skip=true -Dcheckstyle.skip=true test"
+targeted_command = "mvn -o -Dspring-javaformat.skip=true -Dcheckstyle.skip=true test {targets}"
 junit = ["target/surefire-reports/TEST-*.xml"]
 target_style = "maven"
 java_truststore = true

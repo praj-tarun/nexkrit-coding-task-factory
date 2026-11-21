@@ -1,0 +1,17 @@
+diff --git a/lib/response.js b/lib/response.js
+index 0d5a4ae..ea4c463 100644
+--- a/lib/response.js
++++ b/lib/response.js
+@@ -281,6 +281,12 @@ res.jsonp = function jsonp(obj) {
+     callback = callback[0];
+   }
+ 
++  // validate callback in strict mode
++  if (app.get('jsonp strict callback') === true && typeof callback === 'string' &&
++      !/^[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*(?![\s\S])/.test(callback)) {
++    callback = undefined;
++  }
++
+   // jsonp
+   if (typeof callback === 'string' && callback.length !== 0) {
+     this.set('X-Content-Type-Options', 'nosniff');

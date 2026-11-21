@@ -1,0 +1,28 @@
+{
+  "attempt": "a-cdcc4fa5",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 12 of 13 wrong versions",
+  "task_id": "express-strict-jsonp-callback-names",
+  "title": "Strict JSONP callback names",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "12/13 caught",
+  "notes": [],
+  "cost_usd": 0.079543,
+  "model_seconds": 116.72,
+  "container_seconds": 16.89,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/express-strict-jsonp-callback-names",
+  "recipe": "express",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": []
+}

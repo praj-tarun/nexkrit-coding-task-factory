@@ -29,18 +29,22 @@ from typing import Sequence
 
 from ..agents.loop import AgentResult, run_agent
 from ..agents.tools import Toolbox
-from ..ledger import Budget, Ledger
-from ..llm.client import ModelClient
-from ..models import TaskPackage, TaskSpec, TaskType, ValidationReport
+from ..ledger import Budget, BudgetExceeded, Ledger
+from ..llm.client import ModelClient, ModelError
+from ..models import StateOutcome, TaskPackage, TaskSpec, TaskType, ValidationReport
 from ..packaging.writer import write_evidence, write_package
 from ..repo.analyzer import analyze_repo
 from ..repo.git import apply_diff, run
 from ..repo.loader import fresh_copy
-from ..sandbox.container import Sandbox
+from ..sandbox.container import ENV_ERROR_CODES, Sandbox
 from ..sandbox.recipe import Recipe
-from ..validation.pertest import Run, files_in_diff, run_tests, test_files_in_diff, validate_in_container
+from ..validation.pertest import Run, baseline, files_in_diff, run_tests, runnable_tests, validate_in_container
+from ..validation.wrong_versions import (mechanical_versions, reference_contents, run_grid, summarise,
+                                         versions_from_edits)
+from .hardening import hunt_gaps, judge_survivors, write_wrong_versions
 
 INSTRUCTION_FILE = ".tf/instruction.md"
+EDIT_SETTLE_S = 1.5
 
 PROPOSER = """\
 You are a product owner who knows this codebase well. Invent ONE new feature for it and write it up as a
@@ -138,8 +142,9 @@ ticket below and the repository as it is today; you will not see the implementat
 - Compare exact texts with equality, not with a pattern.
 - The tests must fail today because the feature is missing, and for no other reason. Run them with
   `run_tests`: they must be collected, and each failure must come from the missing behaviour, not from a
-  mistake in the test. Where a test needs a name that does not exist yet, import it inside the test
-  function, so one missing name does not stop the whole file from loading.
+  mistake in the test. Where the language allows it, refer to a name that does not exist yet inside the
+  test itself (in Python, import it inside the test function), so one missing name does not stop the
+  whole file from loading.
 - At least a few tests must fail on an assertion about behaviour, not only on a missing name.
 - For each rule, think of the two or three most likely wrong implementations (limit off by one, wrong unit,
   rule applied in only one of the places it belongs, a change reported but not stored, the wrong one of two
@@ -184,20 +189,54 @@ WITHOUT the feature: every feature-dependent test fails there, and that says not
 developer's implementation. Judge the implementation only from the list above. Then call `finish`.
 """
 
+STRENGTHEN = """\
+Your tests were checked against deliberately wrong implementations of the ticket. The ones below got past
+every one of your tests. Each line says what such an implementation does wrong:
+
+{behaviours}
+
+For each line: if the ticket requires otherwise, add a test, or tighten one, so that it fails for that
+behaviour. If the ticket does not actually require otherwise, change nothing for it and say so in your
+`finish` summary on its own line starting with `NOT REQUIRED:`.
+Do not remove or loosen any existing test, and do not test anything the ticket does not state.
+The tests are in your working copy, which still does not contain the feature. So `run_tests` there shows
+every feature-dependent test failing; that is expected. Then call `finish`.
+"""
+
 
 @dataclass
 class Roles:
     proposer: ModelClient
     implementer: ModelClient
     test_writer: ModelClient
+    wrong_writer: ModelClient | None = None  # writes wrong versions and judges survivors; optional
 
     @classmethod
     def all(cls, client: ModelClient) -> "Roles":
         return cls(client, client, client)
 
     def models(self) -> dict[str, str]:
-        return {"proposer": self.proposer.model, "implementer": self.implementer.model,
-                "test_writer": self.test_writer.model}
+        out = {"proposer": self.proposer.model, "implementer": self.implementer.model,
+               "test_writer": self.test_writer.model}
+        if self.wrong_writer:
+            out["wrong_version_writer"] = self.wrong_writer.model
+        return out
+
+
+@dataclass
+class GridOptions:
+    """The wrong-version grid as an acceptance gate."""
+
+    limit: int = 24  # mechanical wrong versions per task
+    model_versions: int = 10  # wrong versions asked of the wrong-version writer, which has not seen the tests
+    targeted_versions: int = 10  # wrong versions asked of the gap hunter, which has
+    # Share of wrong versions the tests must catch: overall, and within every kind that has at least
+    # `min_kind_size` judged versions. Mechanical changes are easy to catch, so a pooled rate alone would let
+    # them hide what the model-written versions show.
+    min_caught_rate: float = 0.8
+    min_kind_size: int = 5
+    strengthen: bool = True  # tell the test writer what got past and let it add tests, once
+    suite_seconds: float = 60.0  # also run the existing suite against survivors if one run is this fast
 
 
 @dataclass
@@ -212,6 +251,8 @@ class Attempt:
     repair_rounds: int = 0  # rounds in which the implementer revised the reference
     test_repair_rounds: int = 0  # rounds in which the test writer revised the tests
     tests_removed_in_repair: list[str] = field(default_factory=list)  # test ids that a repair round dropped
+    strengthening_rounds: int = 0  # rounds in which the test writer added tests after the wrong-version grid
+    wrong_versions: str = ""  # short form of the grid result, for the funnel
     notes: list[str] = field(default_factory=list)
     cost_usd: float = 0.0
     model_seconds: float = 0.0
@@ -240,7 +281,8 @@ def describe_run(run_: Run, limit: int = 6000) -> str:
             counts[outcome.value] = counts.get(outcome.value, 0) + 1
         lines.append(", ".join(f"{n} {k}" for k, n in sorted(counts.items())) or "no tests ran")
         bad = sorted(t for t, o in run_.tests.items() if o.value in ("failed", "error"))
-        lines += [f"  {run_.tests[t].value}: {t}" for t in bad[:40]]
+        lines += [f"  {run_.tests[t].value}: {t}" + (f"  [{run_.messages[t]}]" if run_.messages.get(t) else "")
+                  for t in bad[:40]]
         if len(bad) > 40:
             lines.append(f"  ... and {len(bad) - 40} more")
     return "\n".join(lines) + "\n--- end of output ---\n" + run_.result.output[-limit:]
@@ -287,7 +329,8 @@ class Factory:
 
     def __init__(self, recipe: Recipe, sandbox: Sandbox, image: str, base: Path, workspace: Path, output_dir: Path,
                  roles: Roles, *, ledger: Ledger | None = None, budget: Budget | None = None, repairs: int = 1,
-                 baseline_runs: int = 2, max_tokens: int = 12000, keep: bool = False):
+                 baseline_runs: int = 2, max_tokens: int = 12000, keep: bool = False,
+                 grid: GridOptions | None = None):
         if not recipe.test_paths:
             raise ValueError(f"recipe {recipe.name} needs test_paths before tasks can be generated for it")
         self.recipe, self.sandbox, self.image, self.base = recipe, sandbox, image, base
@@ -295,6 +338,7 @@ class Factory:
         self.budget = budget
         self.ledger = budget.ledger if budget else (ledger or Ledger())
         self.repairs, self.baseline_runs, self.max_tokens, self.keep = repairs, baseline_runs, max_tokens, keep
+        self.grid = grid
         self.profile = analyze_repo(base, recipe.source, recipe.commit)
 
     # -- working copies ------------------------------------------------------------------------
@@ -320,6 +364,9 @@ class Factory:
 
     def _test_tool(self, attempt: str, work: Path, purpose: str):
         def run_them(targets: list[str]) -> str:
+            # A VM-based docker can show a container the previous content of a file for about a second
+            # after it was edited from this side. Agents edit, then test: give the edit time to be seen.
+            time.sleep(EDIT_SETTLE_S)
             command = self.recipe.targeted(targets) if targets else self.recipe.test_command
             result = run_tests(self.sandbox, self.recipe, self.image, work, command)
             self.ledger.container_run(attempt, purpose, result.result.duration_s, result.result.exit_code)
@@ -441,12 +488,7 @@ class Factory:
         before_test_repair: set[str] | None = None
         implementer_system = IMPLEMENTER.format(test_paths=tests_at, hints=hints)
         while True:
-            pkg = self._package(attempt, instruction, solution, tests)
-            report = validate_in_container(pkg, r, self.sandbox, self.image, self.base, self.workspace,
-                                           self.baseline_runs)
-            for state in report.states:
-                if state.name != "baseline" or not (report.environment or {}).get("baseline_reused"):
-                    self.ledger.container_run(a, f"check: {state.name}", state.duration_s, state.exit_code)
+            pkg, report = self._check(attempt, instruction, solution, tests)
             attempt.report, attempt.package = report, pkg
             now = self._new_tests(report)
             if before_test_repair is not None and report.grading is not None:
@@ -457,7 +499,10 @@ class Factory:
                                          f"{len(dropped)} test(s)")
                 before_test_repair = None
             if report.valid:
-                attempt.accepted, attempt.stage, attempt.reason = True, "accepted", "passed the three-state check"
+                if self.grid:
+                    self._harden(attempt, instruction, solution, tests, copies)
+                else:
+                    attempt.accepted, attempt.stage, attempt.reason = True, "accepted", "passed the three-state check"
                 return
             attempt.reason = self._why(report)
             failing = self._reference_failures(report)
@@ -487,7 +532,7 @@ class Factory:
                     seen = self._copy(a, f"observe{n}", [solution, tests])
                     copies.append(seen)
                     observed = run_tests(self.sandbox, r, self.image, seen,
-                                         r.targeted(test_files_in_diff(tests, r.target_style)))
+                                         r.targeted(runnable_tests(r, tests)))
                     self.ledger.container_run(a, "new tests against the reference", observed.result.duration_s,
                                               observed.result.exit_code)
                     fix = self._copy(a, f"test-repair{n}", [tests])  # the tests alone: still no reference here
@@ -509,6 +554,202 @@ class Factory:
             if not changed:
                 attempt.reason += " (repair rounds changed nothing)" if self.repairs else ""
                 return
+
+    # -- the wrong-version grid --------------------------------------------------------------------
+
+    def _check(self, attempt: Attempt, instruction: str, solution: str, tests: str) -> tuple[TaskPackage, ValidationReport]:
+        pkg = self._package(attempt, instruction, solution, tests)
+        for tries_left in (1, 0):
+            report = validate_in_container(pkg, self.recipe, self.sandbox, self.image, self.base, self.workspace,
+                                           self.baseline_runs)
+            for state in report.states:
+                if state.name != "baseline" or not (report.environment or {}).get("baseline_reused"):
+                    self.ledger.container_run(attempt.attempt, f"check: {state.name}", state.duration_s, state.exit_code)
+            # A run that was killed or timed out says nothing about the candidate (some suites hang now and
+            # then). Check once more before letting it count.
+            killed = [s_ for s_ in report.states if s_.actual is StateOutcome.ERROR and
+                      (s_.exit_code is None or s_.exit_code in ENV_ERROR_CODES)]
+            if not killed or not tries_left:
+                break
+            attempt.notes.append(f"the check was repeated: the {killed[0].name} run was killed or timed out "
+                                 f"after {killed[0].duration_s:.0f} s")
+        return pkg, report
+
+    def _stable_suite(self) -> set[str] | None:
+        """The tests that pass in every baseline run, if one suite run is fast enough to repeat per survivor."""
+        stored = baseline(self.sandbox, self.recipe, self.image, self.base, self.workspace, self.baseline_runs)
+        if max(run_["duration_s"] for run_ in stored["runs"]) > self.grid.suite_seconds:
+            return None
+        return set.intersection(*[{t for t, o in run_["tests"].items() if o == "passed"} for run_ in stored["runs"]])
+
+    def _harden(self, attempt: Attempt, instruction: str, solution: str, tests: str, copies: list[Path]) -> None:
+        """Run the wrong-version grid on a candidate that passed the three-state check, let the test writer
+        answer what got past, and accept or reject on the share of wrong versions caught."""
+        g, a, r = self.grid, attempt.attempt, self.recipe
+        attempt.stage = "wrong_versions"
+        before, reference = reference_contents(self.base, r.commit, solution, self.workspace)
+        versions = mechanical_versions(before, solution, g.limit, attempt.task_id, reference)
+        writer = self.roles.wrong_writer
+        if writer and (g.model_versions or g.targeted_versions):
+            files = {p: t for p, t in reference.items() if t is not None}
+            try:
+                if g.model_versions:
+                    versions += versions_from_edits(files, write_wrong_versions(
+                        writer, instruction, solution, reference, g.model_versions, ledger=self.ledger,
+                        budget=self.budget, task_id=a))
+                if g.targeted_versions:
+                    versions += versions_from_edits(files, hunt_gaps(
+                        writer, instruction, solution, reference, tests, g.targeted_versions, ledger=self.ledger,
+                        budget=self.budget, task_id=a), kind="targeted")
+            except BudgetExceeded:
+                attempt.out_of_budget = True
+                attempt.notes.append("the spending cap was reached before wrong versions could be written")
+            except ModelError as exc:
+                attempt.notes.append(f"the wrong-version writer failed: {str(exc)[:200]}")
+        stable = self._stable_suite()
+
+        def run(tests_diff: str, label: str) -> dict:
+            return run_grid(self.sandbox, r, self.image, self.base, self.workspace, solution, tests_diff, versions,
+                            f"{a}-{label}", suite_stable=stable,
+                            on_run=lambda purpose, run_: self.ledger.container_run(
+                                a, purpose, run_.result.duration_s, run_.result.exit_code))
+
+        def judge() -> None:
+            unjudged = [v for v in versions if v.outcome == "survived" and not v.description]
+            if writer and unjudged and not attempt.out_of_budget:
+                try:
+                    judge_survivors(writer, instruction, solution, reference, unjudged, ledger=self.ledger,
+                                    budget=self.budget, task_id=a)
+                except BudgetExceeded:
+                    attempt.out_of_budget = True
+                except ModelError as exc:
+                    attempt.notes.append(f"the survivor judge failed: {str(exc)[:200]}")
+
+        try:
+            first = run(tests, "grid1")
+        except RuntimeError as exc:
+            attempt.reason = f"the wrong-version grid could not run: {str(exc)[:300]}"
+            return
+        judge()
+        first = {**summarise(versions), "existing_suite_run_against_survivors": first["existing_suite_run_against_survivors"]}
+        summary = first
+
+        told = [v for v in versions if v.outcome == "survived" and v.description and not v.judged_unobservable]
+        if told and g.strengthen and not attempt.out_of_budget:
+            revised = self._strengthen(attempt, instruction, tests, told, copies)
+            if revised:
+                pkg, report = self._check(attempt, instruction, solution, revised)
+                dropped = sorted(self._new_tests(attempt.report) - self._new_tests(report))
+                if not report.valid:
+                    attempt.notes.append("strengthened tests dropped: they did not pass the three-state check "
+                                         f"({self._why(report)})")
+                elif dropped:
+                    attempt.notes.append(f"strengthened tests dropped: they removed {len(dropped)} existing test(s)")
+                else:
+                    tests, attempt.report, attempt.package = revised, report, pkg
+                    attempt.strengthening_rounds = 1
+                    again = run(tests, "grid2")
+                    judge()
+                    summary = {**summarise(versions),
+                               "existing_suite_run_against_survivors": again["existing_suite_run_against_survivors"]}
+
+        rate = summary["caught_rate"]
+        weak_kinds = {kind: k["caught_rate"] for kind, k in summary["by_kind"].items()
+                      if k["caught"] + k["survived"] - k["survivors_judged_unobservable"] >= g.min_kind_size
+                      and k["caught_rate"] < g.min_caught_rate}
+        passed = rate is None or (rate >= g.min_caught_rate and not weak_kinds)
+        attempt.report.wrong_versions = {
+            **summary, "required_caught_rate": g.min_caught_rate, "passed": passed,
+            "strengthening_rounds": attempt.strengthening_rounds,
+            "before_strengthening": first if attempt.strengthening_rounds else None,
+            "versions": [v.to_dict() for v in versions]}
+        judged = summary["caught"] + summary["survived"] - summary["survivors_judged_unobservable"]
+        attempt.wrong_versions = f"{summary['caught']}/{judged} caught"
+        if rate is None:
+            attempt.notes.append("no wrong version of the reference could be built or run; the gate was not applied")
+        if passed:
+            attempt.accepted, attempt.stage = True, "accepted"
+            attempt.reason = ("passed the three-state check" if rate is None else
+                              f"passed the three-state check; the tests catch {summary['caught']} of {judged} wrong versions")
+        else:
+            by_kind = "; ".join(f"{kind} versions: {r_}" for kind, r_ in sorted(weak_kinds.items()))
+            attempt.reason = (f"the tests let {judged - summary['caught']} of {judged} wrong versions through "
+                              f"(caught rate {rate}, required {g.min_caught_rate}" + (f"; {by_kind}" if by_kind else "") + ")")
+
+    def _strengthen(self, attempt: Attempt, instruction: str, tests: str, told: list, copies: list[Path]) -> str | None:
+        """One round for the test writer: it is told, in the ticket's words, what got past its tests."""
+        r, a = self.recipe, attempt.attempt
+        work = self._copy(a, "strengthen", [tests])  # the tests alone: no reference in this copy
+        copies.append(work)
+        behaviours = "\n".join(f"- {v.description}" + (f" (requirement {v.requirement})" if v.requirement else "")
+                               for v in told[:30])
+        prompt = f"The ticket:\n\n{instruction}\n\n" + STRENGTHEN.format(behaviours=behaviours)
+        box = Toolbox(work, self._test_tool(a, work, "strengthening tests"), writable=r.test_paths)
+        system = TEST_WRITER.format(test_paths=", ".join(r.test_paths), hints=r.hints or "(nothing recorded)")
+        result = self._agent(a, "test_writer_strengthen", self.roles.test_writer, system, prompt, box, 30)
+        if result.stop_reason == "budget":
+            attempt.out_of_budget = True
+        if not result.finished:
+            attempt.notes.append(f"strengthening round did not finish ({result.stop_reason})")
+            return None
+        attempt.notes += [f"test writer, strengthening: {line.strip()}" for line in result.summary.splitlines()
+                          if line.strip().startswith("NOT REQUIRED:")]
+        revised = self._diff(work, tests=True)
+        return revised if revised.strip() and revised != tests else None
+
+    def harden_existing(self, package_dir: Path) -> Attempt:
+        """Run the three-state check and the wrong-version grid on a package that already exists, and write
+        the result back into its folder (strengthened tests included)."""
+        from ..packaging.writer import read_package
+
+        if not self.grid:
+            raise ValueError("harden_existing needs grid options")
+        old = read_package(package_dir)
+        attempt = Attempt(f"h-{uuid.uuid4().hex[:8]}", False, "validate", "", task_id=old.spec.task_id,
+                          title=old.spec.title, instruction=old.spec.instruction)
+        copies: list[Path] = []
+        started = time.monotonic()
+        try:
+            pkg, report = self._check(attempt, old.spec.instruction, old.solution_diff, old.tests_diff)
+            attempt.report, attempt.package = report, pkg
+            if report.valid:
+                self._harden(attempt, old.spec.instruction, old.solution_diff, old.tests_diff, copies)
+            else:
+                attempt.reason = self._why(report)
+        finally:
+            totals = self.ledger.totals().get(attempt.attempt, {})
+            attempt.cost_usd = totals.get("cost_usd", 0.0)
+            attempt.model_seconds = totals.get("model_seconds", 0.0)
+            attempt.container_seconds = totals.get("container_seconds", 0.0)
+            self.ledger.record("harden", attempt.attempt, generated_task=attempt.task_id, accepted=attempt.accepted,
+                               stage=attempt.stage, reason=attempt.reason,
+                               strengthening_rounds=attempt.strengthening_rounds,
+                               seconds=round(time.monotonic() - started, 1))
+            if not self.keep:
+                for c in copies:
+                    shutil.rmtree(c, ignore_errors=True)
+        pkg = attempt.package
+        pkg.spec.created_at, pkg.spec.difficulty, pkg.spec.tags = old.spec.created_at, old.spec.difficulty, old.spec.tags
+        pkg.spec.task_type = old.spec.task_type
+        pkg.provenance = {**(old.provenance or {}), "hardening_attempt": attempt.attempt,
+                          "strengthening_rounds": attempt.strengthening_rounds,
+                          "hardening_model_cost_usd": attempt.cost_usd,
+                          **({"wrong_version_writer_model": self.roles.wrong_writer.model} if self.roles.wrong_writer else {}),
+                          "test_strengthening_model": self.roles.test_writer.model}
+        out = write_package(pkg, package_dir.parent)
+        write_evidence(attempt.report, out)
+        # A folder under tasks/ means "accepted by the current gate". One that no longer passes moves out.
+        if not attempt.accepted and package_dir.parent.name == "tasks":
+            rejected = package_dir.parent.parent / "rejected" / package_dir.name
+            if not rejected.exists():
+                rejected.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(out), str(rejected))
+                out = rejected
+        attempt.package_dir = out
+        (out / "hardening.json").write_text(json.dumps(
+            {**attempt.to_dict(), "recipe": self.recipe.name, "models": self.roles.models(),
+             "notes_are": "statements made by the model roles; not verified"}, indent=2) + "\n")
+        return attempt
 
     # -- helpers ---------------------------------------------------------------------------------
 
@@ -552,7 +793,7 @@ class Factory:
         return candidate
 
     def _package(self, attempt: Attempt, instruction: str, solution: str, tests: str) -> TaskPackage:
-        targets = test_files_in_diff(tests, self.recipe.target_style)
+        targets = runnable_tests(self.recipe, tests)
         spec = TaskSpec(attempt.task_id, TaskType.NEW_FEATURE, attempt.title, instruction,
                         difficulty=size_label(solution), tags=["generated", self.recipe.name])
         return TaskPackage(spec, self.profile, solution, tests,
@@ -568,7 +809,8 @@ class Factory:
             pkg.provenance = {**{f"{k}_model": v for k, v in self.roles.models().items()},
                               "attempt": attempt.attempt, "repair_rounds": attempt.repair_rounds,
                               "test_repair_rounds": attempt.test_repair_rounds,
-                              "tests_removed_in_repair": len(attempt.tests_removed_in_repair), "manual_edits": 0,
+                              "tests_removed_in_repair": len(attempt.tests_removed_in_repair),
+                              "strengthening_rounds": attempt.strengthening_rounds, "manual_edits": 0,
                               "model_cost_usd": attempt.cost_usd, "model_seconds": attempt.model_seconds,
                               "container_seconds": attempt.container_seconds}
             out = write_package(pkg, root)
@@ -614,7 +856,8 @@ def funnel(attempts: Sequence[Attempt]) -> str:
         mark = "accepted" if a.accepted else f"rejected at {a.stage}"
         lines.append(f"  {a.task_id or a.attempt}: {mark}: {a.reason} "
                      f"[${a.cost_usd:.4f}, model {a.model_seconds:.0f} s, containers {a.container_seconds:.0f} s, "
-                     f"repairs: reference {a.repair_rounds}, tests {a.test_repair_rounds}]")
+                     f"repairs: reference {a.repair_rounds}, tests {a.test_repair_rounds}"
+                     + (f", wrong versions: {a.wrong_versions}" if a.wrong_versions else "") + "]")
     spend = sum(a.cost_usd for a in attempts)
     lines.append(f"model spend: ${spend:.4f}" + (f"; per accepted task: ${spend / len(accepted):.4f}" if accepted else ""))
     return "\n".join(lines)

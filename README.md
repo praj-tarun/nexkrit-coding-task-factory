@@ -9,9 +9,10 @@ Innodata AI Hackathon, **Track 1**. A reusable pipeline that turns a real softwa
 > SWE-bench research & how we reference it: [docs/SWE_BENCH.md](docs/SWE_BENCH.md) · Related work / task formats: [docs/RELATED_WORK.md](docs/RELATED_WORK.md)
 > Research: [state of the art](docs/research/SOTA.md) · [build options and plan](docs/research/IDEAS.md) · [reviewer critique](docs/research/REVIEW.md) · [fact check](docs/research/VERIFIED.md) · [judge scoring](docs/research/JUDGE.md)
 
-**Status (21 Nov 2026):** the checking side and the generation side both run. Three model roles (proposer,
-implementer, test writer) produce a candidate, and a three-state check in containers accepts or rejects it.
-Figures and what is still missing: [docs/STATUS.md](docs/STATUS.md).
+**Status (21 Nov 2026):** the pipeline generates and checks tasks end to end on three stacks: django-oscar
+(Python), Spring PetClinic (Java) and Express (JavaScript). A candidate is accepted only if the three-state check
+holds and its tests catch at least 80% of deliberately wrong versions of the reference. Results, open gaps and
+what is still missing: [docs/STATUS.md](docs/STATUS.md).
 
 ## Pipeline
 
@@ -36,8 +37,14 @@ recipe (repository @ base commit) ──► environment image ──► baseline
           reference and tests disagree? each side gets a limited repair round, held to the ticket;
           the test writer sees only how its tests failed
                     │
-        accepted ──► output/tasks/<id>/      package + evidence.json + generation record
-        rejected ──► output/rejected/<id>/   with the reason
+                    ▼
+   wrong-version grid: do the tests tell a correct solution from a wrong one?
+     the reference with one hunk left out · one small change to an added line ·
+     wrong implementations written by a model told which requirement to break
+          survivors? the test writer is told what got past, in the ticket's words, and may add tests once
+                    │
+        accepted ──► output/tasks/<id>/      three states hold and the tests catch ≥ 80% of wrong versions
+        rejected ──► output/rejected/<id>/   with the reason and the evidence
 ```
 
 ## Quick start
@@ -53,8 +60,15 @@ task-factory env recipes/flaskr.toml
 task-factory validate examples/handwritten/flaskr-post-search --recipe recipes/flaskr.toml
 
 # Generate candidates and check each one (needs a model key and a spending cap, see below)
-task-factory generate --recipe recipes/flaskr.toml --model gpt-6-luna -n 3
+task-factory generate --recipe recipes/flaskr.toml --model gpt-6.1-terra -n 3
+
+# Run the wrong-version grid on a package that already exists, and strengthen its tests
+task-factory harden output/tasks/<id> --recipe recipes/<name>.toml --model gpt-6.1-terra
 ```
+
+Repositories with a recipe: django-oscar (Python, pytest), Spring PetClinic (Java, Maven), Express (JavaScript,
+mocha) and the Flask tutorial app. A new repository needs one recipe file: image, set-up command, test
+commands, where the tests live.
 
 Generation reads two values from a local `.env` file, which is never committed (see `.env.example`): the
 model key and `TASK_FACTORY_BUDGET_USD`. Every model call is priced from [prices.py](src/task_factory/llm/prices.py)
@@ -81,10 +95,10 @@ src/task_factory/
 ├── repo/                  # git helpers, fetch/clone, language + test-command detection
 ├── sandbox/               # recipes (how to build and test a repository) and the container runner
 ├── results/               # JUnit report parsing: one outcome per test
-├── validation/            # three-state check: per test in containers (pertest.py), by exit code (matrix.py)
+├── validation/            # three-state check per test (pertest.py), wrong-version grid (wrong_versions.py)
 ├── llm/                   # one model interface for every role, a scripted stand-in, OpenAI adapter, prices
 ├── agents/                # agent loop and the file/search/test tools a role may use
-├── generation/            # the pipeline: proposer, implementer, test writer, repair rounds, funnel
+├── generation/            # the pipeline: proposer, implementer, test writer, repair rounds, grid roles, funnel
 └── packaging/             # write/read task packages
 recipes/                   # one TOML file per target repository
 examples/handwritten/      # hand-written task used to exercise the checker

@@ -1,6 +1,6 @@
 # Status and next steps
 
-**Updated:** 2026-11-21. **Deadline:** 6 Dec 2026 (15 days). **Team:** one person.
+**Updated:** 2026-11-21 (evening). **Deadline:** 6 Dec 2026 (15 days). **Team:** one person.
 
 This page is the entry point: where each part of the planning is written down, what state the project is in,
 and what happens next.
@@ -31,15 +31,15 @@ Not saved as a document: the chat itself. Its conclusions are in the files above
 | Area | State |
 |---|---|
 | Research | Finished. Direction chosen: invented features that change existing code, with visible per-task evidence. |
-| Checking side | **Built and tested (21 Nov).** One environment image per repository; each state runs in a fresh container with the network off; results are graded per test (fail-to-pass, pass-to-pass, regressions). A benchmark-auditor review found several ways it could accept a bad task; most are fixed and covered by tests, and what remains is listed in §5. |
-| Generation side | **Built and run on a real model (21 Nov).** Proposer, implementer and test writer, each in its own working copy with its own write permissions; one repair round per side when reference and tests disagree; every candidate ends as a package or as a rejection with a reason. Results so far are in §6. |
-| Tasks | Two generated tasks accepted with no manual edit. **django-oscar:** `output/tasks/django-oscar-preferred-default-shipping-methods` (44 new tests fail without the feature, 1,797 existing tests keep passing, no repair round); a reviewer ran 40 wrong implementations against its tests and 19 passed; see its `review/panel.md`. **Flask tutorial app:** `output/tasks/flaskr-post-body-character-limit` (6 new tests fail without the feature, 24 keep passing); 8 of 18 wrong implementations passed its tests; see its `review/panel.md`. **Neither task is a finished sample yet:** both need the wrong-version grid. One hand-written task exercises the checker: [flaskr-post-search](../examples/handwritten/flaskr-post-search/). |
-| Model and spend | OpenAI, through the owner's key; cap 2 US dollars, enforced in code. Spend is in §6. |
-| Own tests | 63, all passing; 17 of them run real containers. |
+| Checking side | **Built and tested.** One environment image per repository; each state runs in a fresh container with the network off; results are graded per test. On top of the three states, a **wrong-version grid** decides acceptance: the tests must catch at least 80% of wrong versions of the reference, overall and per kind. Design and limits in §5. |
+| Generation side | **Built and run on a real model.** Proposer, implementer and test writer, each in its own working copy with its own write permissions; one repair round per side; then the grid, a gap hunter that reads the tests, and one strengthening round for the test writer. Every candidate ends as a package or as a rejection with a reason. Results in §6. |
+| Tasks | Three accepted with no manual edit, one per stack still to be re-checked: **Flask app** `flaskr-post-body-character-limit` passed the full gate (32 of 32 wrong versions caught after strengthening). **Express** `express-strict-jsonp-callback-names` and **Spring PetClinic** `spring-petclinic-prevent-duplicate-visit-bookings` were accepted before the gap hunter existed and have not faced it yet. **django-oscar** `preferred-default-shipping-methods` was moved to `output/rejected/`: the hunter found 10 gaps in its tests and the strengthening round was lost to a suite hang; a re-run is pending. |
+| Model and spend | OpenAI, through the owner's key; cap 2 US dollars, enforced in code. Spent so far: $0.37. |
+| Own tests | 74, all passing; 26 of them run real containers. |
 | Reviewer findings | Fed into the roles' instructions, never into a task (an edit to a task would be a manual edit). The reviewers' wrong implementations for the django-oscar task are kept in `workspace/audit-oscar-prefdefaults/` as material for the wrong-version grid. |
 | Version control | Git repository since 21 Nov, pushed to a **private** GitHub repository (`nexkrit-coding-task-factory`). It must be made public before the submission. Generated tasks under `output/` are committed; working copies, transcripts and logs are not. |
 | Container runtime | Working since 21 Nov. Every state runs in a Docker container; the code needs only the `docker` command, so it runs the same on a developer machine, in GitHub Codespaces and in GitHub Actions. |
-| Repositories | Trial finished, see §3. Working choice: django-oscar (main), Spring PetClinic (second), Flask's tutorial app (fast fixture). |
+| Repositories | Three stacks on one pipeline, see §3: django-oscar (Python, pytest), Spring PetClinic (Java, Maven), Express (JavaScript, mocha); the Flask tutorial app is the fast fixture. |
 | Task interface | No official specification in hand. We use the package layout from the explainer and keep it Harbor-compatible. See [HACKATHON.md §4](HACKATHON.md). |
 | Models | Final per-role choice is deferred to the model-selection stage, by the owner's decision. Everything is built model-agnostic until then. |
 | Reviewer agents | Seven definitions in `.claude/agents/`. Used on 21 Nov: the benchmark auditor on the checker and on the generation pipeline, and four task reviewers on the first accepted task. The in-pipeline version of the task panel, on a different model family, is still to build. See [DECISIONS.md](DECISIONS.md). |
@@ -53,17 +53,20 @@ Each suite ran inside its own environment image with the network off. Recipes ar
 |---|---|---|---|---|---|---|
 | `django-oscar/django-oscar` (6.6k stars, BSD-3) | Python, Django | about 38,000 lines | 1,812 | 50 s | about 175 s on 4 cores | 1,797 pass in all four baseline runs. 7 fail every time on the in-memory database. 6 pass in some runs and fail in others, and across all runs so far about a dozen different tests have done so. One run in five hung until a per-test time limit was added. |
 | `spring-projects/spring-petclinic` (9.7k, Apache-2.0) | Java 17 code on a Java 25 image, Spring Boot | about 1,900 lines | 79 | 91 s | 14–15 s | 77 pass in both runs; 2 skipped (they need a database container) |
+| `expressjs/express` (MIT) | JavaScript, mocha | about 2,800 lines | 1,282 | 48 s | 1.5 s | 1,282 pass in three runs |
 | `pallets/flask`, tutorial app `flaskr` (75k, BSD-3) | Python, Flask | about 600 lines | 24 | 8 s | 0.7 s | 24 pass in three runs |
 
 Not trialled: `saleor/saleor` and `fastapi/full-stack-fastapi-template`. Both need a PostgreSQL server next to
 the tests, which the other three do not.
 
-**Working choice** (the owner can overrule; changing it costs one recipe file):
+**Working choice** (the owner can overrule; changing it costs one recipe file). Express was added on 21 Nov at
+the owner's request, so that the pipeline is shown on three stacks and not fitted to one:
 
 - **Main: django-oscar.** Baskets, offers, vouchers and shipping are the same kind of rule as the organisers'
   discount-code example, and about 1,800 stable tests make a strong regression set.
 - **Second: Spring PetClinic.** A different language and build tool, to show the pipeline is not tied to
   Python. Small, so features will be simpler.
+- **Third: Express.** JavaScript and a third test runner; the suite takes 1.5 seconds.
 - **Fixture: flaskr.** Under a second per run; used for the factory's own tests and the live demo.
 
 What django-oscar costs us:
@@ -91,8 +94,8 @@ What django-oscar costs us:
 | 2 | ~~Go-ahead for a Git repository and first commit~~ Done 21 Nov (private repository). Still to do: make it public | Before 5 Dec |
 | 3 | ~~A model API key~~ Done 21 Nov (OpenAI key, in the local `.env`) | |
 | 4 | ~~A spending cap~~ Done 21 Nov: 2 US dollars. Optional: also set a monthly budget on the provider's dashboard, since the cap in code only guards calls made by this project | |
-| 7 | Review the two accepted tasks and their panel briefs (`review/panel.md` in each folder under `output/tasks/`): ship as is, ship with a marked manual edit, or regenerate after the wrong-version grid exists | Before 27 Nov, with item 6 |
-| 8 | Long runs need a machine that stays awake: a sleep stalled one run for 30 minutes on 21 Nov. Either keep the development machine awake, or move long runs to GitHub Codespaces | Now |
+| 7 | Review the accepted tasks under `output/tasks/` and the two reviewer briefs (`review/panel.md`, written before the grid): ship, ship with a marked manual edit, or regenerate | Before 27 Nov, with item 6 |
+| 8 | Long runs need a machine that stays awake: a sleep stalled one run for 30 minutes on 21 Nov, and a full pass over four tasks takes about an hour. Proposed: run them on GitHub Actions, which needs the model key stored as a repository secret (the owner's step) | Next session |
 | 5 | Your name as team leader, for slide 1 | Before 4 Dec |
 | 6 | Policy on hand-fixed tasks: ship only unedited ones, or mark edited ones | Before 27 Nov |
 
@@ -107,8 +110,8 @@ From the Judge's plan in [research/IDEAS.md §4](research/IDEAS.md). Dates are t
 | 21 Nov | A hand-written task's reference and tests validated inside a container, with timing | **Done** (flaskr, about 3 s) |
 | 22–23 Nov | Real model adapter behind the interface; proposer, implementer and test-writer roles; rejected candidates logged with reasons | **Done 21 Nov** |
 | 24 Nov | One invented feature passes the three-state check with no manual edit. Record yield, minutes and cost. **If this fails, cut scope as IDEAS.md describes.** | **Met 21 Nov**, on the Flask app and on django-oscar. Yield, minutes and cost are in §6; the sample is five candidates |
-| 26 Nov | Stub control, reruns of the tests-only state, mutants, first evidence card, three accepted tasks | Next. The mutants are now the priority: the first accepted task shows why |
-| 27 Nov – 3 Dec | Wrong versions, interface section, six to eight tasks, second repository, gallery, funnel, reviewer panel, author review, demo mode; **model selection per role** | Needs items 4 and 6 |
+| 26 Nov | Stub control, reruns of the tests-only state, mutants, first evidence card, three accepted tasks | **Wrong-version grid done 21 Nov** (it replaces plain mutants). Three tasks accepted, two of them not yet through the gap hunter. Still to do: stub control, reruns of the tests-only state, evidence card |
+| 27 Nov – 3 Dec | ~~Wrong versions~~ (done), ~~second repository~~ (done, plus a third), interface section, six to eight tasks, gallery, funnel, reviewer panel, author review, demo mode; **model selection per role** | Needs items 4 and 6 |
 | 3 Dec | Code freeze | |
 | 4–5 Dec | Video, deck, clean-clone test; submit on 5 Dec (deadline 6 Dec) | Needs item 5 |
 
@@ -133,8 +136,12 @@ Still open:
 
 | Gap | Plan |
 |---|---|
-| **The check does not measure how strong the tests are.** Both accepted tasks passed it while their tests accepted 8 of 18 and 19 of 40 wrong implementations written by a reviewer. | Mutants and model-written wrong versions, 26 Nov. Until then "valid" means the three states hold, no more |
-| A repair round can delete a failing test. The removed test names are recorded in the package, not rejected, because removing a test that goes beyond the ticket is sometimes right. | Same: the wrong-version grid shows whether the remaining tests are enough |
+| **The grid is only as sharp as its wrong versions.** Mechanical changes and versions written without sight of the tests were all caught even by tests a reviewer had shown to be weak (27 of 27 on django-oscar, where the reviewer got 19 of 40 past). Only the gap hunter, which reads the tests, found those gaps. | Keep the hunter in the gate; compare it against reviewer-written versions on every repository; consider a second hunter round |
+| The sentences the test writer is told in the strengthening round are written by a role that has read the reference. | Stated as a limit; every sentence is stored in the evidence |
+| A survivor can be excused as "unobservable" by a model's judgement. | Both rates are published; no survivor has been excused so far |
+| Two accepted tasks (Express, PetClinic) predate the gap hunter. | Re-run `harden` on both, first thing |
+| django-oscar's suite sometimes hangs until the 900 s limit; a killed check is now repeated once, which costs up to 15 minutes. | Find the hanging test or run that suite with fewer workers |
+| A repair or strengthening round cannot remove a test without it showing: removed tests are recorded, and strengthened tests that remove any are dropped. In a repair round removal is still allowed. | Revisit with yield figures |
 | One fail-to-pass test is enough for acceptance. | Raise the bar once yield figures exist |
 | New tests that fail only because a name is missing (import or compile error) could be satisfied by an empty stub. Reported as a warning today. | Stub control, 26 Nov |
 | A probing test could print reference source in its failure message (up to 300 characters reach the test writer in a repair round). | Not planned; stated as a limitation |
@@ -142,6 +149,22 @@ Still open:
 | The hand-written task leaves two of its own requirements untested. | Kept as material for the test-engineer reviewer |
 
 ## 6. Generation results so far
+
+### After the wrong-version grid (21 Nov, later)
+
+Model `gpt-6.1-terra` for every role. "Caught" counts wrong versions the tests catch, of those that could be run.
+
+| Repository | Task | Three states | Wrong versions caught | Model cost | Notes |
+|---|---|---|---|---|---|
+| Express | Strict JSONP callback names | 7 fail-to-pass, 1,282 keep passing | 12 of 13 (11 before strengthening) | $0.08 | Accepted at the first attempt. No gap hunter yet. The one survivor is a change with no effect in JavaScript |
+| Spring PetClinic | Prevent duplicate visit bookings | 5 fail-to-pass, 77 keep passing | 12 of 12; 3 more could not be run | $0.11 | Accepted at the first attempt. No gap hunter yet. The 3 failed the project's formatting check, now switched off for test runs |
+| Flask app | Post body character limit (from §6 below) | 16 fail-to-pass, 24 keep passing | 32 of 32; the hunter's 10 went from 0 caught to 10 | $0.05 for the grid | Tests grew from 11 to 25 in one strengthening round |
+| django-oscar | Preferred default shipping methods (from below) | 44 fail-to-pass, 1,797 keep passing | 27 of 37; the hunter's 10 all got past | $0.03 for the grid | **Rejected for now.** The test writer wrote tests for the 10 gaps, but the re-check timed out in a suite hang and the tests were dropped. Re-run pending |
+
+A check of the grid itself: a reviewer had written 40 wrong versions of the django-oscar task by hand and run
+them. Replayed through the grid, all 40 verdicts agree (21 caught, 19 not).
+
+### Before the grid (21 Nov, earlier)
 
 All runs on 21 Nov, one model for all three roles per run, reasoning effort low, no manual edit anywhere.
 `gpt-6-luna` is OpenAI's cheapest current model ($0.10 in, $0.50 out per million tokens); `gpt-6.1-terra` costs
@@ -155,9 +178,9 @@ ten times as much. Figures come from `ledger/ledger.jsonl`.
 | django-oscar | luna | Stable search ordering | Rejected | No new test fails without the feature: the proposed rule cannot be observed with the test suite's stand-in search backend | $0.011 | 163 s | 498 s |
 | django-oscar | terra | Preferred default shipping methods | **Accepted**, no repair round | 44 new tests fail without the feature; 1,797 existing tests keep passing | $0.052 | 86 s | 374 s |
 
-- Yield: 2 accepted of 5 candidates (cheapest model: 1 of 4; stronger model: 1 of 1). Far too few to call
-  either a rate.
-- Total model spend to date, including smoke tests and one stalled run: about $0.09 of the $2.00 cap.
+- Yield under the three-state check alone: 2 accepted of 5 candidates (cheapest model: 1 of 4; stronger
+  model: 1 of 1), then 2 of 2 on Express and PetClinic. Far too few to call any of it a rate.
+- Total model spend to date, including smoke tests, the grid runs and one stalled run: $0.37 of the $2.00 cap.
 - A django-oscar candidate takes 8 to 11 minutes end to end, most of it whole-suite runs.
 - The three safeguards for django-oscar's unstable suite were exercised on a real task for the first time:
   three catalogue tests failed in one suite run, passed in the confirming rerun, and were not counted as

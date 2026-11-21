@@ -113,3 +113,106 @@ index 0000000..7052dc3
 +    response = client.post("/1/update", data={"title": "unicode too long", "body": "é" * 5001})
 +    assert response.status_code == 200
 +    assert LIMIT_MESSAGE in response.data
+diff --git a/examples/tutorial/tests/test_post_body_limit_regressions.py b/examples/tutorial/tests/test_post_body_limit_regressions.py
+new file mode 100644
+index 0000000..e6996d6
+--- /dev/null
++++ b/examples/tutorial/tests/test_post_body_limit_regressions.py
+@@ -0,0 +1,97 @@
++from html.parser import HTMLParser
++
++import pytest
++
++from flaskr.db import get_db
++
++
++class FlashMessages(HTMLParser):
++    def __init__(self):
++        super().__init__()
++        self.in_flash = False
++        self.messages = []
++
++    def handle_starttag(self, tag, attrs):
++        if tag == "div" and "flash" in dict(attrs).get("class", "").split():
++            self.in_flash = True
++            self.messages.append("")
++
++    def handle_data(self, data):
++        if self.in_flash:
++            self.messages[-1] += data
++
++    def handle_endtag(self, tag):
++        if tag == "div" and self.in_flash:
++            self.in_flash = False
++
++
++def flashes(response):
++    parser = FlashMessages()
++    parser.feed(response.get_data(as_text=True))
++    return parser.messages
++
++
++def posts(app):
++    with app.app_context():
++        return [tuple(row) for row in get_db().execute(
++            "SELECT id, title, body, author_id, created FROM post ORDER BY id"
++        ).fetchall()]
++
++
++@pytest.mark.parametrize("path", ["/create", "/1/update"])
++@pytest.mark.parametrize("body", ["x" * 5002, "x" * 10000, "x" * 5000 + "\n", "x" * 5000 + " "])
++def test_body_over_5000_characters_is_rejected_without_saving(client, auth, app, path, body):
++    auth.login()
++    before = posts(app)
++    response = client.post(path, data={"title": "submitted", "body": body})
++    assert response.status_code == 200
++    assert "Body must be 5000 characters or fewer." in flashes(response)
++    assert posts(app) == before
++
++
++@pytest.mark.parametrize("path", ["/create", "/1/update"])
++def test_5000_emoji_are_accepted_and_stored_as_characters(client, auth, app, path):
++    auth.login()
++    body = "😀" * 5000
++    response = client.post(path, data={"title": "emoji", "body": body})
++    assert response.status_code in (301, 302, 303, 307, 308)
++    assert response.headers["Location"] == "/"
++    with app.app_context():
++        post = get_db().execute("SELECT title, body FROM post WHERE title = ?", ("emoji",)).fetchone()
++        assert post is not None
++        assert post["title"] == "emoji"
++        assert post["body"] == body
++
++
++def test_accepted_create_stores_entire_nonempty_body(client, auth, app):
++    auth.login()
++    body = "A complete body with more than one character."
++    response = client.post("/create", data={"title": "complete", "body": body})
++    assert response.status_code in (301, 302, 303, 307, 308)
++    assert response.headers["Location"] == "/"
++    with app.app_context():
++        post = get_db().execute("SELECT title, body FROM post WHERE title = ?", ("complete",)).fetchone()
++        assert post is not None
++        assert post["title"] == "complete"
++        assert post["body"] == body
++
++
++@pytest.mark.parametrize("path", ["/create", "/1/update"])
++def test_too_long_body_flashes_limit_message_even_with_empty_title(client, auth, app, path):
++    auth.login()
++    before = posts(app)
++    response = client.post(path, data={"title": "", "body": "x" * 5001})
++    assert response.status_code == 200
++    assert "Body must be 5000 characters or fewer." in flashes(response)
++    assert posts(app) == before
++
++
++def test_empty_update_body_with_space_only_title_retains_existing_success_behavior(client, auth, app):
++    auth.login()
++    response = client.post("/1/update", data={"title": "   ", "body": ""})
++    assert response.status_code in (301, 302, 303, 307, 308)
++    assert response.headers["Location"] == "/"
++    with app.app_context():
++        post = get_db().execute("SELECT title, body FROM post WHERE id = 1").fetchone()
++        assert post["title"] == "   "
++        assert post["body"] == ""

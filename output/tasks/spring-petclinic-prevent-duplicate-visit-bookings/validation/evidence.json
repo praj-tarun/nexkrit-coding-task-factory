@@ -1,0 +1,408 @@
+{
+  "task_id": "spring-petclinic-prevent-duplicate-visit-bookings",
+  "base_commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+  "valid": true,
+  "states": [
+    {
+      "name": "baseline",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 0,
+      "duration_s": 38.8,
+      "log_tail": "3 run(s) of the untouched suite, recorded 2026-11-21T00:21:51Z for this image; stored result reused. 77 tests pass in every run and form the regression set; 0 pass in some runs only and 2 in none (both left out). Exit code and counts are those of the last run.",
+      "counts": {
+        "passed": 77,
+        "failed": 0,
+        "error": 0,
+        "skipped": 2,
+        "total": 79
+      },
+      "ok": true
+    },
+    {
+      "name": "reference_applied",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 0,
+      "duration_s": 18.26,
+      "log_tail": "org.hibernate.SQL                        : select p1_0.owner_id,p1_0.id,p1_0.birth_date,p1_0.name,t1_0.id,t1_0.name from pets p1_0 left join types t1_0 on t1_0.id=p1_0.type_id where p1_0.owner_id in (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) order by p1_0.name\n2026-11-21T09:42:27.798Z DEBUG 86 --- [o-auto-3-exec-1] org.hibernate.SQL                        : select v1_0.pet_id,v1_0.id,v1_0.visit_date,v1_0.description from visits v1_0 where v1_0.pet_id in (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) order by v1_0.visit_date\n2026-11-21T09:42:27.817Z DEBUG 86 --- [o-auto-3-exec-1] org.hibernate.SQL                        : select count(o1_0.id) from owners o1_0 where o1_0.last_name like ? escape '\\'\n2026-11-21T09:42:27.849Z DEBUG 86 --- [o-auto-3-exec-2] org.hibernate.SQL                        : select o1_0.id,o1_0.address,o1_0.city,o1_0.first_name,o1_0.last_name,o1_0.telephone,p1_0.owner_id,p1_0.id,p1_0.birth_date,p1_0.name,t1_0.id,t1_0.name from owners o1_0 left join pets p1_0 on o1_0.id=p1_0.owner_id left join types t1_0 on t1_0.id=p1_0.type_id where o1_0.id=? order by p1_0.name\n2026-11-21T09:42:27.850Z DEBUG 86 --- [o-auto-3-exec-2] org.hibernate.SQL                        : select v1_0.pet_id,v1_0.id,v1_0.visit_date,v1_0.description from visits v1_0 where v1_0.pet_id=? order by v1_0.visit_date\n2026-11-21T09:42:27.851Z DEBUG 86 --- [o-auto-3-exec-2] org.hibernate.SQL                        : select o1_0.id,o1_0.address,o1_0.city,o1_0.first_name,o1_0.last_name,o1_0.telephone,p1_0.owner_id,p1_0.id,p1_0.birth_date,p1_0.name,t1_0.id,t1_0.name from owners o1_0 left join pets p1_0 on o1_0.id=p1_0.owner_id left join types t1_0 on t1_0.id=p1_0.type_id where o1_0.id=? order by p1_0.name\n2026-11-21T09:42:27.851Z DEBUG 86 --- [o-auto-3-exec-2] org.hibernate.SQL                        : select v1_0.pet_id,v1_0.id,v1_0.visit_date,v1_0.description from visits v1_0 where v1_0.pet_id=? order by v1_0.visit_date\n[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.468 s -- in org.springframework.samples.petclinic.PetClinicIntegrationTests\n[INFO] \n[INFO] Results:\n[INFO] \n[INFO] Tests run: 96, Failures: 0, Errors: 0, Skipped: 2\n[INFO] \n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD SUCCESS\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  11.067 s\n[INFO] Finished at: 2026-11-21T09:42:28Z\n[INFO] ------------------------------------------------------------------------\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/opt/tf-cacerts -Djavax.net.ssl.trustStorePassword=changeit\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/opt/tf-cacerts -Djavax.net.ssl.trustStorePassword=changeit\nMockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3\nOpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended\nWARNING: A Java agent has been loaded dynamically (/opt/m2/net/bytebuddy/byte-buddy-agent/1.18.10/byte-buddy-agent-1.18.10.jar)\nWARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning\nWARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information\nWARNING: Dynamic loading of agents will be disallowed by default in a future release\nWARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (file:/opt/m2/net/java/dev/jna/jna/5.18.1/jna-5.18.1.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted methods will be blocked in a future release unless native access is enabled\n\n",
+      "counts": {
+        "passed": 94,
+        "failed": 0,
+        "error": 0,
+        "skipped": 2,
+        "total": 96
+      },
+      "ok": true
+    },
+    {
+      "name": "feature_removed",
+      "expected": "fail",
+      "actual": "fail",
+      "exit_code": 1,
+      "duration_s": 6.73,
+      "log_tail": "at java.base/java.lang.reflect.Method.invoke(Method.java:565)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1604)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1604)\n\n[ERROR] org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests.savedVisitTomorrowConflictsWithAnotherBookingTomorrow -- Time elapsed: 0.010 s <<< FAILURE!\norg.opentest4j.AssertionFailedError: \n\nexpected: 200\n but was: 302\n\tat org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests.duplicate(DuplicateVisitBookingTests.java:77)\n\tat org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests.savedVisitTomorrowConflictsWithAnotherBookingTomorrow(TomorrowDuplicateVisitTests.java:17)\n\n[INFO] \n[INFO] Results:\n[INFO] \n[ERROR] Failures: \n[ERROR]   DuplicateVisitBookingTests.conflictingDateAndInvalidDescriptionBothProduceFieldErrors:116->duplicate:79 \nExpecting any element of:\n  []\nto satisfy the given assertions requirements but none did:\n\n\n[ERROR]   DuplicateVisitBookingTests.sameFutureCalendarDateForSelectedPetConflictsRegardlessOfDescription:103->duplicate:77 \nexpected: 200\n but was: 302\n[ERROR]   TomorrowDuplicateVisitTests>DuplicateVisitBookingTests.conflictingDateAndInvalidDescriptionBothProduceFieldErrors:116->DuplicateVisitBookingTests.duplicate:79 \nExpecting any element of:\n  []\nto satisfy the given assertions requirements but none did:\n\n\n[ERROR]   TomorrowDuplicateVisitTests>DuplicateVisitBookingTests.sameFutureCalendarDateForSelectedPetConflictsRegardlessOfDescription:103->DuplicateVisitBookingTests.duplicate:77 \nexpected: 200\n but was: 302\n[ERROR]   TomorrowDuplicateVisitTests.savedVisitTomorrowConflictsWithAnotherBookingTomorrow:17->DuplicateVisitBookingTests.duplicate:77 \nexpected: 200\n but was: 302\n[INFO] \n[ERROR] Tests run: 17, Failures: 5, Errors: 0, Skipped: 0\n[INFO] \n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD FAILURE\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  6.226 s\n[INFO] Finished at: 2026-11-21T09:42:35Z\n[INFO] ------------------------------------------------------------------------\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project spring-petclinic: There are test failures.\n[ERROR] \n[ERROR] See /repo/target/surefire-reports for the individual test results.\n[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.\n[ERROR] -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/opt/tf-cacerts -Djavax.net.ssl.trustStorePassword=changeit\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/opt/tf-cacerts -Djavax.net.ssl.trustStorePassword=changeit\nMockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3\nOpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended\nWARNING: A Java agent has been loaded dynamically (/opt/m2/net/bytebuddy/byte-buddy-agent/1.18.10/byte-buddy-agent-1.18.10.jar)\nWARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning\nWARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information\nWARNING: Dynamic loading of agents will be disallowed by default in a future release\n",
+      "counts": {
+        "passed": 12,
+        "failed": 5,
+        "error": 0,
+        "skipped": 0,
+        "total": 17
+      },
+      "ok": true
+    }
+  ],
+  "grading": {
+    "fail_to_pass": [
+      "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors",
+      "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::sameFutureCalendarDateForSelectedPetConflictsRegardlessOfDescription",
+      "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors",
+      "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::sameFutureCalendarDateForSelectedPetConflictsRegardlessOfDescription",
+      "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::savedVisitTomorrowConflictsWithAnotherBookingTomorrow"
+    ],
+    "fail_kinds": {
+      "failed": 5
+    },
+    "new_passing_without_feature": [
+      "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::adjacentDatesDoNotConflict",
+      "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::emptyCollectionAllowsBooking",
+      "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::malformedAndEmptyDatesNeverProduceDuplicateError",
+      "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::nullIdsAndSavedNullDatesDoNotConflict",
+      "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::otherPetsSavedVisitDoesNotConflict",
+      "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::todayAndPastUseExistingDateValidationNotDuplicateValidation",
+      "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::adjacentDatesDoNotConflict",
+      "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::emptyCollectionAllowsBooking",
+      "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::malformedAndEmptyDatesNeverProduceDuplicateError",
+      "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::nullIdsAndSavedNullDatesDoNotConflict",
+      "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::otherPetsSavedVisitDoesNotConflict",
+      "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::todayAndPastUseExistingDateValidationNotDuplicateValidation"
+    ],
+    "new_skipped_without_feature": [],
+    "new_not_passing": [],
+    "new_skipped_with_reference": [],
+    "new_not_passing_in_suite": [],
+    "pass_to_pass": 77,
+    "regressions": [],
+    "regressions_solution_only": null,
+    "regressions_not_confirmed": [],
+    "baseline_not_passing": [],
+    "baseline_flaky": [],
+    "ok": true,
+    "problems": [],
+    "warnings": [
+      "only 5 of 17 new tests depend on the feature"
+    ]
+  },
+  "environment": {
+    "image": "tf-env-spring-petclinic:500158f73241-20bb2f69",
+    "image_id": "sha256:5a705b33b0bb2467949c02bb698b4093d16d1516d850e7280a7deaaeea07c4e3",
+    "base_image": "maven:3.9-eclipse-temurin-25",
+    "network": "none",
+    "suite_command": "mvn -o test",
+    "new_tests_command": "mvn -o test -Dtest=DuplicateVisitBookingTests,TomorrowDuplicateVisitTests -Dsurefire.failIfNoSpecifiedTests=false",
+    "baseline_reused": true,
+    "solution_only_suite_run": false,
+    "tests_diff_changes_beyond_new_tests": [],
+    "suite_rerun_to_confirm_regressions": false
+  },
+  "wrong_versions": {
+    "versions": [
+      {
+        "id": "op-01",
+        "kind": "operator",
+        "change": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:103: `else if (visit.getDate() != null` -> `else if (visit.getDate() == null`",
+        "description": "",
+        "requirement": "",
+        "operator": "comparison",
+        "outcome": "caught",
+        "caught_by": [
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors",
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::malformedAndEmptyDatesNeverProduceDuplicateError",
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::sameFutureCalendarDateForSelectedPetConflictsRegardlessOfDescription",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::malformedAndEmptyDatesNeverProduceDuplicateError"
+        ],
+        "note": "7 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-02",
+        "kind": "operator",
+        "change": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:108: `.anyMatch(existing -> existing.getId() != null && visit.getDate().equals(existing.getDate()))) {` -> `.anyMatch(existing -> existing.getId() != null || visit.getDate().equals(existing.getDate()))) {`",
+        "description": "",
+        "requirement": "",
+        "operator": "logic",
+        "outcome": "caught",
+        "caught_by": [
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::adjacentDatesDoNotConflict",
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::emptyCollectionAllowsBooking",
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::nullIdsAndSavedNullDatesDoNotConflict",
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::otherPetsSavedVisitDoesNotConflict",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::adjacentDatesDoNotConflict"
+        ],
+        "note": "8 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-03",
+        "kind": "operator",
+        "change": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:108: `.anyMatch(existing -> existing.getId() != null && visit.getDate().equals(existing.getDate()))) {` -> `.anyMatch(existing -> existing.getId() == null && visit.getDate().equals(existing.getDate()))) {`",
+        "description": "",
+        "requirement": "",
+        "operator": "comparison",
+        "outcome": "caught",
+        "caught_by": [
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::adjacentDatesDoNotConflict",
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::emptyCollectionAllowsBooking",
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::nullIdsAndSavedNullDatesDoNotConflict",
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::otherPetsSavedVisitDoesNotConflict",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::adjacentDatesDoNotConflict"
+        ],
+        "note": "8 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-04",
+        "kind": "operator",
+        "change": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:104: `&& result.getFieldErrors(\"date\").stream().noneMatch(error -> error.isBindingFailure())` -> `|| result.getFieldErrors(\"date\").stream().noneMatch(error -> error.isBindingFailure())`",
+        "description": "",
+        "requirement": "",
+        "operator": "logic",
+        "outcome": "discarded",
+        "caught_by": [],
+        "note": "the run wrote no report",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-05",
+        "kind": "operator",
+        "change": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:105: `&& owner.getPet(petId)` -> `|| owner.getPet(petId)`",
+        "description": "",
+        "requirement": "",
+        "operator": "logic",
+        "outcome": "caught",
+        "caught_by": [
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::adjacentDatesDoNotConflict",
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::emptyCollectionAllowsBooking",
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::malformedAndEmptyDatesNeverProduceDuplicateError",
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::nullIdsAndSavedNullDatesDoNotConflict",
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::otherPetsSavedVisitDoesNotConflict"
+        ],
+        "note": "10 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-01",
+        "kind": "model",
+        "change": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java: `visit.getDate().equals(existing.getDate())` -> `(visit.getDate().equals(existing.getDate()) || visit.getDate().plusDays(1).equal`",
+        "description": "A saved visit on the day after the submitted date incorrectly causes a duplicate warning.",
+        "requirement": "1",
+        "operator": "model",
+        "outcome": "discarded",
+        "caught_by": [],
+        "note": "the run wrote no report",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-02",
+        "kind": "model",
+        "change": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java: `visit.getDate().equals(existing.getDate())` -> `(visit.getDate().equals(existing.getDate()) && java.util.Objects.equals(visit.ge`",
+        "description": "A same-day saved visit with a different description does not cause a duplicate warning.",
+        "requirement": "1",
+        "operator": "model",
+        "outcome": "discarded",
+        "caught_by": [],
+        "note": "the run wrote no report",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-03",
+        "kind": "model",
+        "change": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java: `else if (visit.getDate() != null\n\t\t\t\t&& result.getFieldErrors` -> `else if (visit.getDate() != null && visit.getDate().isAfter(LocalDate.now().plus`",
+        "description": "A duplicate booking for tomorrow is accepted instead of rejected.",
+        "requirement": "1",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::savedVisitTomorrowConflictsWithAnotherBookingTomorrow"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-04",
+        "kind": "model",
+        "change": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java: `existing.getId() != null && visit.getDate().equals(existing.getDate())` -> `existing != visit && visit.getDate().equals(existing.getDate())`",
+        "description": "An unsaved visit other than the one being submitted incorrectly causes a duplicate warning.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::nullIdsAndSavedNullDatesDoNotConflict",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::nullIdsAndSavedNullDatesDoNotConflict"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-05",
+        "kind": "model",
+        "change": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java: `owner.getPet(petId)\n\t\t\t\t\t.getVisits()\n\t\t\t\t\t.stream()` -> `owner.getPets()\n\t\t\t\t\t.stream()\n\t\t\t\t\t.flatMap(pet -> pet.getVisits().stream())`",
+        "description": "A saved visit for another pet of the same owner incorrectly causes a duplicate warning.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::otherPetsSavedVisitDoesNotConflict",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::otherPetsSavedVisitDoesNotConflict"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-06",
+        "kind": "model",
+        "change": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java: `\"This pet already has a visit on this date\"` -> `\"This pet already has a booking on this date\"`",
+        "description": "A conflicting booking reports a different default message instead of the required message next to Date.",
+        "requirement": "3",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors",
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::sameFutureCalendarDateForSelectedPetConflictsRegardlessOfDescription",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::sameFutureCalendarDateForSelectedPetConflictsRegardlessOfDescription",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::savedVisitTomorrowConflictsWithAnotherBookingTomorrow"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-07",
+        "kind": "model",
+        "change": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java: `\"duplicate.visitDate\"` -> `\"duplicate.date\"`",
+        "description": "A conflicting booking reports the wrong duplicate date error code.",
+        "requirement": "3",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors",
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::sameFutureCalendarDateForSelectedPetConflictsRegardlessOfDescription",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::sameFutureCalendarDateForSelectedPetConflictsRegardlessOfDescription",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::savedVisitTomorrowConflictsWithAnotherBookingTomorrow"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-08",
+        "kind": "model",
+        "change": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java: `result.rejectValue(\"date\", \"duplicate.visitDate\", \"This pet already has a visit ` -> `result.reject(\"duplicate.visitDate\", \"This pet already has a visit on this date\"`",
+        "description": "A conflicting booking produces an object error instead of a date field error next to Date.",
+        "requirement": "3",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors",
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::sameFutureCalendarDateForSelectedPetConflictsRegardlessOfDescription",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::sameFutureCalendarDateForSelectedPetConflictsRegardlessOfDescription",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::savedVisitTomorrowConflictsWithAnotherBookingTomorrow"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-09",
+        "kind": "model",
+        "change": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java: `else if (visit.getDate() != null\n\t\t\t\t&& result.getFieldErrors` -> `if (visit.getDate() != null\n\t\t\t\t&& result.getFieldErrors`",
+        "description": "A saved visit today causes a duplicate error in addition to the existing non-future date error.",
+        "requirement": "4",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::todayAndPastUseExistingDateValidationNotDuplicateValidation",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::todayAndPastUseExistingDateValidationNotDuplicateValidation"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-10",
+        "kind": "model",
+        "change": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java: `else if (visit.getDate() != null\n\t\t\t\t&& result.getFieldErrors` -> `else if (visit.getDate() != null && !result.hasFieldErrors(\"description\")\n\t\t\t\t&&`",
+        "description": "A conflicting date is not reported when the description is also invalid.",
+        "requirement": "5",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors",
+          "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      }
+    ],
+    "caught": 12,
+    "survived": 0,
+    "discarded": 3,
+    "survivors_judged_unobservable": 0,
+    "caught_rate_raw": 1.0,
+    "caught_rate": 1.0,
+    "by_kind": {
+      "model": {
+        "versions": 10,
+        "caught": 8,
+        "survived": 0,
+        "discarded": 2,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      },
+      "operator": {
+        "versions": 5,
+        "caught": 4,
+        "survived": 0,
+        "discarded": 1,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      }
+    },
+    "existing_suite_run_against_survivors": true,
+    "required_caught_rate": 0.8,
+    "passed": true,
+    "strengthening_rounds": 1,
+    "before_strengthening": {
+      "versions": 15,
+      "caught": 11,
+      "survived": 1,
+      "discarded": 3,
+      "survivors_judged_unobservable": 0,
+      "caught_rate_raw": 0.917,
+      "caught_rate": 0.917,
+      "by_kind": {
+        "model": {
+          "versions": 10,
+          "caught": 7,
+          "survived": 1,
+          "discarded": 2,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 0.875,
+          "caught_rate": 0.875
+        },
+        "operator": {
+          "versions": 5,
+          "caught": 4,
+          "survived": 0,
+          "discarded": 1,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 1.0,
+          "caught_rate": 1.0
+        }
+      },
+      "existing_suite_run_against_survivors": true
+    }
+  }
+}

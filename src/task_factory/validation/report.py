@@ -19,6 +19,11 @@ def format_report(report: ValidationReport) -> str:
         lines.append(f"  fail-to-pass: {len(g['fail_to_pass'])} ({kinds}); pass-to-pass: {g['pass_to_pass']}; "
                      f"regressions: {len(g['regressions'])}; "
                      f"new tests passing without the feature: {len(g['new_passing_without_feature'])}")
+        w = report.wrong_versions
+        if w:
+            lines.append(f"  wrong versions: {w['caught']} caught, {w['survived']} got past the tests "
+                         f"({w['survivors_judged_unobservable']} of those judged unobservable), {w['discarded']} discarded; "
+                         f"caught rate {w['caught_rate']}, required {w.get('required_caught_rate')}")
         for problem in g["problems"]:
             lines.append(f"  problem: {problem}")
         for warning in g.get("warnings", []):

@@ -1,0 +1,187 @@
+diff --git a/test/res.jsonp.strict.js b/test/res.jsonp.strict.js
+new file mode 100644
+index 0000000..34d72b4
+--- /dev/null
++++ b/test/res.jsonp.strict.js
+@@ -0,0 +1,142 @@
++'use strict'
++
++var assert = require('node:assert')
++var express = require('../')
++var request = require('supertest')
++
++function appFor(value, strict, options) {
++  var app = express()
++  options = options || {}
++  if (strict !== undefined) app.set('jsonp strict callback', strict)
++  if (options.name) app.set('jsonp callback name', options.name)
++  app.set('query parser', function () {
++    var query = {}
++    query[options.name || 'callback'] = value
++    if (options.name) query.callback = options.other
++    return query
++  })
++  if (options.configure) options.configure(app)
++  app.use(function (req, res) {
++    if (options.status) res.status(options.status)
++    if (options.type) res.type(options.type)
++    var returned = res.jsonp(options.body === undefined ? { count: 1 } : options.body)
++    assert.strictEqual(returned, res)
++  })
++  return app
++}
++
++async function response(value, strict, options) {
++  return request(appFor(value, strict, options)).get('/')
++}
++
++function sameResponse(actual, expected) {
++  assert.strictEqual(actual.status, expected.status)
++  assert.strictEqual(actual.text, expected.text)
++  assert.strictEqual(actual.headers['content-type'], expected.headers['content-type'])
++  assert.strictEqual(actual.headers['x-content-type-options'], expected.headers['x-content-type-options'])
++}
++
++describe('res.jsonp strict callback', function () {
++  it('is unset by default and only boolean true enables strict mode', async function () {
++    assert.strictEqual(express().get('jsonp strict callback'), undefined)
++    var legacy = await response('client;done')
++    assert.strictEqual(legacy.headers['content-type'], 'text/javascript; charset=utf-8')
++    for (var setting of [false, 'true', 'TRUE', ' true ', 1, {}, null]) {
++      var app = appFor('client;done', setting)
++      assert.strictEqual(app.get('jsonp strict callback'), setting)
++      sameResponse(await request(app).get('/'), legacy)
++    }
++    var strict = await response('client;done', true)
++    sameResponse(strict, await response(undefined, true))
++  })
++
++  it('selects the configured callback parameter after query parsing', async function () {
++    var app = express()
++    app.set('jsonp strict callback', true)
++    app.set('jsonp callback name', 'clb')
++    app.use(function (req, res) { res.jsonp({ count: 1 }) })
++    var valid = await request(app).get('/?callback=bad%3Bname&clb=Client.done')
++    sameResponse(valid, await response('Client.done'))
++    var invalid = await request(app).get('/?callback=good&clb=bad%3Bname')
++    sameResponse(invalid, await response(undefined, true))
++  })
++
++  it('accepts only primitive dotted ASCII identifier strings without modification', async function () {
++    for (var name of ['a', 'Z', '_', '$', 'Client._done.$2', 'aB09.xY1', 'constructor.prototype']) {
++      var actual = await response(name, true)
++      sameResponse(actual, await response(name))
++      assert.strictEqual(actual.text, '/**/ typeof ' + name + " === 'function' && " + name + '({"count":1});')
++    }
++  })
++
++  it('returns the missing-callback JSON response for every invalid scalar and array first element', async function () {
++    var invalid = [undefined, '', ' client', 'client ', 'client name', 'client;done', '.client', 'client.', 'client..done', '1client', 'client.1done', 'client[0]', 'client()', 'é', 'client.é', 'a-b', 'a\n', new String('client'), {}, { 0: 'client', length: 1 }, 42, true, null]
++    var fallback = await response(undefined, true)
++    assert.strictEqual(fallback.text, '{"count":1}')
++    assert.strictEqual(fallback.headers['content-type'], 'application/json; charset=utf-8')
++    for (var value of invalid) {
++      sameResponse(await response(value, true), fallback)
++      sameResponse(await response([value, 'valid'], true), fallback)
++    }
++    sameResponse(await response([], true), fallback)
++  })
++
++  it('examines only the first element of arrays including subclasses', async function () {
++    class Callbacks extends Array {}
++    for (var values of [['good.name', 'bad;name'], new Callbacks('good.name', 'bad;name')]) {
++      sameResponse(await response(values, true), await response('good.name'))
++    }
++    sameResponse(await response(new Callbacks('bad;name', 'good.name'), true), await response(undefined, true))
++    sameResponse(await response(new Callbacks(), true), await response(undefined, true))
++  })
++
++  it('preserves JSONP serialization settings, escaping and security for valid names', async function () {
++    var options = {
++      body: { value: '<&\u2028\u2029', hidden: 3 },
++      configure: function (app) {
++        app.set('json escape', true)
++        app.set('json spaces', 2)
++        app.set('json replacer', function (key, value) { return key === 'hidden' ? undefined : value })
++      }
++    }
++    var actual = await response('Client.done', true, options)
++    sameResponse(actual, await response('Client.done', false, options))
++    assert.strictEqual(actual.headers['x-content-type-options'], 'nosniff')
++    assert.strictEqual(actual.headers['content-type'], 'text/javascript; charset=utf-8')
++    assert.strictEqual(actual.text, '/**/ typeof Client.done === \'function\' && Client.done({\n  "value": "\\u003c\\u0026\\u2028\\u2029"\n});')
++    sameResponse(await response('bad;name', true, options), await response(undefined, true, options))
++  })
++
++  it('propagates serialization errors even for invalid callbacks', async function () {
++    var app = express()
++    var error = new Error('serialization failed')
++    app.set('jsonp strict callback', true)
++    app.use(function (req, res) {
++      res.jsonp({ toJSON: function () { throw error } })
++    })
++    app.use(function (err, req, res, next) {
++      assert.strictEqual(err, error)
++      assert.strictEqual(res.headersSent, false)
++      res.status(500).send('serialization failed')
++    })
++    await request(app).get('/?callback=bad%3Bname').expect(500, 'serialization failed')
++  })
++
++  it('preserves status, explicit content type, HEAD and conditional response behavior on fallback', async function () {
++    var options = { status: 201, type: 'application/vnd.example+json' }
++    var invalid = appFor('bad;name', true, options)
++    var missing = appFor(undefined, true, options)
++    sameResponse(await request(invalid).get('/'), await request(missing).get('/'))
++    var head = await request(invalid).head('/')
++    var expectedHead = await request(missing).head('/')
++    sameResponse(head, expectedHead)
++    assert.strictEqual(head.text, undefined)
++    var ordinary = appFor(undefined, true)
++    var strict = appFor('bad;name', true)
++    var initial = await request(ordinary).get('/')
++    var expected = await request(ordinary).get('/').set('If-None-Match', initial.headers.etag)
++    var actual = await request(strict).get('/').set('If-None-Match', initial.headers.etag)
++    assert.strictEqual(expected.status, 304)
++    sameResponse(actual, expected)
++  })
++})
+diff --git a/test/res.jsonp.strict.regression.js b/test/res.jsonp.strict.regression.js
+new file mode 100644
+index 0000000..eeaa2d3
+--- /dev/null
++++ b/test/res.jsonp.strict.regression.js
+@@ -0,0 +1,33 @@
++'use strict'
++
++var express = require('../')
++var request = require('supertest')
++
++describe('res.jsonp strict callback regressions', function () {
++  it('returns ordinary JSON for a callback ending in a newline', async function () {
++    var app = express()
++    app.set('jsonp strict callback', true)
++    app.use(function (req, res) { res.jsonp({ count: 1 }) })
++
++    var fallback = await request(app).get('/')
++    var actual = await request(app).get('/?callback=client.done%0A')
++    require('node:assert').strictEqual(actual.status, fallback.status)
++    require('node:assert').strictEqual(actual.text, fallback.text)
++    require('node:assert').strictEqual(actual.headers['content-type'], fallback.headers['content-type'])
++    require('node:assert').strictEqual(actual.headers['x-content-type-options'], fallback.headers['x-content-type-options'])
++  })
++
++  it('preserves the JSONP security header for a valid callback with an explicit content type', async function () {
++    var app = express()
++    app.set('jsonp strict callback', true)
++    app.use(function (req, res) {
++      res.type('application/vnd.example+json')
++      res.jsonp({ count: 1 })
++    })
++
++    await request(app).get('/?callback=client.done')
++      .expect('Content-Type', 'text/javascript; charset=utf-8')
++      .expect('X-Content-Type-Options', 'nosniff')
++      .expect(200, '/**/ typeof client.done === \'function\' && client.done({"count":1});')
++  })
++})

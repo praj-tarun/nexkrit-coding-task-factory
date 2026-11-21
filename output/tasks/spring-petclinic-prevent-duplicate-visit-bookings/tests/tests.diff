@@ -1,0 +1,216 @@
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/DuplicateVisitBookingTests.java b/src/test/java/org/springframework/samples/petclinic/owner/DuplicateVisitBookingTests.java
+new file mode 100644
+index 0000000..128c05d
+--- /dev/null
++++ b/src/test/java/org/springframework/samples/petclinic/owner/DuplicateVisitBookingTests.java
+@@ -0,0 +1,179 @@
++package org.springframework.samples.petclinic.owner;
++
++import java.time.LocalDate;
++import java.util.Optional;
++
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.condition.DisabledInNativeImage;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
++import org.springframework.test.context.aot.DisabledInAotMode;
++import org.springframework.test.context.bean.override.mockito.MockitoBean;
++import org.springframework.test.web.servlet.MockMvc;
++import org.springframework.test.web.servlet.MvcResult;
++import org.springframework.validation.BindingResult;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.BDDMockito.given;
++import static org.mockito.Mockito.atLeastOnce;
++import static org.mockito.Mockito.never;
++import static org.mockito.Mockito.verify;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++
++@WebMvcTest(VisitController.class)
++@DisabledInNativeImage
++@DisabledInAotMode
++class DuplicateVisitBookingTests {
++
++	@Autowired
++	MockMvc mvc;
++
++	@MockitoBean
++	OwnerRepository owners;
++
++	Owner owner;
++
++	Pet pet;
++
++	Pet other;
++
++	LocalDate future;
++
++	@BeforeEach
++	void setup() {
++		future = LocalDate.now().plusDays(10);
++		owner = new Owner();
++		pet = new Pet();
++		other = new Pet();
++		owner.addPet(pet);
++		owner.addPet(other);
++		pet.setId(1);
++		other.setId(2);
++		given(owners.findById(1)).willReturn(Optional.of(owner));
++	}
++
++	void visit(Pet target, Integer id, LocalDate date, String description) {
++		Visit visit = new Visit();
++		visit.setId(id);
++		visit.setDate(date);
++		visit.setDescription(description);
++		target.addVisit(visit);
++	}
++
++	MvcResult submit(String date, String description) throws Exception {
++		return mvc
++			.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", 1, 1).param("date", date)
++				.param("description", description))
++			.andReturn();
++	}
++
++	BindingResult errors(MvcResult result) {
++		return (BindingResult) result.getModelAndView().getModel().get(BindingResult.MODEL_KEY_PREFIX + "visit");
++	}
++
++	void duplicate(MvcResult result) throws Exception {
++		assertThat(result.getResponse().getStatus()).isEqualTo(200);
++		assertThat(result.getModelAndView().getViewName()).isEqualTo("pets/createOrUpdateVisitForm");
++		assertThat(errors(result).getFieldErrors("date")).anySatisfy(error -> {
++			assertThat(error.getCodes()).contains("duplicate.visitDate");
++			assertThat(error.getDefaultMessage()).isEqualTo("This pet already has a visit on this date");
++		});
++		assertThat(result.getResponse().getContentAsString()).contains("This pet already has a visit on this date");
++		verify(owners, never()).save(any());
++	}
++
++	void success(MvcResult result, LocalDate date, String description) {
++		assertThat(result.getResponse().getStatus()).isBetween(300, 399);
++		assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/owners/1");
++		assertThat(result.getFlashMap().get("message")).isEqualTo("Your visit has been booked");
++		verify(owners, atLeastOnce()).save(any());
++		assertThat(pet.getVisits()).anySatisfy(v -> {
++			assertThat(v.getDate()).isEqualTo(date);
++			assertThat(v.getDescription()).isEqualTo(description);
++		});
++	}
++
++	@Test
++	void sameFutureCalendarDateForSelectedPetConflictsRegardlessOfDescription() throws Exception {
++		visit(pet, 7, future.minusDays(1), "earlier");
++		visit(pet, 8, future, "different description");
++		MvcResult result = submit(future.toString(), "new description");
++		duplicate(result);
++		assertThat(pet.getVisits().stream().filter(v -> v.getId() != null)).hasSize(2);
++		assertThat(pet.getVisits()).anySatisfy(v -> {
++			assertThat(v.getId()).isEqualTo(8);
++			assertThat(v.getDate()).isEqualTo(future);
++			assertThat(v.getDescription()).isEqualTo("different description");
++		});
++	}
++
++	@Test
++	void conflictingDateAndInvalidDescriptionBothProduceFieldErrors() throws Exception {
++		visit(pet, 8, future, "saved");
++		MvcResult result = submit(future.toString(), "");
++		duplicate(result);
++		assertThat(errors(result).hasFieldErrors("description")).isTrue();
++		assertThat(pet.getVisits().stream().filter(v -> v.getId() != null)).hasSize(1);
++	}
++
++	@Test
++	void nullIdsAndSavedNullDatesDoNotConflict() throws Exception {
++		visit(pet, null, future, "unsaved");
++		visit(pet, 8, null, "no date");
++		success(submit(future.toString(), "new booking"), future, "new booking");
++	}
++
++	@Test
++	void otherPetsSavedVisitDoesNotConflict() throws Exception {
++		visit(other, 8, future, "other pet");
++		success(submit(future.toString(), "new booking"), future, "new booking");
++		assertThat(other.getVisits()).singleElement().satisfies(v -> {
++			assertThat(v.getDate()).isEqualTo(future);
++			assertThat(v.getDescription()).isEqualTo("other pet");
++		});
++	}
++
++	@Test
++	void adjacentDatesDoNotConflict() throws Exception {
++		visit(pet, 8, future.minusDays(1), "previous day");
++		visit(pet, 9, future.plusDays(1), "next day");
++		success(submit(future.toString(), "new booking"), future, "new booking");
++	}
++
++	@Test
++	void emptyCollectionAllowsBooking() throws Exception {
++		success(submit(future.toString(), "new booking"), future, "new booking");
++	}
++
++	@Test
++	void todayAndPastUseExistingDateValidationNotDuplicateValidation() throws Exception {
++		for (LocalDate date : new LocalDate[] { LocalDate.now(), LocalDate.now().minusDays(1),
++				LocalDate.now().minusYears(10) }) {
++			visit(pet, 8, date, "saved");
++			MvcResult result = submit(date.toString(), "new booking");
++			assertThat(result.getResponse().getStatus()).isEqualTo(200);
++			assertThat(result.getModelAndView().getViewName()).isEqualTo("pets/createOrUpdateVisitForm");
++			assertThat(errors(result).getFieldErrors("date"))
++				.anySatisfy(e -> assertThat(e.getCodes()).contains("typeMismatch.visitDate"));
++			assertThat(errors(result).getFieldErrors("date"))
++				.noneSatisfy(e -> assertThat(e.getCodes()).contains("duplicate.visitDate"));
++		}
++		verify(owners, never()).save(any());
++	}
++
++	@Test
++	void malformedAndEmptyDatesNeverProduceDuplicateError() throws Exception {
++		visit(pet, 8, LocalDate.now().plusDays(1), "saved");
++		for (String date : new String[] { "not-a-date", "" }) {
++			MvcResult result = submit(date, "");
++			assertThat(result.getResponse().getStatus()).isEqualTo(200);
++			assertThat(errors(result).getFieldErrors("date"))
++				.noneSatisfy(e -> assertThat(e.getCodes()).contains("duplicate.visitDate"));
++			assertThat(errors(result).hasFieldErrors("description")).isTrue();
++		}
++		verify(owners, never()).save(any());
++	}
++
++}
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/TomorrowDuplicateVisitTests.java b/src/test/java/org/springframework/samples/petclinic/owner/TomorrowDuplicateVisitTests.java
+new file mode 100644
+index 0000000..c50011d
+--- /dev/null
++++ b/src/test/java/org/springframework/samples/petclinic/owner/TomorrowDuplicateVisitTests.java
+@@ -0,0 +1,25 @@
++package org.springframework.samples.petclinic.owner;
++
++import java.time.LocalDate;
++
++import org.junit.jupiter.api.Test;
++import org.springframework.test.web.servlet.MvcResult;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++class TomorrowDuplicateVisitTests extends DuplicateVisitBookingTests {
++
++	@Test
++	void savedVisitTomorrowConflictsWithAnotherBookingTomorrow() throws Exception {
++		LocalDate tomorrow = LocalDate.now().plusDays(1);
++		visit(pet, 7, tomorrow, "previous booking");
++		MvcResult result = submit(tomorrow.toString(), "another booking");
++		duplicate(result);
++		assertThat(pet.getVisits().stream().filter(v -> v.getId() != null)).singleElement().satisfies(v -> {
++			assertThat(v.getId()).isEqualTo(7);
++			assertThat(v.getDate()).isEqualTo(tomorrow);
++			assertThat(v.getDescription()).isEqualTo("previous booking");
++		});
++	}
++
++}
