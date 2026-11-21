@@ -1,0 +1,211 @@
+hackathon page: https://hack2skill.com/event/innodata/?utm_source=hack2skill&utm_medium=homepage&sectionid=6aedadd29be15aea67e85fb1
+
+--------------------------
+
+Coding Task Factory
+
+Using a supplied working software repository and task interface, your team will build one reusable strategy for generating realistic feature-development tasks suitable for evaluating AI coding systems.
+
+Each task package should contain clear, achievable requirements, a reference implementation, and tests that verify the new feature while protecting existing functionality. Packages must identify their starting repository version and follow the supplied task interface.
+
+Reference implementations and tests must work with the repository's language, framework, dependencies, and execution environment. Validation evidence should show that implementations satisfy the requirements, feature tests detect missing or incorrect behavior, and regression checks protect existing functionality.
+
+--------------------------
+
+The hackathon at a glance.
+
+    Format
+    Virtual + in person
+
+    Build online, then a Grand Finale in New Delhi
+    Build phase
+    10 Nov – 6 Dec
+
+    Submissions due on 6 December
+    Grand Finale
+    20 Dec
+
+    Demo Day in New Delhi for finalists
+    Challenge tracks
+    2 tracks
+
+    Coding Task Factory · Visual Task Factory
+    Eligibility
+    18+
+
+    Students, developers and AI/ML professionals
+    Team size
+    1–4 members
+    Prize pool
+    ₹10 Lakh
+
+    For the top 3 teams
+    Support
+    Credits + mentors
+
+    AI credits and expert sessions for finalist
+
+Why To Participate
+
+    01
+    Build the Next Generation of AI
+    Solve Real-World AI Challenges
+
+    Build synthetic data generators and testing pipelines for multimodal models, not simple wrappers.
+    02
+    Demo Day · New Delhi
+    Pitch to AI leaders
+
+    Present live on 20 December to Innodata’s leadership and industry veterans.
+    03
+    Credits + experts
+    AI credits & mentorship
+
+    Get AI model credits, live expert sessions and hands-on mentorship for the finalist.
+    04
+    Get noticed
+    Fast-track your career
+
+    Showcase your skills and join Innodata’s talent community of AI builders, mentors and industry experts.
+    05
+    Win big
+    ₹10 Lakh prize pool
+
+    Shared across the top 3 teams, plus digital certificates and finalist spotlights.
+
+Challenges
+Two tracks. One goal: tests that AI models can’t shortcut.
+
+Pick a track and build a reusable pipeline.
+
+    ✓
+    Working, repeatable prototype
+    </>
+    Any language, AI credits & tools
+    ↑
+    Code, samples, evidence & demo
+
+01
+Track 1
+Coding Task Factory
+02
+Track 2
+Visual Task Factory
+01
+Track 1
+Coding Task Factory
+Problem statement
+
+Using a supplied working software repository and task interface, your team will build one reusable strategy for generating realistic feature-development tasks suitable for evaluating AI coding systems.
+Read more
+The big question
+
+How can we automatically create realistic software-development tasks that are clear, solvable, and reliably testable?
+
+In short: turn a real codebase into new, testable coding tasks that fairly challenge AI coding systems.
+Read more
+What you’ll build, how to stand out and what you’ll submit
+
+Evaluation Criteria
+How submissions are evaluated.
+
+Five criteria with indicative weights, applied to both tracks. Pick a track to see what the jury looks for.
+25%
+Implementation
+25%
+Validity
+20%
+Variation
+15%
+Originality
+15%
+Impact
+Track 1
+Coding Task Factory
+Track 2
+Visual Task Factory
+
+    25%
+    01Working implementation and repeatability
+
+    Pipeline runs end to end on the supplied repository and generalises beyond one hand-prepared example.
+    25%
+    02Validity and validation evidence
+
+    Tasks are solvable; reference implementations pass; feature tests detect missing or wrong behaviour; regression checks protect existing functionality.
+    20%
+    03Meaningful variation
+
+    Tasks differ in behaviour, rules or interactions, not just wording or names.
+    15%
+    04Original approach and engineering judgement
+
+    Design choices, sensible scope, responsible use of resources and honest statement of limitations.
+    15%
+    05Practical impact and communication
+
+    Value for evaluating AI coding systems; clarity of the demo.
+
+
+
+----------------------------
+
+Here is all the information specifically for Track 1: Coding Task Factory (the software factory project) from the Innodata AI Hackathon Explainer Session, along with the relevant submission, judging, and Q&A details:
+1. Core Objective & Workflow
+ * The Central Question: "How can we automatically create realistic software development tasks that are clear, solvable, and reliably testable?"
+ * Factory vs. Task: You are not building a one-off task generator. You must build a reusable automated pipeline (the "factory") that can take different code repositories as input and systematically output multiple distinct software engineering (SWE) tasks.
+ * End-to-End Pipeline Flow:
+   * Start with a supplied repository.
+   * Run your factory pipeline to generate multiple task packages.
+   * Automatically validate each task with concrete pass/fail evidence.
+   * Present the pipeline and validation evidence in your live demo.
+2. Input & Task Scope
+ * Input Repositories: Organizers will provide a finalized list of 3 target repositories (delivery format—GitHub repository link or zip file—will be confirmed by the team), and you can pick which one to build on. Because the factory must be reusable, it should not be hardcoded to only work on a single repository.
+ * Types of Tasks to Generate:
+   * New feature implementations
+   * Feature modifications / requirement changes (e.g., adding voucher/discount support to an e-commerce clothing website)
+   * Bug fixes
+3. Anatomy of a "Task Package" (Output Deliverable)
+Your factory must output structured task packages (modeled after the SWE-bench folder structure using .toml, Markdown, JSON, and .diff files). Each package contains three essential components:
+ * Requirements (instruction.md & task.toml):
+   * task.toml: Metadata identifying the source repository and version.
+   * instruction.md: A clear, unambiguous prompt/specification describing the feature to build, requirement to change, or bug to fix.
+ * Reference Code (solution/ folder as a .diff patch):
+   * The actual reference code implementation that solves the requirement.
+   * Stored in a solution/ directory as a .diff file representing the exact code changes between the original repository and the solved state.
+   * Note from Q&A: This reference code can be generated by an AI agent inside your pipeline, provided your validation proves it works.
+ * Test Suite & Validation Evidence:
+   * Automated tests along with execution proof showing the task is solvable and the test suite accurately verifies the solution.
+4. Mandatory Validation Matrix (Proof of Solvability)
+To prove your generated tasks are valid and reliable, you must demonstrate a 3-state test verification matrix for every task package:
+ * Before Changes (Baseline) → PASS: Running existing tests on the untouched original repository passes.
+ * With Reference Code Applied → PASS: Applying your solution patch and running the new test suite passes.
+ * With Feature/Fix Removed → FAIL: Running the new test suite (which expects the new feature/fix) against the codebase without the implementation fails.
+5. Reference Benchmarks & Real-World Value
+The speaker highlighted three benchmarks you should research to align your task structure and evaluation methodology:
+ * SWE-bench (Princeton, 2023): 2,000+ real GitHub issues used to evaluate automated software engineering.
+ * SWE-bench Verified (OpenAI partnership): ~500 human-verified, contamination-free tasks created to prevent models from scoring well simply by memorizing public online data.
+ * LiveCodeBench (UC Berkeley): 600+ continuously updated problems to prevent training-data leakage.
+Why Track 1 Matters:
+ * Creates contamination-free benchmarks to fairly compare frontier AI models.
+ * Helps engineering teams evaluate risks and choose the right AI model for specific business use cases.
+ * Generates verified synthetic training data for coding agents and tracks AI system quality over time.
+6. Judging Criteria for Track 1
+ * Working & Repeatable Implementation (25%): The factory runs reliably end-to-end without hardcoding.
+ * Validity & Validation Evidence (25%): Concrete proof/metrics showing tasks pass the validation matrix and are genuinely solvable.
+ * Meaningful Task Variation (20%): Generated tasks must cover diverse structural and functional changes—not trivial text/UI tweaks (e.g., changing a website banner from "Black Friday Sale" to "Christmas Sale" is considered weak variation).
+ * Originality & Engineering Judgment (15%): Novel pipeline design, custom checkpoints, verification logic, and safety/quality guardrails.
+ * Practical Impact & Communication (15%): How clearly you explain your engineering approach, architectural decisions, and validation proof during the demo.
+7. Track 1 Technical Q&A Clarifications
+ * Programming Languages & Tech Stack: No restrictions or mandatory tools. While SWE-bench predominantly uses Python, you may use Python, JavaScript/TypeScript, or any language/AI model/API that best fits the chosen repository and your pipeline architecture.
+ * Security, Performance & Architectural Tasks: Architectural and performance tasks are welcome (and adding custom guardrails is a strong plus). Organizers noted they will clarify any specific restrictions around security-related tasks.
+ * Manual vs. Automated Verification: You can use an AI agent or automated verification pipeline to validate the AI-generated reference code—what matters is having undeniable proof that the implementation satisfies the generated requirement.
+8. Submission & Hackathon Logistics
+ * Prototype Submission Deadline: December 6, 2026
+ * Finalists Announced (Top 10–15): December 7 – 14, 2026
+ * Mentor Connect: Starts December 15, 2026
+ * Grand Finale / Live Demo Day: December 20, 2026
+ * Team Size: 1 to 4 members (solo participation is allowed; inter-college/inter-organization teams are permitted).
+ * Mandatory Deliverables: Public GitHub repository (source code + documentation), working prototype, demo video link, and a presentation deck built strictly using the official template in the Hack2skill dashboard.
+ * Support Email: support+innodata@hack2skill.com
+

@@ -1,0 +1,106 @@
+# Decisions
+
+Running log of choices made for the project. Background and reasoning: [research/SOTA.md](research/SOTA.md),
+[research/IDEAS.md](research/IDEAS.md), [research/JUDGE.md](research/JUDGE.md).
+
+## 2026-11-20
+
+| # | Decision | Notes |
+|---|---|---|
+| 1 | **Team: solo.** | Per the Judge review, commit to Tier 0 and Tier 1 in [IDEAS.md §4](research/IDEAS.md), and take Tier 2 pieces in ranked order as time allows. |
+| 2 | **Models: any provider, chosen per pipeline role.** | No organiser restriction on models. Selection to be informed by current benchmarks and confirmed on our own trial run. See the role table below. |
+| 3 | **Human review: the team owner reviews every shipped task.** | Since the reviewer is also the builder, call it "author review" in the submission and keep the manual-edit log. |
+| 4 | **A panel of specialist reviewer personas pre-screens each task** before the human review. | Advisory only: it flags issues and prepares a brief; it never accepts or rejects a task on its own. |
+| 5 | **No email to the organisers for now.** | Interface spec, repos and credit terms to be checked on the Hack2skill dashboard. |
+
+### Model roles (provisional until the first trial run)
+
+| Role | Needs | Tier |
+|---|---|---|
+| Feature proposer | Judgement about the repo; one call per task | Strong |
+| Implementer (reference solution) | Best coding ability; most expensive failures | Strongest |
+| Test writer (never sees the reference) | Careful reading of the instruction and interface | Strong |
+| Wrong-variant writer | Volume, not brilliance | Cheap |
+| Independent solver (works from the instruction only) | Independence from the implementer | A different model family from the implementer |
+| Reviewer panel | Independence from the generator | A different model family from the implementer |
+
+Rule: the model that writes the reference must not also be the only judge of it.
+
+How the models will be chosen:
+
+- Start from boards that use fresh tasks. SWE-bench Verified is saturated and SWE-bench Pro was withdrawn by
+  its recommender, so neither is a good guide. SWE-rebench (best models resolve about 60–65% in one attempt,
+  at $0.85–4.40 per problem) and Terminal-Bench are better; feature-task boards such as FeatureBench are the
+  closest to our job. Details: [research/sota/3-agents-harnesses-sandboxes.md](research/sota/3-agents-harnesses-sandboxes.md).
+- Treat a gap of a point or two between models as noise.
+- Confirm on our own first trial of five features, since no board measures "write a new feature plus tests
+  in this repository".
+- Claude list prices per million input/output tokens, read 2026-11-03: Opus 5.5 $4/$20, Sonnet 5.5 $2/$10,
+  Haiku 5.5 $0.10/$0.50; batch calls are half price. Other vendors' prices have not been collected.
+
+### Reviewer panel (decision 4)
+
+Each generated task goes to five reviewer personas. Each sees only the artefacts for its own section.
+
+| Persona | Checks |
+|---|---|
+| Product owner | Does the instruction read like a real ticket? Is it complete, without giving away the solution? |
+| Test engineer | Are the tests too strict or too weak? Does each requirement map to a test? |
+| Repository maintainer (senior developer in that stack) | Would I merge this reference? Does it over-build or break existing behaviour? |
+| Benchmark auditor | Can the tests be passed without building the feature? Is anything leaked? |
+| Variation curator | Does this task differ in behaviour from the others, or only in wording? |
+
+Rules:
+
+- The panel advises and the owner decides. The research found model judges unreliable at spotting unfair
+  tests, so the panel writes a short brief per task and never accepts or rejects on its own.
+- It runs on a different model family from the generator.
+- Every flag must cite the instruction sentence or test line it refers to.
+
+The same idea applies to our own work: section-expert personas review code and plans at each milestone.
+
+Where the reviewers live (set up 2026-11-21):
+
+| Agent file in `.claude/agents/` | Reviews | Sees |
+|---|---|---|
+| `hackathon-judge` | The project or a milestone, scored on the official rubric | Everything |
+| `principal-investigator` | Claims in plans, README, deck text and evidence | Everything |
+| `task-product-owner` | One task's instruction | Instruction and repository only |
+| `task-test-engineer` | One task's tests | Instruction, tests and evidence; not the reference |
+| `task-repo-maintainer` | One task's reference solution | Instruction, solution and repository |
+| `task-benchmark-auditor` | Shortcuts and leaks in one task | Everything |
+| `task-variation-curator` | A set of tasks | Instructions and lists of files touched |
+
+These run inside Claude Code during development. They are all the same model family, so when the generator is
+also a Claude model they are not independent of it. The rule above (a different model family) is met only by
+the in-pipeline panel, which is planned for 27 Nov – 3 Dec and will reuse these prompts.
+
+## 2026-11-20, later the same day
+
+| # | Decision | Notes |
+|---|---|---|
+| 6 | **Repositories: well-known public GitHub repositories.** | Reported by the team owner: any good, popular public repository may be used. Shortlist and selection criteria in [STATUS.md §3](STATUS.md). The problem statement still says "supplied repository", so if the organisers publish one we re-run on it. |
+| 7 | **Task interface: our own, based on the explainer's package layout,** kept compatible with the Harbor task format. | No official specification in hand. The package writer stays isolated so the format can change in one place. |
+| 8 | **Containers: any Docker-compatible runtime.** The code talks to it only through the standard `docker` command. | So the same code runs on a developer machine, in GitHub Codespaces and in GitHub Actions. |
+| 9 | **Model selection is deferred** to the model-selection stage, after the pipeline is built. | The owner will follow the recommendation made then. Consequence: every stage talks to models through one interface, and the first real generation still needs some model by about 22 Nov. |
+| 10 | **Deck is due with the submission on 6 Dec.** No earlier idea round. | Confirmed by the owner. |
+| 11 | **Team name: NEXKRIT.** | Tagline: "Think. Build. Evolve." |
+
+## 2026-11-21
+
+| # | Decision | Notes |
+|---|---|---|
+| 12 | *A local set-up decision, kept out of the repository.* | |
+
+| 13 | **Repositories, working choice: django-oscar (main), Spring PetClinic (second), Flask's tutorial app (fixture).** | Chosen after the container trial; figures in [STATUS.md §3](STATUS.md). Made by the build side on the trial results; the owner can overrule. |
+
+| 14 | **Trial model: OpenAI, through the key the owner already holds. Spending cap: 2 US dollars.** | The owner's decision. The key sits in a local `.env` file that is not committed. The cap is enforced in code: every call is priced from a table of list prices and refused if it could take the total past the cap ([ledger.py](../src/task_factory/ledger.py)). The final per-role choice is still deferred (decision 9). |
+| 15 | **Order of work: ticket, then reference and tests separately, then the check.** When the reference fails the tests, each side gets one repair round, the implementer first. | Made by the build side. Both are held to the ticket: the implementer may not change code to satisfy a test that goes beyond the ticket, and the test writer may not loosen a test that checks the ticket correctly. The test writer never reads the reference code; in its repair round it sees the failure output of its own tests. Repair rounds are counted in each package's `task.toml`. |
+| 16 | **The ticket carries an Interface section** (exact URLs, names, texts) written by the proposer before anything is built. | Brought forward from the 27 Nov plan: without it, tests written blind to the reference had little chance of matching it. |
+
+### Still open
+
+The full list with owners is in [STATUS.md](STATUS.md).
+
+- Policy on hand-fixed tasks: ship unedited tasks only, or mark edited ones on their cards.
+- Whether any model access is provided before the finals (the deck's draft text and the event page disagree).

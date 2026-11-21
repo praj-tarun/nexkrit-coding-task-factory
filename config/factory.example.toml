@@ -1,0 +1,17 @@
+# Copy to config/factory.toml and adjust.
+
+[factory]
+workspace_dir = "workspace"   # scratch clones of the target repo
+output_dir = "output"         # generated task packages
+num_tasks = 5
+task_types = ["new_feature", "feature_modification", "bug_fix"]
+test_timeout_s = 600
+
+[repo]
+# Leave empty to auto-detect from the repository (pytest, npm test, mvn test, ...)
+test_command = ""
+
+[llm]
+# Provider-agnostic. Fill in once we pick a model/API (AI credits come from the organisers).
+provider = "none"
+model = ""

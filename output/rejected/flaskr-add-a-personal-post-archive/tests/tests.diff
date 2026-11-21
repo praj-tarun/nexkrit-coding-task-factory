@@ -1,0 +1,71 @@
+diff --git a/examples/tutorial/tests/test_author_archive.py b/examples/tutorial/tests/test_author_archive.py
+new file mode 100644
+index 0000000..8672e97
+--- /dev/null
++++ b/examples/tutorial/tests/test_author_archive.py
+@@ -0,0 +1,65 @@
++from flaskr.db import get_db
++
++
++def test_archive_shows_only_posts_by_requested_author(client, app):
++    with app.app_context():
++        db = get_db()
++        db.execute(
++            "INSERT INTO post (title, body, author_id, created) VALUES (?, ?, ?, ?)",
++            ("other author's post", "private to other archive", 2, "2019-01-01 00:00:00"),
++        )
++        db.commit()
++
++    response = client.get("/author/1")
++    assert response.status_code == 200
++    assert b"test title" in response.data
++    assert b"other author's post" not in response.data
++
++
++def test_existing_author_without_posts_has_heading_and_no_articles(client):
++    response = client.get("/author/2")
++    assert response.status_code == 200
++    assert b"Posts by other" in response.data
++    assert b"<article" not in response.data
++
++
++def test_archive_orders_by_created_descending_then_id_descending(client, app):
++    with app.app_context():
++        db = get_db()
++        db.executemany(
++            "INSERT INTO post (title, body, author_id, created) VALUES (?, ?, ?, ?)",
++            [
++                ("older", "body", 1, "2017-01-01 00:00:00"),
++                ("tie lower id", "body", 1, "2020-01-01 00:00:00"),
++                ("tie higher id", "body", 1, "2020-01-01 00:00:00"),
++            ],
++        )
++        db.commit()
++
++    response = client.get("/author/1")
++    assert response.status_code == 200
++    body = response.data
++    assert body.index(b"tie higher id") < body.index(b"tie lower id") < body.index(b"test title") < body.index(b"older")
++
++
++def test_missing_author_returns_404_with_author_id_message_and_no_posts(client):
++    response = client.get("/author/999")
++    assert response.status_code == 404
++    assert b"Author id 999 doesn't exist." in response.data
++    assert b"test title" not in response.data
++
++
++def test_index_author_names_link_to_their_archives(client):
++    response = client.get("/")
++    assert response.status_code == 200
++    assert b'<a href="/author/1">test</a>' in response.data
++
++
++def test_archive_is_public_and_uses_index_post_presentation(client):
++    response = client.get("/author/1")
++    assert response.status_code == 200
++    assert b"test title" in response.data
++    assert b"test\nbody" in response.data
++    assert b"by " in response.data
++    assert b"test" in response.data
++    assert b" on 2018-01-01" in response.data

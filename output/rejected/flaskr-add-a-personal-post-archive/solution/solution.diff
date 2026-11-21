@@ -1,0 +1,59 @@
+diff --git a/examples/tutorial/flaskr/blog.py b/examples/tutorial/flaskr/blog.py
+index be0d92c..6ed57e4 100644
+--- a/examples/tutorial/flaskr/blog.py
++++ b/examples/tutorial/flaskr/blog.py
+@@ -1,4 +1,5 @@
+ from flask import Blueprint
++from flask import Response
+ from flask import flash
+ from flask import g
+ from flask import redirect
+@@ -25,6 +26,26 @@ def index():
+     return render_template("blog/index.html", posts=posts)
+ 
+ 
++@bp.route("/author/<int:author_id>")
++def author(author_id):
++    db = get_db()
++    user = db.execute("SELECT username FROM user WHERE id = ?", (author_id,)).fetchone()
++
++    if user is None:
++        return Response(f"Author id {author_id} doesn't exist.", status=404)
++
++    posts = db.execute(
++        "SELECT p.id, title, body, created, author_id, username"
++        " FROM post p JOIN user u ON p.author_id = u.id"
++        " WHERE p.author_id = ?"
++        " ORDER BY created DESC, p.id DESC",
++        (author_id,),
++    ).fetchall()
++    return render_template(
++        "blog/index.html", posts=posts, title=f"Posts by {user['username']}"
++    )
++
++
+ def get_post(id, check_author=True):
+     """Get a post and its author by id.
+ 
+diff --git a/examples/tutorial/flaskr/templates/blog/index.html b/examples/tutorial/flaskr/templates/blog/index.html
+index 3481b8e..8ad253d 100644
+--- a/examples/tutorial/flaskr/templates/blog/index.html
++++ b/examples/tutorial/flaskr/templates/blog/index.html
+@@ -1,7 +1,7 @@
+ {% extends 'base.html' %}
+ 
+ {% block header %}
+-  <h1>{% block title %}Posts{% endblock %}</h1>
++  <h1>{% block title %}{{ title|default('Posts') }}{% endblock %}</h1>
+   {% if g.user %}
+     <a class="action" href="{{ url_for('blog.create') }}">New</a>
+   {% endif %}
+@@ -13,7 +13,7 @@
+       <header>
+         <div>
+           <h1>{{ post['title'] }}</h1>
+-          <div class="about">by {{ post['username'] }} on {{ post['created'].strftime('%Y-%m-%d') }}</div>
++          <div class="about">by <a href="{{ url_for('blog.author', author_id=post['author_id']) }}">{{ post['username'] }}</a> on {{ post['created'].strftime('%Y-%m-%d') }}</div>
+         </div>
+         {% if g.user['id'] == post['author_id'] %}
+           <a class="action" href="{{ url_for('blog.update', id=post['id']) }}">Edit</a>

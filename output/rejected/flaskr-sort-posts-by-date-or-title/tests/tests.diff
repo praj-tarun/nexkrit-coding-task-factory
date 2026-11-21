@@ -1,0 +1,132 @@
+diff --git a/examples/tutorial/tests/test_blog_sort.py b/examples/tutorial/tests/test_blog_sort.py
+new file mode 100644
+index 0000000..d3c3359
+--- /dev/null
++++ b/examples/tutorial/tests/test_blog_sort.py
+@@ -0,0 +1,126 @@
++import re
++from html.parser import HTMLParser
++
++import pytest
++
++from flaskr.db import get_db
++
++
++class IndexParser(HTMLParser):
++    def __init__(self):
++        super().__init__()
++        self.links = []
++        self.titles = []
++        self.in_title = False
++
++    def handle_starttag(self, tag, attrs):
++        attrs = dict(attrs)
++        if tag == "a":
++            self.links.append((attrs.get("href"), attrs.get("class", "")))
++        if tag == "h1" and self.links is not None:
++            self.in_title = True
++
++    def handle_endtag(self, tag):
++        if tag == "h1":
++            self.in_title = False
++
++    def handle_data(self, data):
++        if self.in_title and data.strip() not in ("Posts", "Flaskr"):
++            self.titles.append(data.strip())
++
++
++def index_data(response):
++    parser = IndexParser()
++    parser.feed(response.get_data(as_text=True))
++    return parser
++
++
++def add_posts(app, posts):
++    with app.app_context():
++        db = get_db()
++        for title, created, author_id in posts:
++            db.execute(
++                "INSERT INTO post (title, body, author_id, created) VALUES (?, '', ?, ?)",
++                (title, author_id, created),
++            )
++        db.commit()
++
++
++def ordered_posts(app):
++    add_posts(app, [
++        ("Zulu", "2020-01-01 00:00:00", 1),
++        ("alpha", "2019-01-01 00:00:00", 2),
++        ("ALPHA", "2019-01-01 00:00:00", 1),
++    ])
++
++
++def test_default_is_newest_first_and_ties_use_descending_id(app, client):
++    ordered_posts(app)
++    titles = index_data(client.get("/")).titles
++    assert titles == ["Posts", "Zulu", "alpha", "ALPHA", "test title"]
++
++
++def test_oldest_is_first_and_ties_use_ascending_id(app, client):
++    ordered_posts(app)
++    titles = index_data(client.get("/?sort=oldest")).titles
++    assert titles == ["Posts", "test title", "alpha", "ALPHA", "Zulu"]
++
++
++def test_title_is_case_insensitive_and_ties_use_ascending_id(app, client):
++    ordered_posts(app)
++    titles = index_data(client.get("/?sort=title")).titles
++    assert titles == ["Posts", "alpha", "ALPHA", "test title", "Zulu"]
++
++
++def test_sort_links_have_required_labels_destinations_and_active_class(client):
++    parser = index_data(client.get("/?sort=oldest"))
++    # Labels are represented as link text; check each link's destination and class.
++    html = client.get("/?sort=oldest").get_data(as_text=True)
++    for label, href in (("Newest", "/"), ("Oldest", "/?sort=oldest"), ("Title A–Z", "/?sort=title")):
++        assert re.search(r'<a(?=[^>]*href="' + re.escape(href) + r'")[^>]*>\s*' + re.escape(label) + r'\s*</a>', html)
++    assert parser.links.count(("/?sort=oldest", "active")) == 1
++
++
++@pytest.mark.parametrize("query, expected", [("", "/"), ("?sort=", "/"), ("?sort=Oldest", "/"), ("?sort=bogus", "/"), ("?sort=title", "/?sort=title"), ("?sort=oldest", "/?sort=oldest")])
++def test_selected_sort_link_is_only_active(client, query, expected):
++    html = client.get("/" + query).get_data(as_text=True)
++    for href in ("/", "/?sort=oldest", "/?sort=title"):
++        match = re.search(r'<a(?=[^>]*href="' + re.escape(href) + r'")[^>]*>', html)
++        assert match is not None
++        active = 'class="active"' in match.group(0)
++        assert active == (href == expected)
++
++
++@pytest.mark.parametrize("query", ["?sort=", "?sort=Oldest", "?sort=bogus"])
++def test_empty_and_unknown_sort_fall_back_without_error(app, client, query):
++    ordered_posts(app)
++    response = client.get("/" + query)
++    assert response.status_code == 200
++    assert index_data(response).titles == ["Posts", "Zulu", "alpha", "ALPHA", "test title"]
++
++
++@pytest.mark.parametrize("query", ["", "?sort=oldest", "?sort=title"])
++@pytest.mark.parametrize("logged_in", [False, True])
++def test_sort_includes_every_post_once_for_any_reader(app, client, auth, query, logged_in):
++    ordered_posts(app)
++    if logged_in:
++        auth.login()
++    titles = index_data(client.get("/" + query)).titles
++    titles = [title for title in titles if title != "Posts"]
++    assert len(titles) == 4
++    assert sorted(titles) == sorted(["Zulu", "alpha", "ALPHA", "test title"])
++
++
++@pytest.mark.parametrize("query, active", [("", "/"), ("?sort=oldest", "/?sort=oldest"), ("?sort=title", "/?sort=title")])
++def test_empty_index_renders_links_and_active_selection(app, client, query, active):
++    with app.app_context():
++        db = get_db()
++        db.execute("DELETE FROM post")
++        db.commit()
++    response = client.get("/" + query)
++    assert response.status_code == 200
++    html = response.get_data(as_text=True)
++    for label in ("Newest", "Oldest", "Title A–Z"):
++        assert label in html
++    match = re.search(r'<a(?=[^>]*href="' + re.escape(active) + r'")[^>]*>', html)
++    assert match is not None and 'class="active"' in match.group(0)

@@ -1,0 +1,28 @@
+{
+  "attempt": "a-bfee6908",
+  "accepted": false,
+  "stage": "validate",
+  "reason": "1 existing test(s) stop passing (repair rounds changed nothing)",
+  "task_id": "flaskr-add-a-personal-post-archive",
+  "title": "Add a personal post archive",
+  "repair_rounds": 1,
+  "test_repair_rounds": 1,
+  "notes": [
+    "implementer, repair round 1: UNFAIR: The index and archive tests require contiguous `by test on` text, which conflicts with the ticket\u2019s required author link and matching post presentation.",
+    "test writer, repair round 1: IMPLEMENTATION: The archive is missing (404s), and index author names are not linked to their archives."
+  ],
+  "cost_usd": 0.006385,
+  "model_seconds": 97.52,
+  "container_seconds": 9.7,
+  "out_of_budget": false,
+  "package_dir": "output/rejected/flaskr-add-a-personal-post-archive",
+  "recipe": "flaskr",
+  "models": {
+    "proposer": "gpt-6-luna",
+    "implementer": "gpt-6-luna",
+    "test_writer": "gpt-6-luna"
+  },
+  "problems": [
+    "1 existing test(s) stop passing"
+  ]
+}

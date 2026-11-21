@@ -1,0 +1,116 @@
+{
+  "task_id": "django-oscar-stable-search-ordering",
+  "base_commit": "a5ed3c9c17d4cf6ee18aa9795b493172416ab68b",
+  "valid": false,
+  "states": [
+    {
+      "name": "baseline",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 1,
+      "duration_s": 816.1,
+      "log_tail": "4 run(s) of the untouched suite, recorded 2026-11-21T00:57:01Z for this image; stored result reused",
+      "counts": {
+        "passed": 1802,
+        "failed": 8,
+        "error": 0,
+        "skipped": 2,
+        "total": 1812
+      },
+      "ok": true
+    },
+    {
+      "name": "reference_applied",
+      "expected": "pass",
+      "actual": "fail",
+      "exit_code": 1,
+      "duration_s": 412.82,
+      "log_tail": "\n\ntests/integration/offer/test_range.py::TestPartialRange::test_range_is_reordable\n  /repo/tests/integration/offer/test_range.py:263: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category = catalogue_models.Category.add_root(name=\"root\")\n\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category_materialized\n  /repo/tests/integration/offer/test_range.py:344: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    parent_category = catalogue_models.Category.add_root(name=\"parent\")\n\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category_materialized\n  /repo/tests/integration/offer/test_range.py:345: RemovedInTreebeard8Warning: Using Category.add_child() is deprecated. Use Category.objects.add_child(target) instead.\n    child_category = parent_category.add_child(name=\"child\")\n\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category_materialized\n  /repo/tests/integration/offer/test_range.py:346: RemovedInTreebeard8Warning: Using Category.add_child() is deprecated. Use Category.objects.add_child(target) instead.\n    grand_child_category = child_category.add_child(name=\"grand-child\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/integration/catalogue/test_category.py::TestCategoryFactory::test_updating_subtree_slugs_when_moving_category_to_new_parent\nFAILED tests/integration/catalogue/test_category.py::TestCategoryFactory::test_updating_subtree_when_moving_category_to_new_sibling\nFAILED tests/integration/checkout/test_views.py::ThankYouViewTestCase::test_analytics_event_triggered_only_on_first_view\nFAILED tests/integration/checkout/test_views.py::ThankYouViewTestCase::test_missing_order_id_in_the_session\nFAILED tests/integration/checkout/test_views.py::ThankYouViewTestCase::test_order_id_in_the_session_is_for_a_non_existent_order\nSUBFAILED(sort_by=\"'rating'\") tests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_explicit_sort_uses_primary_field_then_ascending_title\nSUBFAILED(sort_by=\"'newest'\") tests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_explicit_sort_uses_primary_field_then_ascending_title\nSUBFAILED(sort_by=\"'price-desc'\") tests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_explicit_sort_uses_primary_field_then_ascending_title\nSUBFAILED(sort_by=\"'price-asc'\") tests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_explicit_sort_uses_primary_field_then_ascending_title\nSUBFAILED(sort_by=\"'title-asc'\") tests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_explicit_sort_uses_primary_field_then_ascending_title\nSUBFAILED(sort_by=\"'title-desc'\") tests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_explicit_sort_uses_primary_field_then_ascending_title\nFAILED tests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_title_tie_breaker_uses_backend_title_field_convention\nFAILED tests/integration/order/test_creator.py::TestConcurrentOrderPlacement::test_voucher_single_usage\nFAILED tests/integration/order/test_creator.py::TestConcurrentOrderPlacement::test_single_usage\n14 failed, 1809 passed, 2 skipped, 3725 warnings, 104 subtests passed in 214.84s (0:03:34)\n/repo/src/oscar/apps/analytics/reports.py:93: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n  queryset = UserRecord._default_manager.select_related().all()\n",
+      "counts": {
+        "passed": 1808,
+        "failed": 9,
+        "error": 0,
+        "skipped": 2,
+        "total": 1819
+      },
+      "ok": false
+    },
+    {
+      "name": "feature_removed",
+      "expected": "fail",
+      "actual": "pass",
+      "exit_code": 1,
+      "duration_s": 6.2,
+      "log_tail": "  \"price-desc\": \"-price\", \"price-asc\": \"price\",\n            \"title-asc\": \"title_s\", \"title-desc\": \"-title_s\",\n        }\n        # Exercise the mapping used for every supported explicit sort; title's\n        # secondary ordering is asserted by observing the request's search sort.\n        for value, primary in expected.items():\n            with self.subTest(sort_by=value):\n>               self.assertEqual(FacetedSearchForm.SORT_BY_MAP[value], primary)\n                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE               AttributeError: type object 'FacetedSearchForm' has no attribute 'SORT_BY_MAP'\n\ntests/integration/search/test_stable_search_ordering.py:31: AttributeError\n_ StableSearchOrderingTests.test_title_tie_breaker_uses_backend_title_field_convention _\n\nself = <tests.integration.search.test_stable_search_ordering.StableSearchOrderingTests testMethod=test_title_tie_breaker_uses_backend_title_field_convention>\n\n    def test_title_tie_breaker_uses_backend_title_field_convention(self):\n        from oscar.apps.search.forms import FacetedSearchForm\n    \n>       self.assertEqual(FacetedSearchForm.SORT_BY_MAP[\"title-asc\"], \"title_s\")\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       AttributeError: type object 'FacetedSearchForm' has no attribute 'SORT_BY_MAP'\n\ntests/integration/search/test_stable_search_ordering.py:50: AttributeError\n=============================== warnings summary ===============================\n../usr/local/lib/python3.12/site-packages/webob/compat.py:5\n  /usr/local/lib/python3.12/site-packages/webob/compat.py:5: DeprecationWarning: 'cgi' is deprecated and slated for removal in Python 3.13\n    from cgi import parse_header\n\ntests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_catalogue_request_with_unsupported_sort_renders\n  /usr/local/lib/python3.12/site-packages/haystack/backends/__init__.py:32: Warning: Whoosh does not handle query faceting.\n    return func(obj, query_string, *args, **kwargs)\n\ntests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_catalogue_request_with_unsupported_sort_renders\n  /usr/local/lib/python3.12/site-packages/django/template/library.py:343: RemovedInTreebeard8Warning: Using Category.get_tree() is deprecated. Use Category.objects.get_tree() instead.\n    output = self.func(*resolved_args, **resolved_kwargs)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nSUBFAILED(sort_by='rating') tests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_explicit_sort_uses_primary_field_then_ascending_title\nSUBFAILED(sort_by='newest') tests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_explicit_sort_uses_primary_field_then_ascending_title\nSUBFAILED(sort_by='price-desc') tests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_explicit_sort_uses_primary_field_then_ascending_title\nSUBFAILED(sort_by='price-asc') tests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_explicit_sort_uses_primary_field_then_ascending_title\nSUBFAILED(sort_by='title-asc') tests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_explicit_sort_uses_primary_field_then_ascending_title\nSUBFAILED(sort_by='title-desc') tests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_explicit_sort_uses_primary_field_then_ascending_title\nFAILED tests/integration/search/test_stable_search_ordering.py::StableSearchOrderingTests::test_title_tie_breaker_uses_backend_title_field_convention\n7 failed, 6 passed, 3 warnings in 4.37s\n/repo/src/oscar/apps/analytics/reports.py:93: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n  queryset = UserRecord._default_manager.select_related().all()\n",
+      "counts": {
+        "passed": 5,
+        "failed": 2,
+        "error": 0,
+        "skipped": 0,
+        "total": 7
+      },
+      "ok": false
+    }
+  ],
+  "grading": {
+    "fail_to_pass": [],
+    "fail_kinds": {},
+    "new_passing_without_feature": [
+      "tests.integration.search.test_stable_search_ordering.StableSearchOrderingTests::test_catalogue_request_with_unsupported_sort_renders",
+      "tests.integration.search.test_stable_search_ordering.StableSearchOrderingTests::test_empty_sort_preserves_backend_default_order",
+      "tests.integration.search.test_stable_search_ordering.StableSearchOrderingTests::test_omitted_sort_preserves_backend_default_order",
+      "tests.integration.search.test_stable_search_ordering.StableSearchOrderingTests::test_relevancy_preserves_backend_order",
+      "tests.integration.search.test_stable_search_ordering.StableSearchOrderingTests::test_unsupported_sort_renders_without_changing_existing_handling"
+    ],
+    "new_skipped_without_feature": [],
+    "new_not_passing": [
+      "tests.integration.search.test_stable_search_ordering.StableSearchOrderingTests::test_explicit_sort_uses_primary_field_then_ascending_title",
+      "tests.integration.search.test_stable_search_ordering.StableSearchOrderingTests::test_title_tie_breaker_uses_backend_title_field_convention"
+    ],
+    "new_not_passing_in_suite": [],
+    "pass_to_pass": 1797,
+    "regressions": [],
+    "regressions_solution_only": null,
+    "regressions_not_confirmed": [
+      "tests.functional.catalogue.test_catalogue.TestProductListView::test_is_public_off",
+      "tests.functional.catalogue.test_catalogue.TestProductListView::test_shows_not_available_for_out_of_stock_product",
+      "tests.functional.checkout.test_guest_checkout.TestPaymentDetailsView::test_redirects_customers_when_using_bank_gateway",
+      "tests.functional.dashboard.test_order.TestChangingOrderStatus::test_creates_system_note"
+    ],
+    "baseline_not_passing": [
+      "tests.integration.catalogue.test_category.TestCategoryFactory::test_updating_subtree_slugs_when_moving_category_to_new_parent",
+      "tests.integration.catalogue.test_category.TestCategoryFactory::test_updating_subtree_when_moving_category_to_new_sibling",
+      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_analytics_event_triggered_only_on_first_view",
+      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_missing_order_id_in_the_session",
+      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_order_id_in_the_session_is_for_a_non_existent_order",
+      "tests.integration.order.test_creator.TestConcurrentOrderPlacement::test_single_usage",
+      "tests.integration.order.test_creator.TestConcurrentOrderPlacement::test_voucher_single_usage"
+    ],
+    "baseline_flaky": [
+      "tests.functional.catalogue.test_catalogue.TestProductListView::test_shows_add_to_basket_button_for_available_product",
+      "tests.functional.checkout.test_guest_checkout.TestPaymentDetailsPreviewView::test_handles_invalid_payment_forms",
+      "tests.functional.dashboard.test_catalogue_bulk_actions.TestMakeProductsNonPublicFlow::test_submit_makes_children_non_public",
+      "tests.functional.dashboard.test_catalogue_bulk_actions.TestSetProductPriceFlow::test_get_shows_price_form",
+      "tests.functional.dashboard.test_product.TestCreateParentProduct::test_for_smoke",
+      "tests.unit.core.test_thumbnails.TestThumbnailer::test_sorl_thumbnail"
+    ],
+    "ok": false,
+    "problems": [
+      "no new test fails without the feature",
+      "2 new test(s) do not pass with the reference solution"
+    ],
+    "warnings": []
+  },
+  "environment": {
+    "image": "tf-env-django-oscar:a5ed3c9c17d4-bafadcf9",
+    "image_id": "sha256:89c7c309e0b18d7a393cd3ae2fea8eb0fd80ba87e04be4ac1eb12265ac00c461",
+    "base_image": "python:3.12-slim",
+    "network": "none",
+    "suite_command": "python -m pytest --sqlite -n 4 --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml",
+    "new_tests_command": "python -m pytest --sqlite --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml tests/integration/search/test_stable_search_ordering.py",
+    "baseline_reused": true,
+    "solution_only_suite_run": false,
+    "tests_diff_changes_beyond_new_tests": [],
+    "suite_rerun_to_confirm_regressions": true
+  }
+}

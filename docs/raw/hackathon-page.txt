@@ -1,0 +1,275 @@
+# Text extracted from the saved event page (docs/raw/Innodata AI Hackathon.html), saved 2026-11-19.
+# The navigation and logged-in user menu were removed.
+
+Innodata AI Hackathon
+Hybrid
+Team Size: 1-4
+Free
+Last Date to Register
+Sun 06 Dec 2026
+Team Dashboard
+About Event Overview Why To Participate Challenges Evaluation Criteria Prize Timeline FAQs
+About
+## An AI engineering and evaluation challenge built for real-world impact.
+- 2 tracks
+- Virtual build phase
+- ₹10 Lakh prize pool
+- Grand Finale in New Delhi
+The Innodata AI Hackathon is a nationwide AI engineering challenge, hosted by Innodata and powered by Hack2skill .
+This isn’t your average app-building event. Teams build, test and benchmark next-generation AI systems, from synthetic data generators to automated testing pipelines that reveal what frontier models can really do.
+As Innodata advances as a global AI-native company, we’re inviting India’s top AI/ML talent, developers and campus innovators to solve real-world AI engineering problems, with expert mentorship along the way.
+-
+### Build
+Reusable pipelines that generate evaluation tasks and data.
+-
+### Test
+Verifiable checks that frontier models can’t shortcut.
+-
+### Benchmark
+Measure how frontier AI models really perform.
+Event Overview
+## The hackathon at a glance.
+- Format Virtual + in person
+Build online, then a Grand Finale in New Delhi
+- Build phase 10 Nov – 6 Dec
+Submissions due on 6 December
+- Grand Finale 20 Dec
+Demo Day in New Delhi for finalists
+- Challenge tracks 2 tracks
+Coding Task Factory · Visual Task Factory
+- Eligibility 18+
+Students, developers and AI/ML professionals
+- Team size 1–4 members
+- Prize pool ₹10 Lakh
+For the top 3 teams
+- Support Credits + mentors
+AI credits and expert sessions for finalist
+Why To Participate
+- 01 Build the Next Generation of AI
+### Solve Real-World AI Challenges
+Build synthetic data generators and testing pipelines for multimodal models, not simple wrappers.
+- 02 Demo Day · New Delhi
+### Pitch to AI leaders
+Present live on 20 December to Innodata’s leadership and industry veterans.
+- 03 Credits + experts
+### AI credits & mentorship
+Get AI model credits, live expert sessions and hands-on mentorship for the finalist.
+- 04 Get noticed
+### Fast-track your career
+Showcase your skills and join Innodata’s talent community of AI builders, mentors and industry experts.
+- 05 Win big
+### ₹10 Lakh prize pool
+Shared across the top 3 teams, plus digital certificates and finalist spotlights.
+Challenges
+## Two tracks. One goal: tests that AI models can’t shortcut.
+Pick a track and build a reusable pipeline.
+- ✓ Working, repeatable prototype
+- </> Any language, AI credits & tools
+- ↑ Code, samples, evidence & demo
+01 Track 1 Coding Task Factory 02 Track 2 Visual Task Factory
+01
+Track 1
+### Coding Task Factory Problem statement
+Using a supplied working software repository and task interface , your team will build one reusable strategy for generating realistic feature-development tasks suitable for evaluating AI coding systems.
+Each task package should contain clear, achievable requirements, a reference implementation, and tests that verify the new feature while protecting existing functionality. Packages must identify their starting repository version and follow the supplied task interface.
+Reference implementations and tests must work with the repository’s language, framework, dependencies, and execution environment. Validation evidence should show that implementations satisfy the requirements, feature tests detect missing or incorrect behavior, and regression checks protect existing functionality. Read more Show less
+The big question
+How can we automatically create realistic software-development tasks that are clear, solvable, and reliably testable?
+In short: turn a real codebase into new, testable coding tasks that fairly challenge AI coding systems.
+Read more Show less What you’ll build, how to stand out and what you’ll submit
+#### What you’ll build
+- Clear, achievable requirements for a new feature
+- A reference implementation that runs in the repo’s stack
+- Feature tests plus regression checks for existing code
+- Packages tagged to their starting repo version
+#### How to stand out
+- Prove each implementation meets its requirements
+- Show tests catch missing or incorrect behaviour
+- Vary behaviour, rules or interactions, not just names
+- Meaningful variation beats a high task count
+#### What you’ll submit
+- A reusable task-generation pipeline
+- Sample task packages
+- Validation evidence: tests, runs and results
+- A live demo generating and validating a package
+#### Example
+A shopping-cart app gets a generated task to add discount codes with eligibility rules and spending thresholds, plus tests that prove it works.
+#### Great fit if you enjoy
+- Extending existing codebases
+- Automating with model APIs
+- Writing testable requirements
+- Testing & debugging
+- Evaluating AI coding systems
+Code-generation or AI-evaluation experience helps, but strong programming fundamentals matter most.
+02
+Track 2
+### Visual Task Factory Problem statement
+Your team will choose an image family and visual-understanding problem with meaningful practical impact. Build an automated pipeline that generates synthetic images, questions about those images, and verifiable reference answers.
+Explain the application your chosen problem supports, why errors matter, and how your synthetic examples represent its visual challenges. Teams choose their image family, application domain, and generation approach.
+Each task must require visual understanding, provide sufficient image evidence to answer the question, and include a reliable method for checking the answer. Explain how reference answers are established and validated independently of the model being evaluated. Use the generated tasks to evaluate advanced multimodal models and investigate their strengths and weaknesses. Read more Show less
+The big question
+Which visual capabilities matter most in real-world applications, and how can we reliably test whether advanced AI models possess them?
+In short: create images and questions with answers you already know, then test how well top AI models really “see”.
+Read more Show less What you’ll build, how to stand out and what you’ll submit
+#### What you’ll build
+- Pick an image family and a real-world visual problem
+- Generate synthetic images and questions about them
+- Reference answers checked without the tested model
+- An evaluation of advanced multimodal models
+#### How to stand out
+- Every question needs genuine visual understanding
+- Each image holds enough evidence to answer
+- Vary visual relationships and reasoning, not just count
+- Explain why errors matter in the real application
+#### What you’ll submit
+- A reusable generation and evaluation pipeline
+- Sample tasks with validation evidence
+- Findings on model strengths and weaknesses
+- A demo where scoring separates right from wrong
+#### Example
+Your code draws a bar chart, so it already knows which bar is tallest and can check every model’s answer.
+#### Great fit if you enjoy
+- Image generation
+- Structured data
+- Logic, algorithms & testing
+- Designing experiments
+Experience with computer vision or synthetic data helps, but curiosity and careful reasoning matter most.
+Evaluation Criteria
+## How submissions are evaluated.
+Five criteria with indicative weights, applied to both tracks. Pick a track to see what the jury looks for.
+25% Implementation
+25% Validity
+20% Variation
+15% Originality
+15% Impact
+Track 1 Coding Task Factory Track 2 Visual Task Factory
+- 25%
+### 01 Working implementation and repeatability
+Pipeline runs end to end on the supplied repository and generalises beyond one hand-prepared example.
+- 25%
+### 02 Validity and validation evidence
+Tasks are solvable; reference implementations pass; feature tests detect missing or wrong behaviour; regression checks protect existing functionality.
+- 20%
+### 03 Meaningful variation
+Tasks differ in behaviour, rules or interactions, not just wording or names.
+- 15%
+### 04 Original approach and engineering judgement
+Design choices, sensible scope, responsible use of resources and honest statement of limitations.
+- 15%
+### 05 Practical impact and communication
+Value for evaluating AI coding systems; clarity of the demo.
+- 25%
+### 01 Working implementation and repeatability
+Generation and evaluation pipeline runs end to end and is reusable across more than one example.
+- 25%
+### 02 Validity and validation evidence
+Questions require visual understanding and the image gives sufficient evidence; reference answers are verified independently of the evaluated model.
+- 20%
+### 03 Meaningful variation
+Tasks vary the underlying visual relationships or reasoning requirements.
+- 15%
+### 04 Original approach and engineering judgement
+Design choices, sensible scope, responsible use of resources and honest statement of limitations, plus quality of findings on model strengths and weaknesses.
+- 15%
+### 05 Practical impact and communication
+Chosen application, why errors matter, and how scoring separates correct from incorrect responses; clarity of the demo.
+Prize
+## ₹10 Lakh up for grabs. Is your team in? ₹10 Lakh Total prize pool
+Cash prizes
+### Rewards for the top 3 teams
+2 2nd prize ₹3,00,000 Runner-up
+Winner 1st prize ₹5,00,000 Grand champion
+3 3rd prize ₹2,00,000 Second runner-up
+Beyond the cash
+### What you get
+-
+#### Pitch on Demo Day
+Present live to Innodata’s leadership in New Delhi as a finalist.
+-
+#### AI Credits for Finalists
+Unlock model API access and credits to build and test solutions.
+-
+#### Mentor Connect
+Get direct guidance from mentors ahead of the Grand Finale.
+-
+#### Finalist Spotlights
+Put your team and project in front of wider industry visibility.
+-
+#### Digital Certificates
+Earn official recognition for participating and shipping your work.
+Timeline
+## Mark your calendar. The countdown is on.
+Build 10 Nov – 6 Dec Judge 7 – 14 Dec Win 20 Dec
+-
+-
+Nov 10
+### Hackathon launch Go live ● Now ✓ Done
+Day 1 · Tuesday · Registrations open
+-
+Nov 19
+### Problem statement explainer ● Now ✓ Done
+Day 10 · Thursday · Walkthrough of both tracks
+-
+Dec 6
+### Registration & Submissions closes Deadline ● Now ✓ Done
+Day 27 · Sunday · Registrations & prototypes close
+-
+Dec 7–14
+### Evaluation phase ● Now ✓ Done
+Days 28–35 · Mon–Mon · Jury review & shortlisting
+-
+Dec 15
+### Top 10 announcement Top 10 ● Now ✓ Done
+Day 36 · Tuesday · Finalists revealed
+-
+Dec 16
+### Mentor–Mentee connect ● Now ✓ Done
+Day 37 · Wednesday · Finalists meet mentors
+-
+Dec 20
+### Grand Finale Demo Day ● Now ✓ Done
+Day 41 · Sunday · Live pitches in New Delhi
+FAQs
+## Your questions, answered.
+Quick answers to the most common questions, grouped by topic.
+### Participation 4
+Can we enter both tracks?
+No. Each team picks one track and builds one reusable pipeline for it.
+Is there an age requirement?
+Yes. Participants must be 18 or above .
+Can I enter on my own?
+Yes. Solo entries are accepted.
+Do I need prior AI evaluation experience?
+No. Experience with AI evaluation, synthetic data or multimodal AI helps, but is not required . Strong programming and careful reasoning matter most.
+### Getting ready 3
+What should we set up before we start?
+A working development environment , plus comfort with API calls, dependency management and automated testing.
+Do we need special hardware?
+No. Specialised computing hardware is not expected . A standard development machine is enough.
+Does the prototype need a polished app?
+No. A command-line tool or lightweight app is enough. A focused, reliable prototype is expected, not a production-ready product.
+### Resources and rules 3
+What tools and AI access will we get?
+Organiser-provided model API access and dedicated AI credits for finalists , within the event’s usage limits. You may build using any suitable programming language, such as Python.
+Can we use open-source code and existing tools?
+Yes. Relevant open-source libraries and frameworks are welcome. Just state which components you reused in your technical explanation.
+When will we get the repository, target models and rules?
+They will be shared with registered participants , along with the interface specification and submission formats.
+### Submission and prizes 4
+What do we need to submit?
+Runnable source code Clean repository with clear setup and execution instructions.
+Sample outputs Generated artifacts and results that judges can directly inspect.
+Validation evidence Automated tests, benchmarks, and evaluation metrics.
+Technical explanation & demo Architecture breakdown alongside a walkthrough demo.
+Can we include API keys in our code?
+Yes, include API keys, passwords or login credential's in your submission.
+Can we manually fix generated outputs?
+Yes, but be transparent . Record any manual steps or corrections in your technical explanation.
+What can we win?
+Compete for a total prize pool of ₹10 Lakh awarded to the top three teams:
+1st Place ₹5 Lakh
+2nd Place ₹3 Lakh
+3rd Place ₹2 Lakh
+Includes digital certificates, AI credits for finalists, and winner spotlights.
+### Still have questions?
+Write to the hackathon team and we’ll get back to you. support+innodata@hack2skill.com

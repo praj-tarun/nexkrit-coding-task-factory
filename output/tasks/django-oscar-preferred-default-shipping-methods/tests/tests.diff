@@ -1,0 +1,168 @@
+diff --git a/tests/integration/shipping/test_preferred_defaults.py b/tests/integration/shipping/test_preferred_defaults.py
+new file mode 100644
+index 0000000..5730ff9
+--- /dev/null
++++ b/tests/integration/shipping/test_preferred_defaults.py
+@@ -0,0 +1,162 @@
++from decimal import Decimal as D
++from unittest import mock
++
++import pytest
++from django.core.exceptions import ImproperlyConfigured
++
++from oscar.apps.shipping import methods, repository
++
++
++def basket_required(required=True):
++    basket = mock.Mock()
++    basket.is_shipping_required.return_value = required
++    basket.has_shipping_discounts = False
++    basket.currency = "GBP"
++    return basket
++
++
++def shipping_method(code, charge="10.00"):
++    method = methods.FixedPrice(D(charge))
++    method.code = code
++    return method
++
++
++def repo_with_methods(*available):
++    repo = repository.Repository()
++    repo.get_available_shipping_methods = mock.Mock(return_value=list(available))
++    return repo
++
++
++def test_earliest_matching_preference_wins_over_available_order():
++    first, second, third = map(shipping_method, ("first", "second", "third"))
++    repo = repo_with_methods(first, second, third)
++    result = repo.get_default_shipping_method(
++        basket_required(), preferred_method_codes=["missing", "third", "second"]
++    )
++    assert result is third
++
++
++@pytest.mark.parametrize("preference", ["EXPRESS", " express", "express ", "express"])
++def test_matching_is_exact_case_sensitive_and_does_not_trim(preference):
++    fallback = shipping_method("fallback")
++    near = shipping_method(" Express ")
++    exact = shipping_method(preference)
++    repo = repo_with_methods(fallback, near, exact)
++    assert repo.get_default_shipping_method(
++        basket_required(), preferred_method_codes=[preference]
++    ) is exact
++
++
++def test_whitespace_only_preference_matches_only_identical_code():
++    fallback, near, exact = map(shipping_method, ("fallback", " ", "  "))
++    repo = repo_with_methods(fallback, near, exact)
++    assert repo.get_default_shipping_method(
++        basket_required(), preferred_method_codes=["  "]
++    ) is exact
++
++
++def test_duplicate_method_codes_choose_first_available_and_repeated_preferences():
++    fallback, first, second = map(shipping_method, ("fallback", "same", "same"))
++    repo = repo_with_methods(fallback, first, second)
++    assert repo.get_default_shipping_method(
++        basket_required(), preferred_method_codes=("same", "same")
++    ) is first
++
++
++@pytest.mark.parametrize("preferences", [None, [], (), ["missing"], ["EXPRESS"]])
++def test_no_matching_or_empty_preferences_fall_back_to_first(preferences):
++    first, second = map(shipping_method, ("first", "express"))
++    repo = repo_with_methods(first, second)
++    assert repo.get_default_shipping_method(
++        basket_required(), preferred_method_codes=preferences
++    ) is first
++
++
++def test_omitted_preferences_fall_back_to_first():
++    first, second = map(shipping_method, ("first", "second"))
++    assert repo_with_methods(first, second).get_default_shipping_method(basket_required()) is first
++
++
++@pytest.mark.parametrize("code", ["x", "é" * 128, " " * 128])
++@pytest.mark.parametrize("container", [list, tuple])
++def test_valid_preference_lengths_and_containers(code, container):
++    first, match = map(shipping_method, ("fallback", code))
++    preferences = container(["missing"] * 4 + [code])
++    assert repo_with_methods(first, match).get_default_shipping_method(
++        basket_required(), preferred_method_codes=preferences
++    ) is match
++
++
++@pytest.mark.parametrize("preferences", [
++    "first", 1, False, {"first"}, {"first": 1}, iter(["first"]),
++    [""], ["x" * 129], [1], [None], ["x"] * 6,
++    ["first", ""], ["first", "x" * 129], ["first", 3],
++])
++@pytest.mark.parametrize("available", [True, False])
++def test_invalid_preferences_are_rejected_before_lookup(preferences, available):
++    repo = repo_with_methods(*([shipping_method("first")] if available else []))
++    with pytest.raises(ValueError, match=r"^Invalid shipping method preferences\.$"):
++        repo.get_default_shipping_method(basket_required(), preferred_method_codes=preferences)
++    repo.get_available_shipping_methods.assert_not_called()
++
++
++def test_selection_uses_address_filtered_methods_and_preserves_charge():
++    fallback = shipping_method("fallback", "4.00")
++    unavailable = shipping_method("unavailable", "7.00")
++    available = shipping_method("available", "12.00")
++    address = object()
++    repo = repo_with_methods(fallback, available)
++    basket = basket_required()
++    result = repo.get_default_shipping_method(
++        basket, shipping_addr=address, preferred_method_codes=[unavailable.code, available.code]
++    )
++    assert result is available
++    assert result.calculate(basket).excl_tax == D("12.00")
++    repo.get_available_shipping_methods.assert_called_once_with(basket=basket, shipping_addr=address)
++
++
++def test_selected_method_includes_shipping_offer_discount():
++    first = shipping_method("first", "5.00")
++    preferred = shipping_method("preferred", "10.00")
++    repo = repo_with_methods(first, preferred)
++    basket = basket_required()
++    offer = mock.Mock()
++    offer.shipping_discount.return_value = D("2.00")
++    basket.has_shipping_discounts = True
++    basket.shipping_discounts = [{"offer": offer}]
++    result = repo.get_default_shipping_method(basket, preferred_method_codes=["preferred"])
++    assert result.code == "preferred"
++    assert result.is_discounted
++    assert result.calculate(basket).excl_tax == D("8.00")
++    assert preferred.calculate(basket).excl_tax == D("10.00")
++
++
++def test_no_shipping_required_remains_the_only_candidate():
++    repo = repo_with_methods(shipping_method("preferred"))
++    result = repo.get_default_shipping_method(
++        basket_required(False), preferred_method_codes=["preferred"]
++    )
++    assert isinstance(result, methods.NoShippingRequired)
++    repo.get_available_shipping_methods.assert_not_called()
++
++
++@pytest.mark.parametrize("preferences", [None, [], ["missing"]])
++def test_no_available_methods_raises_existing_error_with_valid_preferences(preferences):
++    with pytest.raises(ImproperlyConfigured, match="^You need to define some shipping methods$"):
++        repo_with_methods().get_default_shipping_method(
++            basket_required(), preferred_method_codes=preferences
++        )
++
++
++def test_preferences_are_consumed_and_other_keywords_forwarded():
++    first, preferred = map(shipping_method, ("first", "preferred"))
++    repo = repo_with_methods(first, preferred)
++    basket, address, user = basket_required(), object(), object()
++    result = repo.get_default_shipping_method(
++        basket, shipping_addr=address, preferred_method_codes=["preferred"],
++        user=user, request="request-marker"
++    )
++    assert result is preferred
++    repo.get_available_shipping_methods.assert_called_once_with(
++        basket=basket, shipping_addr=address, user=user, request="request-marker"
++    )

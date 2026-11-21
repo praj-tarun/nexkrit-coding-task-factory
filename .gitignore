@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# pipeline scratch (working copies, transcripts, logs)
+workspace/
+
+config/factory.toml
+.env
+.DS_Store
+
+# Saved event page: contains the logged-in user's name/email. The cleaned text is in docs/raw/hackathon-page.txt
+docs/raw/Innodata AI Hackathon.html
+docs/raw/Innodata AI Hackathon_files/
+
+# Machine-specific set-up notes and the organisers' deck template: kept locally only
+docs/DEV_SETUP.md
+docs/LOCAL_NOTES.md
+docs/*.pptx
+
+# Never commit credentials
+secrets.yml
+*.pem

@@ -1,0 +1,45 @@
+diff --git a/examples/tutorial/flaskr/blog.py b/examples/tutorial/flaskr/blog.py
+index be0d92c..a2fdef0 100644
+--- a/examples/tutorial/flaskr/blog.py
++++ b/examples/tutorial/flaskr/blog.py
+@@ -16,13 +16,22 @@ bp = Blueprint("blog", __name__)
+ @bp.route("/")
+ def index():
+     """Show all the posts, most recent first."""
++    sort = request.args.get("sort")
++    if sort not in ("oldest", "title"):
++        sort = "newest"
++
++    order_by = {
++        "newest": "created DESC, p.id DESC",
++        "oldest": "created ASC, p.id ASC",
++        "title": "title COLLATE NOCASE ASC, p.id ASC",
++    }[sort]
+     db = get_db()
+     posts = db.execute(
+         "SELECT p.id, title, body, created, author_id, username"
+         " FROM post p JOIN user u ON p.author_id = u.id"
+-        " ORDER BY created DESC"
++        f" ORDER BY {order_by}"
+     ).fetchall()
+-    return render_template("blog/index.html", posts=posts)
++    return render_template("blog/index.html", posts=posts, sort=sort)
+ 
+ 
+ def get_post(id, check_author=True):
+diff --git a/examples/tutorial/flaskr/templates/blog/index.html b/examples/tutorial/flaskr/templates/blog/index.html
+index 3481b8e..7243a6e 100644
+--- a/examples/tutorial/flaskr/templates/blog/index.html
++++ b/examples/tutorial/flaskr/templates/blog/index.html
+@@ -8,6 +8,11 @@
+ {% endblock %}
+ 
+ {% block content %}
++  <nav>
++    <a class="{{ 'active' if sort == 'newest' else '' }}" href="{{ url_for('blog.index') }}">Newest</a>
++    <a class="{{ 'active' if sort == 'oldest' else '' }}" href="{{ url_for('blog.index', sort='oldest') }}">Oldest</a>
++    <a class="{{ 'active' if sort == 'title' else '' }}" href="{{ url_for('blog.index', sort='title') }}">Title A–Z</a>
++  </nav>
+   {% for post in posts %}
+     <article class="post">
+       <header>

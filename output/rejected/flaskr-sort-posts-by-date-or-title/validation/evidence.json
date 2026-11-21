@@ -1,0 +1,115 @@
+{
+  "task_id": "flaskr-sort-posts-by-date-or-title",
+  "base_commit": "49943b5a94413a530761350f04e896f76e8d620e",
+  "valid": false,
+  "states": [
+    {
+      "name": "baseline",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 0,
+      "duration_s": 2.3,
+      "log_tail": "3 run(s) of the untouched suite, recorded 2026-11-21T00:21:48Z for this image; stored result reused",
+      "counts": {
+        "passed": 24,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "total": 24
+      },
+      "ok": true
+    },
+    {
+      "name": "reference_applied",
+      "expected": "pass",
+      "actual": "fail",
+      "exit_code": 1,
+      "duration_s": 1.63,
+      "log_tail": "wn_sort_fall_back_without_error(app, client, query):\n        ordered_posts(app)\n        response = client.get(\"/\" + query)\n        assert response.status_code == 200\n>       assert index_data(response).titles == [\"Posts\", \"Zulu\", \"alpha\", \"ALPHA\", \"test title\"]\nE       AssertionError: assert ['Zulu', 'ALP... 'test title'] == ['Posts', 'Zu... 'test title']\nE         \nE         At index 0 diff: 'Zulu' != 'Posts'\nE         Right contains one more item: 'test title'\nE         Use -v to get more diff\n\nexamples/tutorial/tests/test_blog_sort.py:99: AssertionError\n_______ test_empty_and_unknown_sort_fall_back_without_error[?sort=bogus] _______\n\napp = <Flask 'flaskr'>, client = <FlaskClient <Flask 'flaskr'>>\nquery = '?sort=bogus'\n\n    @pytest.mark.parametrize(\"query\", [\"?sort=\", \"?sort=Oldest\", \"?sort=bogus\"])\n    def test_empty_and_unknown_sort_fall_back_without_error(app, client, query):\n        ordered_posts(app)\n        response = client.get(\"/\" + query)\n        assert response.status_code == 200\n>       assert index_data(response).titles == [\"Posts\", \"Zulu\", \"alpha\", \"ALPHA\", \"test title\"]\nE       AssertionError: assert ['Zulu', 'ALP... 'test title'] == ['Posts', 'Zu... 'test title']\nE         \nE         At index 0 diff: 'Zulu' != 'Posts'\nE         Right contains one more item: 'test title'\nE         Use -v to get more diff\n\nexamples/tutorial/tests/test_blog_sort.py:99: AssertionError\n___________ test_empty_index_renders_links_and_active_selection[-/] ____________\n\napp = <Flask 'flaskr'>, client = <FlaskClient <Flask 'flaskr'>>, query = ''\nactive = '/'\n\n    @pytest.mark.parametrize(\"query, active\", [(\"\", \"/\"), (\"?sort=oldest\", \"/?sort=oldest\"), (\"?sort=title\", \"/?sort=title\")])\n    def test_empty_index_renders_links_and_active_selection(app, client, query, active):\n        with app.app_context():\n            db = get_db()\n            db.execute(\"DELETE FROM post\")\n            db.commit()\n        response = client.get(\"/\" + query)\n        assert response.status_code == 200\n        html = response.get_data(as_text=True)\n        for label in (\"Newest\", \"Oldest\", \"Title A\u2013Z\"):\n            assert label in html\n        match = re.search(r'<a(?=[^>]*href=\"' + re.escape(active) + r'\")[^>]*>', html)\n>       assert match is not None and 'class=\"active\"' in match.group(0)\nE       assert (<re.Match object; span=(107, 119), match='<a href=\"/\">'> is not None and 'class=\"active\"' in '<a href=\"/\">')\nE        +  where '<a href=\"/\">' = <built-in method group of re.Match object at 0xfd302a6cc740>(0)\nE        +    where <built-in method group of re.Match object at 0xfd302a6cc740> = <re.Match object; span=(107, 119), match='<a href=\"/\">'>.group\n\nexamples/tutorial/tests/test_blog_sort.py:126: AssertionError\n=========================== short test summary info ============================\nFAILED examples/tutorial/tests/test_blog_sort.py::test_default_is_newest_first_and_ties_use_descending_id\nFAILED examples/tutorial/tests/test_blog_sort.py::test_oldest_is_first_and_ties_use_ascending_id\nFAILED examples/tutorial/tests/test_blog_sort.py::test_title_is_case_insensitive_and_ties_use_ascending_id\nFAILED examples/tutorial/tests/test_blog_sort.py::test_selected_sort_link_is_only_active[-/]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_selected_sort_link_is_only_active[?sort=-/]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_selected_sort_link_is_only_active[?sort=Oldest-/]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_selected_sort_link_is_only_active[?sort=bogus-/]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_empty_and_unknown_sort_fall_back_without_error[?sort=]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_empty_and_unknown_sort_fall_back_without_error[?sort=Oldest]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_empty_and_unknown_sort_fall_back_without_error[?sort=bogus]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_empty_index_renders_links_and_active_selection[-/]\n11 failed, 35 passed in 0.64s\n",
+      "counts": {
+        "passed": 35,
+        "failed": 11,
+        "error": 0,
+        "skipped": 0,
+        "total": 46
+      },
+      "ok": false
+    },
+    {
+      "name": "feature_removed",
+      "expected": "fail",
+      "actual": "fail",
+      "exit_code": 1,
+      "duration_s": 0.62,
+      "log_tail": "t-/?sort=oldest] _\n\napp = <Flask 'flaskr'>, client = <FlaskClient <Flask 'flaskr'>>\nquery = '?sort=oldest', active = '/?sort=oldest'\n\n    @pytest.mark.parametrize(\"query, active\", [(\"\", \"/\"), (\"?sort=oldest\", \"/?sort=oldest\"), (\"?sort=title\", \"/?sort=title\")])\n    def test_empty_index_renders_links_and_active_selection(app, client, query, active):\n        with app.app_context():\n            db = get_db()\n            db.execute(\"DELETE FROM post\")\n            db.commit()\n        response = client.get(\"/\" + query)\n        assert response.status_code == 200\n        html = response.get_data(as_text=True)\n        for label in (\"Newest\", \"Oldest\", \"Title A\u2013Z\"):\n>           assert label in html\nE           assert 'Newest' in '<!doctype html>\\n<title>Posts - Flaskr</title>\\n<link rel=\"stylesheet\" href=\"/static/style.css\">\\n<nav>\\n  <h1><a hre...l>\\n</nav>\\n<section class=\"content\">\\n  <header>\\n    \\n  <h1>Posts</h1>\\n  \\n\\n  </header>\\n  \\n  \\n  \\n\\n</section>'\n\nexamples/tutorial/tests/test_blog_sort.py:124: AssertionError\n_ test_empty_index_renders_links_and_active_selection[?sort=title-/?sort=title] _\n\napp = <Flask 'flaskr'>, client = <FlaskClient <Flask 'flaskr'>>\nquery = '?sort=title', active = '/?sort=title'\n\n    @pytest.mark.parametrize(\"query, active\", [(\"\", \"/\"), (\"?sort=oldest\", \"/?sort=oldest\"), (\"?sort=title\", \"/?sort=title\")])\n    def test_empty_index_renders_links_and_active_selection(app, client, query, active):\n        with app.app_context():\n            db = get_db()\n            db.execute(\"DELETE FROM post\")\n            db.commit()\n        response = client.get(\"/\" + query)\n        assert response.status_code == 200\n        html = response.get_data(as_text=True)\n        for label in (\"Newest\", \"Oldest\", \"Title A\u2013Z\"):\n>           assert label in html\nE           assert 'Newest' in '<!doctype html>\\n<title>Posts - Flaskr</title>\\n<link rel=\"stylesheet\" href=\"/static/style.css\">\\n<nav>\\n  <h1><a hre...l>\\n</nav>\\n<section class=\"content\">\\n  <header>\\n    \\n  <h1>Posts</h1>\\n  \\n\\n  </header>\\n  \\n  \\n  \\n\\n</section>'\n\nexamples/tutorial/tests/test_blog_sort.py:124: AssertionError\n=========================== short test summary info ============================\nFAILED examples/tutorial/tests/test_blog_sort.py::test_default_is_newest_first_and_ties_use_descending_id\nFAILED examples/tutorial/tests/test_blog_sort.py::test_oldest_is_first_and_ties_use_ascending_id\nFAILED examples/tutorial/tests/test_blog_sort.py::test_title_is_case_insensitive_and_ties_use_ascending_id\nFAILED examples/tutorial/tests/test_blog_sort.py::test_sort_links_have_required_labels_destinations_and_active_class\nFAILED examples/tutorial/tests/test_blog_sort.py::test_selected_sort_link_is_only_active[-/]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_selected_sort_link_is_only_active[?sort=-/]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_selected_sort_link_is_only_active[?sort=Oldest-/]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_selected_sort_link_is_only_active[?sort=bogus-/]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_selected_sort_link_is_only_active[?sort=title-/?sort=title]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_selected_sort_link_is_only_active[?sort=oldest-/?sort=oldest]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_empty_and_unknown_sort_fall_back_without_error[?sort=]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_empty_and_unknown_sort_fall_back_without_error[?sort=Oldest]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_empty_and_unknown_sort_fall_back_without_error[?sort=bogus]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_empty_index_renders_links_and_active_selection[-/]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_empty_index_renders_links_and_active_selection[?sort=oldest-/?sort=oldest]\nFAILED examples/tutorial/tests/test_blog_sort.py::test_empty_index_renders_links_and_active_selection[?sort=title-/?sort=title]\n16 failed, 6 passed in 0.30s\n",
+      "counts": {
+        "passed": 6,
+        "failed": 16,
+        "error": 0,
+        "skipped": 0,
+        "total": 22
+      },
+      "ok": true
+    }
+  ],
+  "grading": {
+    "fail_to_pass": [
+      "tests.test_blog_sort::test_empty_index_renders_links_and_active_selection[?sort=oldest-/?sort=oldest]",
+      "tests.test_blog_sort::test_empty_index_renders_links_and_active_selection[?sort=title-/?sort=title]",
+      "tests.test_blog_sort::test_selected_sort_link_is_only_active[?sort=oldest-/?sort=oldest]",
+      "tests.test_blog_sort::test_selected_sort_link_is_only_active[?sort=title-/?sort=title]",
+      "tests.test_blog_sort::test_sort_links_have_required_labels_destinations_and_active_class"
+    ],
+    "fail_kinds": {
+      "failed": 5
+    },
+    "new_passing_without_feature": [
+      "tests.test_blog_sort::test_sort_includes_every_post_once_for_any_reader[False-?sort=oldest]",
+      "tests.test_blog_sort::test_sort_includes_every_post_once_for_any_reader[False-?sort=title]",
+      "tests.test_blog_sort::test_sort_includes_every_post_once_for_any_reader[False-]",
+      "tests.test_blog_sort::test_sort_includes_every_post_once_for_any_reader[True-?sort=oldest]",
+      "tests.test_blog_sort::test_sort_includes_every_post_once_for_any_reader[True-?sort=title]",
+      "tests.test_blog_sort::test_sort_includes_every_post_once_for_any_reader[True-]"
+    ],
+    "new_skipped_without_feature": [],
+    "new_not_passing": [
+      "tests.test_blog_sort::test_default_is_newest_first_and_ties_use_descending_id",
+      "tests.test_blog_sort::test_empty_and_unknown_sort_fall_back_without_error[?sort=Oldest]",
+      "tests.test_blog_sort::test_empty_and_unknown_sort_fall_back_without_error[?sort=]",
+      "tests.test_blog_sort::test_empty_and_unknown_sort_fall_back_without_error[?sort=bogus]",
+      "tests.test_blog_sort::test_empty_index_renders_links_and_active_selection[-/]",
+      "tests.test_blog_sort::test_oldest_is_first_and_ties_use_ascending_id",
+      "tests.test_blog_sort::test_selected_sort_link_is_only_active[-/]",
+      "tests.test_blog_sort::test_selected_sort_link_is_only_active[?sort=-/]",
+      "tests.test_blog_sort::test_selected_sort_link_is_only_active[?sort=Oldest-/]",
+      "tests.test_blog_sort::test_selected_sort_link_is_only_active[?sort=bogus-/]",
+      "tests.test_blog_sort::test_title_is_case_insensitive_and_ties_use_ascending_id"
+    ],
+    "new_not_passing_in_suite": [],
+    "pass_to_pass": 24,
+    "regressions": [],
+    "regressions_solution_only": null,
+    "regressions_not_confirmed": [],
+    "baseline_not_passing": [],
+    "baseline_flaky": [],
+    "ok": false,
+    "problems": [
+      "11 new test(s) do not pass with the reference solution"
+    ],
+    "warnings": [
+      "only 5 of 11 new tests depend on the feature"
+    ]
+  },
+  "environment": {
+    "image": "tf-env-flaskr:49943b5a9441-44cccbef",
+    "image_id": "sha256:fb5db04f06eb9439b5dc4fd9d9e175de1864462d5ba71b44cda47c6394786dfe",
+    "base_image": "python:3.12-slim",
+    "network": "none",
+    "suite_command": "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests",
+    "new_tests_command": "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests/test_blog_sort.py",
+    "baseline_reused": true,
+    "solution_only_suite_run": false,
+    "tests_diff_changes_beyond_new_tests": [],
+    "suite_rerun_to_confirm_regressions": false
+  }
+}

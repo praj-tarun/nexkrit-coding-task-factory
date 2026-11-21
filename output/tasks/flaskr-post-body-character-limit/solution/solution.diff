@@ -1,0 +1,26 @@
+diff --git a/examples/tutorial/flaskr/blog.py b/examples/tutorial/flaskr/blog.py
+index be0d92c..8031eea 100644
+--- a/examples/tutorial/flaskr/blog.py
++++ b/examples/tutorial/flaskr/blog.py
+@@ -66,7 +66,9 @@ def create():
+         body = request.form["body"]
+         error = None
+ 
+-        if not title:
++        if len(body) > 5000:
++            error = "Body must be 5000 characters or fewer."
++        elif not title:
+             error = "Title is required."
+ 
+         if error is not None:
+@@ -94,7 +96,9 @@ def update(id):
+         body = request.form["body"]
+         error = None
+ 
+-        if not title:
++        if len(body) > 5000:
++            error = "Body must be 5000 characters or fewer."
++        elif not title:
+             error = "Title is required."
+ 
+         if error is not None:

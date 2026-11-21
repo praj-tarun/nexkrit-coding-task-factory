@@ -1,0 +1,26 @@
+{
+  "attempt": "a-e9642f2b",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check",
+  "task_id": "flaskr-post-body-character-limit",
+  "title": "Post body character limit",
+  "repair_rounds": 0,
+  "test_repair_rounds": 1,
+  "notes": [
+    "implementer, repair round 1: UNFAIR: Five acceptance tests require a 302 status, which the ticket does not specify; successful requests currently redirect to `/` with 303.",
+    "test writer, repair round 1: IMPLEMENTATION: The six remaining tests fail because over-limit create/update submissions are redirected instead of being rejected with HTTP 200 and preserving the submitted form values."
+  ],
+  "cost_usd": 0.008307,
+  "model_seconds": 142.11,
+  "container_seconds": 7.27,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/flaskr-post-body-character-limit",
+  "recipe": "flaskr",
+  "models": {
+    "proposer": "gpt-6-luna",
+    "implementer": "gpt-6-luna",
+    "test_writer": "gpt-6-luna"
+  },
+  "problems": []
+}

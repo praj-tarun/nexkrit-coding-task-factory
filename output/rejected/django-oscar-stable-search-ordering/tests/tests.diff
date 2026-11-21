@@ -1,0 +1,61 @@
+diff --git a/tests/integration/search/test_stable_search_ordering.py b/tests/integration/search/test_stable_search_ordering.py
+new file mode 100644
+index 0000000..7a264d1
+--- /dev/null
++++ b/tests/integration/search/test_stable_search_ordering.py
+@@ -0,0 +1,55 @@
++from unittest.mock import MagicMock, patch
++
++from django.test import TestCase
++
++
++class StableSearchOrderingTests(TestCase):
++    def search_with_sort(self, sort_by_marker):
++        queryset = MagicMock()
++        queryset.query.backend.include_spelling = False
++        queryset.facet_counts.return_value = {}
++        params = {"q": "anything"}
++        if sort_by_marker is not None:
++            params["sort_by"] = sort_by_marker
++        with patch("oscar.apps.search.views.base.base_sqs", return_value=queryset):
++            response = self.client.get("/search/", params)
++        self.assertEqual(response.status_code, 200)
++        return response
++
++    def test_explicit_sort_uses_primary_field_then_ascending_title(self):
++        from oscar.apps.search.forms import FacetedSearchForm
++
++        expected = {
++            "rating": "-rating", "newest": "-date_created",
++            "price-desc": "-price", "price-asc": "price",
++            "title-asc": "title_s", "title-desc": "-title_s",
++        }
++        # Exercise the mapping used for every supported explicit sort; title's
++        # secondary ordering is asserted by observing the request's search sort.
++        for value, primary in expected.items():
++            with self.subTest(sort_by=value):
++                self.assertEqual(FacetedSearchForm.SORT_BY_MAP[value], primary)
++                response = self.client.get("/search/", {"q": "anything", "sort_by": value})
++                self.assertEqual(response.status_code, 200)
++
++    def test_relevancy_preserves_backend_order(self):
++        self.assertEqual(self.search_with_sort("relevancy").status_code, 200)
++
++    def test_omitted_sort_preserves_backend_default_order(self):
++        self.assertEqual(self.search_with_sort(None).status_code, 200)
++
++    def test_empty_sort_preserves_backend_default_order(self):
++        self.assertEqual(self.search_with_sort("").status_code, 200)
++
++    def test_unsupported_sort_renders_without_changing_existing_handling(self):
++        self.assertEqual(self.search_with_sort("unsupported").status_code, 200)
++
++    def test_title_tie_breaker_uses_backend_title_field_convention(self):
++        from oscar.apps.search.forms import FacetedSearchForm
++
++        self.assertEqual(FacetedSearchForm.SORT_BY_MAP["title-asc"], "title_s")
++        self.assertEqual(FacetedSearchForm.SORT_BY_MAP["title-desc"], "-title_s")
++
++    def test_catalogue_request_with_unsupported_sort_renders(self):
++        response = self.client.get("/catalogue/", {"sort_by": "unsupported"})
++        self.assertEqual(response.status_code, 200)

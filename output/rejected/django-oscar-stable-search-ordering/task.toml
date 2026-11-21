@@ -1,0 +1,29 @@
+[task]
+id = "django-oscar-stable-search-ordering"
+title = "Stable search ordering"
+type = "new_feature"
+difficulty = "medium"
+tags = ["generated", "django-oscar"]
+created_at = "2026-11-21T08:05:40+00:00"
+
+[repository]
+source = "https://github.com/django-oscar/django-oscar"
+base_commit = "a5ed3c9c17d4cf6ee18aa9795b493172416ab68b"
+language = "python"
+framework = "pytest"
+
+[tests]
+feature_command = "python -m pytest --sqlite --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml tests/integration/search/test_stable_search_ordering.py"
+regression_command = "python -m pytest --sqlite -n 4 --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml"
+
+[generation]
+proposer_model = "gpt-6-luna"
+implementer_model = "gpt-6-luna"
+test_writer_model = "gpt-6-luna"
+attempt = "a-22c4ab6d"
+repair_rounds = 0
+test_repair_rounds = 0
+manual_edits = 0
+model_cost_usd = 0.010863
+model_seconds = 162.58
+container_seconds = 498.09

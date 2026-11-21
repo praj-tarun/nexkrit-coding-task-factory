@@ -1,0 +1,19 @@
+# The tutorial blog application that ships inside pallets/flask (BSD-3-Clause).
+# Small and fast: used as a fixture for the factory's own checks.
+name = "flaskr"
+source = "https://github.com/pallets/flask"
+commit = "49943b5a94413a530761350f04e896f76e8d620e"
+image = "python:3.12-slim"
+setup = ["pip install --no-cache-dir -e . -e examples/tutorial pytest"]
+test_command = "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests"
+targeted_command = "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml {targets}"
+junit = [".tf/junit.xml"]
+timeout_s = 600
+test_paths = ["examples/tutorial/tests/*"]
+focus = "examples/tutorial/flaskr"
+hints = """
+The application is the Flask tutorial blog in examples/tutorial/flaskr. Only this application has tests here;
+do not change Flask itself (src/flask). Data is stored in SQLite through flaskr/db.py with the schema in
+flaskr/schema.sql. Tests get a fresh database filled from tests/data.sql and use the fixtures in
+tests/conftest.py (app, client, runner, auth).
+"""

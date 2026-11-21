@@ -1,0 +1,99 @@
+{
+  "task_id": "flaskr-post-body-character-limit",
+  "base_commit": "49943b5a94413a530761350f04e896f76e8d620e",
+  "valid": true,
+  "states": [
+    {
+      "name": "baseline",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 0,
+      "duration_s": 2.3,
+      "log_tail": "3 run(s) of the untouched suite, recorded 2026-11-21T00:21:48Z for this image; stored result reused",
+      "counts": {
+        "passed": 24,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "total": 24
+      },
+      "ok": true
+    },
+    {
+      "name": "reference_applied",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 0,
+      "duration_s": 1.29,
+      "log_tail": "...........                                                              [100%]\n11 passed in 0.17s\n\n...................................                                      [100%]\n35 passed in 0.55s\n",
+      "counts": {
+        "passed": 35,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "total": 35
+      },
+      "ok": true
+    },
+    {
+      "name": "feature_removed",
+      "expected": "fail",
+      "actual": "fail",
+      "exit_code": 1,
+      "duration_s": 0.5,
+      "log_tail": "k.\\n' = <WrapperTestResponse 189 bytes [303 SEE OTHER]>.data\n\nexamples/tutorial/tests/test_post_body_limit.py:28: AssertionError\n___ test_update_rejects_body_of_5001_characters_and_preserves_existing_post ____\n\nclient = <FlaskClient <Flask 'flaskr'>>\nauth = <conftest.AuthActions object at 0xe24032d6ab10>, app = <Flask 'flaskr'>\n\n    def test_update_rejects_body_of_5001_characters_and_preserves_existing_post(client, auth, app):\n        auth.login()\n        response = client.post(\"/1/update\", data={\"title\": \"must not save\", \"body\": \"x\" * 5001})\n>       assert response.status_code == 200\nE       assert 303 == 200\nE        +  where 303 = <WrapperTestResponse streamed [303 SEE OTHER]>.status_code\n\nexamples/tutorial/tests/test_post_body_limit.py:47: AssertionError\n_________ test_update_rejection_keeps_submitted_title_and_body_visible _________\n\nclient = <FlaskClient <Flask 'flaskr'>>\nauth = <conftest.AuthActions object at 0xe24032d6e900>\n\n    def test_update_rejection_keeps_submitted_title_and_body_visible(client, auth):\n        auth.login()\n        title, body = \"submitted update title\", \"q\" * 5001\n        response = client.post(\"/1/update\", data={\"title\": title, \"body\": body})\n>       assert title.encode() in response.data\nE       assert b'submitted update title' in b'<!doctype html>\\n<html lang=en>\\n<title>Redirecting...</title>\\n<h1>Redirecting...</h1>\\n<p>You should be redirected automatically to the target URL: <a href=\"/\">/</a>. If not, click the link.\\n'\nE        +  where b'submitted update title' = <built-in method encode of str object at 0xe24032d64d30>()\nE        +    where <built-in method encode of str object at 0xe24032d64d30> = 'submitted update title'.encode\nE        +  and   b'<!doctype html>\\n<html lang=en>\\n<title>Redirecting...</title>\\n<h1>Redirecting...</h1>\\n<p>You should be redirected automatically to the target URL: <a href=\"/\">/</a>. If not, click the link.\\n' = <WrapperTestResponse 189 bytes [303 SEE OTHER]>.data\n\nexamples/tutorial/tests/test_post_body_limit.py:59: AssertionError\n_________________ test_create_rejects_5001_unicode_characters __________________\n\nclient = <FlaskClient <Flask 'flaskr'>>\nauth = <conftest.AuthActions object at 0xe24032d6b590>\n\n    def test_create_rejects_5001_unicode_characters(client, auth):\n        auth.login()\n        response = client.post(\"/create\", data={\"title\": \"unicode too long\", \"body\": \"\u00e9\" * 5001})\n>       assert response.status_code == 200\nE       assert 303 == 200\nE        +  where 303 = <WrapperTestResponse streamed [303 SEE OTHER]>.status_code\n\nexamples/tutorial/tests/test_post_body_limit.py:90: AssertionError\n_________________ test_update_rejects_5001_unicode_characters __________________\n\nclient = <FlaskClient <Flask 'flaskr'>>\nauth = <conftest.AuthActions object at 0xe24032d69100>\n\n    def test_update_rejects_5001_unicode_characters(client, auth):\n        auth.login()\n        response = client.post(\"/1/update\", data={\"title\": \"unicode too long\", \"body\": \"\u00e9\" * 5001})\n>       assert response.status_code == 200\nE       assert 303 == 200\nE        +  where 303 = <WrapperTestResponse streamed [303 SEE OTHER]>.status_code\n\nexamples/tutorial/tests/test_post_body_limit.py:108: AssertionError\n=========================== short test summary info ============================\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_create_rejects_body_of_5001_characters_without_creating_post\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_create_rejection_keeps_submitted_title_and_body_visible\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_update_rejects_body_of_5001_characters_and_preserves_existing_post\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_update_rejection_keeps_submitted_title_and_body_visible\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_create_rejects_5001_unicode_characters\nFAILED examples/tutorial/tests/test_post_body_limit.py::test_update_rejects_5001_unicode_characters\n6 failed, 5 passed in 0.17s\n",
+      "counts": {
+        "passed": 5,
+        "failed": 6,
+        "error": 0,
+        "skipped": 0,
+        "total": 11
+      },
+      "ok": true
+    }
+  ],
+  "grading": {
+    "fail_to_pass": [
+      "tests.test_post_body_limit::test_create_rejection_keeps_submitted_title_and_body_visible",
+      "tests.test_post_body_limit::test_create_rejects_5001_unicode_characters",
+      "tests.test_post_body_limit::test_create_rejects_body_of_5001_characters_without_creating_post",
+      "tests.test_post_body_limit::test_update_rejection_keeps_submitted_title_and_body_visible",
+      "tests.test_post_body_limit::test_update_rejects_5001_unicode_characters",
+      "tests.test_post_body_limit::test_update_rejects_body_of_5001_characters_and_preserves_existing_post"
+    ],
+    "fail_kinds": {
+      "failed": 6
+    },
+    "new_passing_without_feature": [
+      "tests.test_post_body_limit::test_create_accepts_body_of_exactly_5000_characters",
+      "tests.test_post_body_limit::test_create_counts_unicode_characters_not_utf8_bytes",
+      "tests.test_post_body_limit::test_empty_body_is_valid_on_create_and_update",
+      "tests.test_post_body_limit::test_update_accepts_body_of_exactly_5000_characters",
+      "tests.test_post_body_limit::test_update_counts_unicode_characters_not_utf8_bytes"
+    ],
+    "new_skipped_without_feature": [],
+    "new_not_passing": [],
+    "new_not_passing_in_suite": [],
+    "pass_to_pass": 24,
+    "regressions": [],
+    "regressions_solution_only": null,
+    "regressions_not_confirmed": [],
+    "baseline_not_passing": [],
+    "baseline_flaky": [],
+    "ok": true,
+    "problems": [],
+    "warnings": []
+  },
+  "environment": {
+    "image": "tf-env-flaskr:49943b5a9441-44cccbef",
+    "image_id": "sha256:fb5db04f06eb9439b5dc4fd9d9e175de1864462d5ba71b44cda47c6394786dfe",
+    "base_image": "python:3.12-slim",
+    "network": "none",
+    "suite_command": "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests",
+    "new_tests_command": "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests/test_post_body_limit.py",
+    "baseline_reused": true,
+    "solution_only_suite_run": false,
+    "tests_diff_changes_beyond_new_tests": [],
+    "suite_rerun_to_confirm_regressions": false
+  }
+}

@@ -1,0 +1,96 @@
+# Coding Task Factory
+
+Innodata AI Hackathon, **Track 1**. A reusable pipeline that turns a real software repository into
+**validated, testable coding tasks** for evaluating AI coding systems.
+
+> **Start here:** [status and next steps](docs/STATUS.md) · [decisions](docs/DECISIONS.md) · [deck plan](docs/DECK.md)
+> Hackathon brief, dates and judging criteria: [docs/HACKATHON.md](docs/HACKATHON.md)
+> Architecture & roadmap: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+> SWE-bench research & how we reference it: [docs/SWE_BENCH.md](docs/SWE_BENCH.md) · Related work / task formats: [docs/RELATED_WORK.md](docs/RELATED_WORK.md)
+> Research: [state of the art](docs/research/SOTA.md) · [build options and plan](docs/research/IDEAS.md) · [reviewer critique](docs/research/REVIEW.md) · [fact check](docs/research/VERIFIED.md) · [judge scoring](docs/research/JUDGE.md)
+
+**Status (21 Nov 2026):** the checking side and the generation side both run. Three model roles (proposer,
+implementer, test writer) produce a candidate, and a three-state check in containers accepts or rejects it.
+Figures and what is still missing: [docs/STATUS.md](docs/STATUS.md).
+
+## Pipeline
+
+```
+recipe (repository @ base commit) ──► environment image ──► baseline of the existing suite
+                    │
+                    ▼
+   proposer ──► ticket (instruction.md)            reads the repository; writes only the ticket
+                    │
+        ┌───────────┴───────────┐
+        ▼                       ▼
+   implementer              test writer            separate working copies
+   reference solution       tests from the ticket alone; never reads the reference;
+   (no test files)          writes test files only
+        └───────────┬───────────┘
+                    ▼
+   three-state check, per test, network off
+     1. baseline           existing tests          → pass
+     2. reference applied  new tests + whole suite → pass
+     3. feature removed    new tests only          → fail
+                    │
+          reference and tests disagree? each side gets a limited repair round, held to the ticket;
+          the test writer sees only how its tests failed
+                    │
+        accepted ──► output/tasks/<id>/      package + evidence.json + generation record
+        rejected ──► output/rejected/<id>/   with the reason
+```
+
+## Quick start
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+
+# Build a repository's environment image and record its baseline (needs docker; network for this step only)
+task-factory env recipes/flaskr.toml
+
+# Check a task package in containers, graded per test
+task-factory validate examples/handwritten/flaskr-post-search --recipe recipes/flaskr.toml
+
+# Generate candidates and check each one (needs a model key and a spending cap, see below)
+task-factory generate --recipe recipes/flaskr.toml --model gpt-6-luna -n 3
+```
+
+Generation reads two values from a local `.env` file, which is never committed (see `.env.example`): the
+model key and `TASK_FACTORY_BUDGET_USD`. Every model call is priced from [prices.py](src/task_factory/llm/prices.py)
+and written to `ledger/ledger.jsonl`; a call is refused if it could take total spend past the cap. Checking a
+package (`validate`) needs no key.
+
+`examples/handwritten/flaskr-post-search` is a task written by hand to exercise the checker. It is not an
+output of the generator.
+
+Run the factory's own tests. The container tests are skipped when docker or the `flaskr` image is missing.
+
+```bash
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
+
+## Layout
+
+```
+src/task_factory/
+├── cli.py                 # analyze | env | validate | generate
+├── config.py              # TOML config loader, .env reader
+├── models.py              # RepoProfile, TaskSpec, TaskPackage, ValidationReport
+├── ledger.py              # cost and time log, and the spending cap
+├── repo/                  # git helpers, fetch/clone, language + test-command detection
+├── sandbox/               # recipes (how to build and test a repository) and the container runner
+├── results/               # JUnit report parsing: one outcome per test
+├── validation/            # three-state check: per test in containers (pertest.py), by exit code (matrix.py)
+├── llm/                   # one model interface for every role, a scripted stand-in, OpenAI adapter, prices
+├── agents/                # agent loop and the file/search/test tools a role may use
+├── generation/            # the pipeline: proposer, implementer, test writer, repair rounds, funnel
+└── packaging/             # write/read task packages
+recipes/                   # one TOML file per target repository
+examples/handwritten/      # hand-written task used to exercise the checker
+ledger/                    # ledger.jsonl: every model call and its cost
+output/                    # generated packages: tasks/ and rejected/ (not committed yet)
+config/factory.example.toml
+docs/                      # hackathon brief, research, decisions, status
+tests/                     # unit tests, plus container tests on the Flask tutorial app
+```

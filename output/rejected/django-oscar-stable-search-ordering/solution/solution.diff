@@ -1,0 +1,14 @@
+diff --git a/src/oscar/apps/search/forms.py b/src/oscar/apps/search/forms.py
+index ac968ed..8c4356a 100644
+--- a/src/oscar/apps/search/forms.py
++++ b/src/oscar/apps/search/forms.py
+@@ -138,7 +138,8 @@ class SearchForm(FacetedSearchForm):
+         if self.is_valid() and "sort_by" in self.cleaned_data:
+             sort_field = self.SORT_BY_MAP.get(self.cleaned_data["sort_by"], None)
+             if sort_field:
+-                sqs = sqs.order_by(sort_field)
++                title_field = "title_s" if is_solr_supported() else "title_exact"
++                sqs = sqs.order_by(sort_field, title_field)
+ 
+         return sqs
+ 

@@ -1,0 +1,23 @@
+# django-oscar: e-commerce framework for Django (BSD-3-Clause).
+name = "django-oscar"
+source = "https://github.com/django-oscar/django-oscar"
+commit = "a5ed3c9c17d4cf6ee18aa9795b493172416ab68b"
+image = "python:3.12-slim"
+# pytest-timeout turns a hung test into a failed test. One parallel run in five hung without it.
+setup = ["pip install --no-cache-dir -e '.[test]' pytest-xdist pytest-timeout"]
+# --sqlite is the project's own switch for an in-memory database (tests/conftest.py).
+# "python -m pytest" puts the repository root on the import path, which the test settings need.
+test_command = "python -m pytest --sqlite -n 4 --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml"
+targeted_command = "python -m pytest --sqlite --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml {targets}"
+junit = [".tf/junit.xml"]
+timeout_s = 900
+test_paths = ["tests/*"]
+focus = "src/oscar"
+hints = """
+django-oscar is an e-commerce framework for Django. Tests run with pytest on an in-memory SQLite database.
+Do not add or change database models, fields or migrations. Tests live in tests/unit, tests/integration and
+tests/functional and build their data with the factories in oscar.test.factories. Running the whole suite
+takes about three minutes; run single test files while working.
+Search runs on a stand-in backend in the tests, which ignores sorting and facets: avoid search features.
+Good areas: basket, offers and vouchers, shipping, checkout rules, catalogue, customer accounts, dashboard forms.
+"""

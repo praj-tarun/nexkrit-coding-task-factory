@@ -1,0 +1,93 @@
+diff --git a/examples/tutorial/tests/test_blog_search.py b/examples/tutorial/tests/test_blog_search.py
+new file mode 100644
+index 0000000..34eb8f2
+--- /dev/null
++++ b/examples/tutorial/tests/test_blog_search.py
+@@ -0,0 +1,87 @@
++import pytest
++
++from flaskr.db import get_db
++
++
++@pytest.fixture
++def posts(app):
++    """Three more posts, next to the 'test title' post from data.sql."""
++    with app.app_context():
++        db = get_db()
++        db.executemany(
++            "INSERT INTO post (title, body, author_id, created) VALUES (?, ?, ?, ?)",
++            [
++                ("Baking bread", "Flour, water and salt.", 1, "2019-01-01 00:00:00"),
++                ("Garden notes", "The tomatoes need more WATER.", 2, "2020-01-01 00:00:00"),
++                ("Sale: 50% off", "Use the code snake_case today.", 2, "2021-01-01 00:00:00"),
++            ],
++        )
++        db.commit()
++
++
++def titles_in(response):
++    known = ["test title", "Baking bread", "Garden notes", "Sale: 50% off"]
++    text = response.get_data(as_text=True)
++    return sorted((t for t in known if f"<h1>{t}</h1>" in text), key=text.index)
++
++
++def test_no_term_shows_every_post(client, posts):
++    assert len(titles_in(client.get("/"))) == 4
++
++
++def test_matches_in_title(client, posts):
++    assert titles_in(client.get("/?q=bread")) == ["Baking bread"]
++
++
++def test_matches_in_body(client, posts):
++    assert titles_in(client.get("/?q=tomatoes")) == ["Garden notes"]
++
++
++def test_match_ignores_case(client, posts):
++    assert titles_in(client.get("/?q=GARDEN")) == ["Garden notes"]
++
++
++def test_results_keep_newest_first_order(client, posts):
++    # "water" is in the body of two posts; the 2020 post comes before the 2019 one
++    assert titles_in(client.get("/?q=water")) == ["Garden notes", "Baking bread"]
++
++
++@pytest.mark.parametrize("term", ("", "   "))
++def test_blank_term_shows_every_post(client, posts, term):
++    response = client.get("/", query_string={"q": term})
++    assert len(titles_in(response)) == 4
++    assert "No posts match" not in response.get_data(as_text=True)
++
++
++def test_surrounding_spaces_are_ignored(client, posts):
++    assert titles_in(client.get("/", query_string={"q": "  bread  "})) == ["Baking bread"]
++
++
++@pytest.mark.parametrize(
++    ("term", "expected"),
++    (
++        ("%", ["Sale: 50% off"]),
++        ("_", ["Sale: 50% off"]),
++        ("5_%", []),
++    ),
++)
++def test_percent_and_underscore_are_literal(client, posts, term, expected):
++    assert titles_in(client.get("/", query_string={"q": term})) == expected
++
++
++def test_no_match_message(client, posts):
++    response = client.get("/?q=zebra")
++    assert titles_in(response) == []
++    assert 'No posts match "zebra".' in response.get_data(as_text=True)
++
++
++def test_no_match_message_escapes_the_term(client, posts):
++    text = client.get("/", query_string={"q": "<b>x</b>"}).get_data(as_text=True)
++    assert "<b>x</b>" not in text
++    assert "&lt;b&gt;x&lt;/b&gt;" in text
++
++
++def test_search_box_is_prefilled(client, posts):
++    text = client.get("/?q=bread").get_data(as_text=True)
++    assert 'name="q"' in text
++    assert 'value="bread"' in text

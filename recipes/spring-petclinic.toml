@@ -1,0 +1,25 @@
+# Spring PetClinic: the Spring sample application (Apache-2.0).
+name = "spring-petclinic"
+source = "https://github.com/spring-projects/spring-petclinic"
+commit = "500158f732419217507c7656904b8e6aa1bcc0d6"
+image = "maven:3.9-eclipse-temurin-25"
+# The first build downloads every dependency into the image; later runs are offline (-o).
+setup = ["mvn test"]
+test_command = "mvn -o test"
+targeted_command = "mvn -o test {targets}"
+junit = ["target/surefire-reports/TEST-*.xml"]
+target_style = "maven"
+java_truststore = true
+build_failure_pattern = "COMPILATION ERROR"
+timeout_s = 1800
+
+test_paths = ["src/test/*"]
+focus = "src/main"
+hints = """
+Spring PetClinic is a Spring Boot sample application built with Maven. Tests are JUnit 5 classes under
+src/test/java, using MockMvc for controllers and an in-memory H2 database. Do not add dependencies to pom.xml.
+Do not change the database schema or the data files.
+"""
+
+[env]
+MAVEN_ARGS = "-B -ntp -Dmaven.repo.local=/opt/m2"

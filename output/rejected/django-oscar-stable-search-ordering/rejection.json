@@ -1,0 +1,28 @@
+{
+  "attempt": "a-22c4ab6d",
+  "accepted": false,
+  "stage": "validate",
+  "reason": "no new test fails without the feature; 2 new test(s) do not pass with the reference solution (repair rounds changed nothing)",
+  "task_id": "django-oscar-stable-search-ordering",
+  "title": "Stable search ordering",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "notes": [
+    "implementer, repair round 1: UNFAIR: The acceptance tests import Haystack\u2019s `FacetedSearchForm`, which has no `SORT_BY_MAP`; the mapping belongs to Oscar\u2019s `SearchForm`. The asserted mapping expectations therefore cannot be met via the imported class without changing the ticket\u2019s public API."
+  ],
+  "cost_usd": 0.010863,
+  "model_seconds": 162.58,
+  "container_seconds": 498.09,
+  "out_of_budget": false,
+  "package_dir": "output/rejected/django-oscar-stable-search-ordering",
+  "recipe": "django-oscar",
+  "models": {
+    "proposer": "gpt-6-luna",
+    "implementer": "gpt-6-luna",
+    "test_writer": "gpt-6-luna"
+  },
+  "problems": [
+    "no new test fails without the feature",
+    "2 new test(s) do not pass with the reference solution"
+  ]
+}

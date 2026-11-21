@@ -1,0 +1,115 @@
+diff --git a/examples/tutorial/tests/test_post_body_limit.py b/examples/tutorial/tests/test_post_body_limit.py
+new file mode 100644
+index 0000000..7052dc3
+--- /dev/null
++++ b/examples/tutorial/tests/test_post_body_limit.py
+@@ -0,0 +1,109 @@
++from flaskr.db import get_db
++
++
++LIMIT_MESSAGE = b"Body must be 5000 characters or fewer."
++
++
++def test_create_accepts_body_of_exactly_5000_characters(client, auth):
++    auth.login()
++    body = "x" * 5000
++    response = client.post("/create", data={"title": "boundary", "body": body})
++    assert response.status_code in (301, 302, 303, 307, 308)
++    assert response.headers["Location"] == "/"
++
++
++def test_create_rejects_body_of_5001_characters_without_creating_post(client, auth, app):
++    auth.login()
++    response = client.post("/create", data={"title": "too long", "body": "x" * 5001})
++    assert response.status_code == 200
++    assert LIMIT_MESSAGE in response.data
++    with app.app_context():
++        assert get_db().execute("SELECT COUNT(id) FROM post").fetchone()[0] == 1
++
++
++def test_create_rejection_keeps_submitted_title_and_body_visible(client, auth):
++    auth.login()
++    title, body = "submitted title", "z" * 5001
++    response = client.post("/create", data={"title": title, "body": body})
++    assert title.encode() in response.data
++    assert body.encode() in response.data
++
++
++def test_update_accepts_body_of_exactly_5000_characters(client, auth, app):
++    auth.login()
++    body = "x" * 5000
++    response = client.post("/1/update", data={"title": "updated boundary", "body": body})
++    assert response.status_code in (301, 302, 303, 307, 308)
++    assert response.headers["Location"] == "/"
++    with app.app_context():
++        post = get_db().execute("SELECT * FROM post WHERE id = 1").fetchone()
++        assert post["title"] == "updated boundary"
++        assert post["body"] == body
++
++
++def test_update_rejects_body_of_5001_characters_and_preserves_existing_post(client, auth, app):
++    auth.login()
++    response = client.post("/1/update", data={"title": "must not save", "body": "x" * 5001})
++    assert response.status_code == 200
++    assert LIMIT_MESSAGE in response.data
++    with app.app_context():
++        post = get_db().execute("SELECT * FROM post WHERE id = 1").fetchone()
++        assert post["title"] == "test title"
++        assert post["body"] == "test\nbody"
++
++
++def test_update_rejection_keeps_submitted_title_and_body_visible(client, auth):
++    auth.login()
++    title, body = "submitted update title", "q" * 5001
++    response = client.post("/1/update", data={"title": title, "body": body})
++    assert title.encode() in response.data
++    assert body.encode() in response.data
++
++
++def test_empty_body_is_valid_on_create_and_update(client, auth, app):
++    auth.login()
++    create_response = client.post("/create", data={"title": "empty create", "body": ""})
++    update_response = client.post("/1/update", data={"title": "empty update", "body": ""})
++    assert create_response.status_code in (301, 302, 303, 307, 308)
++    assert create_response.headers["Location"] == "/"
++    assert update_response.status_code in (301, 302, 303, 307, 308)
++    assert update_response.headers["Location"] == "/"
++    with app.app_context():
++        created = get_db().execute("SELECT * FROM post WHERE title = 'empty create'").fetchone()
++        updated = get_db().execute("SELECT * FROM post WHERE id = 1").fetchone()
++        assert created is not None
++        assert created["body"] == ""
++        assert updated["body"] == ""
++
++
++def test_create_counts_unicode_characters_not_utf8_bytes(client, auth):
++    auth.login()
++    body = "é" * 5000
++    response = client.post("/create", data={"title": "unicode", "body": body})
++    assert response.status_code in (301, 302, 303, 307, 308)
++    assert response.headers["Location"] == "/"
++
++
++def test_create_rejects_5001_unicode_characters(client, auth):
++    auth.login()
++    response = client.post("/create", data={"title": "unicode too long", "body": "é" * 5001})
++    assert response.status_code == 200
++    assert LIMIT_MESSAGE in response.data
++
++
++def test_update_counts_unicode_characters_not_utf8_bytes(client, auth, app):
++    auth.login()
++    body = "é" * 5000
++    response = client.post("/1/update", data={"title": "unicode update", "body": body})
++    assert response.status_code in (301, 302, 303, 307, 308)
++    assert response.headers["Location"] == "/"
++    with app.app_context():
++        post = get_db().execute("SELECT * FROM post WHERE id = 1").fetchone()
++        assert post["body"] == body
++
++
++def test_update_rejects_5001_unicode_characters(client, auth):
++    auth.login()
++    response = client.post("/1/update", data={"title": "unicode too long", "body": "é" * 5001})
++    assert response.status_code == 200
++    assert LIMIT_MESSAGE in response.data

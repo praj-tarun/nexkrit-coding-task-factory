@@ -1,0 +1,97 @@
+{
+  "task_id": "flaskr-add-a-personal-post-archive",
+  "base_commit": "49943b5a94413a530761350f04e896f76e8d620e",
+  "valid": false,
+  "states": [
+    {
+      "name": "baseline",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 0,
+      "duration_s": 2.3,
+      "log_tail": "3 run(s) of the untouched suite, recorded 2026-11-21T00:21:48Z for this image; stored result reused",
+      "counts": {
+        "passed": 24,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "total": 24
+      },
+      "ok": true
+    },
+    {
+      "name": "reference_applied",
+      "expected": "pass",
+      "actual": "fail",
+      "exit_code": 1,
+      "duration_s": 1.85,
+      "log_tail": "......                                                                   [100%]\n6 passed in 0.07s\n\n..............F...............                                           [100%]\n=================================== FAILURES ===================================\n__________________________________ test_index __________________________________\n\nclient = <FlaskClient <Flask 'flaskr'>>\nauth = <conftest.AuthActions object at 0xe20b42b6d040>\n\n    def test_index(client, auth):\n        response = client.get(\"/\")\n        assert b\"Log In\" in response.data\n        assert b\"Register\" in response.data\n    \n        auth.login()\n        response = client.get(\"/\")\n        assert b\"test title\" in response.data\n>       assert b\"by test on 2018-01-01\" in response.data\nE       assert b'by test on 2018-01-01' in b'<!doctype html>\\n<title>Posts - Flaskr</title>\\n<link rel=\"stylesheet\" href=\"/static/style.css\">\\n<nav>\\n  <h1><a hr...ate\">Edit</a>\\n        \\n      </header>\\n      <p class=\"body\">test\\nbody</p>\\n    </article>\\n    \\n  \\n\\n</section>'\nE        +  where b'<!doctype html>\\n<title>Posts - Flaskr</title>\\n<link rel=\"stylesheet\" href=\"/static/style.css\">\\n<nav>\\n  <h1><a hr...ate\">Edit</a>\\n        \\n      </header>\\n      <p class=\"body\">test\\nbody</p>\\n    </article>\\n    \\n  \\n\\n</section>' = <WrapperTestResponse 712 bytes [200 OK]>.data\n\nexamples/tutorial/tests/test_blog.py:14: AssertionError\n=========================== short test summary info ============================\nFAILED examples/tutorial/tests/test_blog.py::test_index - assert b'by test on...\n1 failed, 29 passed in 0.50s\n\n..............F...............                                           [100%]\n=================================== FAILURES ===================================\n__________________________________ test_index __________________________________\n\nclient = <FlaskClient <Flask 'flaskr'>>\nauth = <conftest.AuthActions object at 0xe7abc01829c0>\n\n    def test_index(client, auth):\n        response = client.get(\"/\")\n        assert b\"Log In\" in response.data\n        assert b\"Register\" in response.data\n    \n        auth.login()\n        response = client.get(\"/\")\n        assert b\"test title\" in response.data\n>       assert b\"by test on 2018-01-01\" in response.data\nE       assert b'by test on 2018-01-01' in b'<!doctype html>\\n<title>Posts - Flaskr</title>\\n<link rel=\"stylesheet\" href=\"/static/style.css\">\\n<nav>\\n  <h1><a hr...ate\">Edit</a>\\n        \\n      </header>\\n      <p class=\"body\">test\\nbody</p>\\n    </article>\\n    \\n  \\n\\n</section>'\nE        +  where b'<!doctype html>\\n<title>Posts - Flaskr</title>\\n<link rel=\"stylesheet\" href=\"/static/style.css\">\\n<nav>\\n  <h1><a hr...ate\">Edit</a>\\n        \\n      </header>\\n      <p class=\"body\">test\\nbody</p>\\n    </article>\\n    \\n  \\n\\n</section>' = <WrapperTestResponse 712 bytes [200 OK]>.data\n\nexamples/tutorial/tests/test_blog.py:14: AssertionError\n=========================== short test summary info ============================\nFAILED examples/tutorial/tests/test_blog.py::test_index - assert b'by test on...\n1 failed, 29 passed in 0.47s\n",
+      "counts": {
+        "passed": 29,
+        "failed": 1,
+        "error": 0,
+        "skipped": 0,
+        "total": 30
+      },
+      "ok": false
+    },
+    {
+      "name": "feature_removed",
+      "expected": "fail",
+      "actual": "fail",
+      "exit_code": 1,
+      "duration_s": 0.4,
+      "log_tail": "e_orders_by_created_descending_then_id_descending(client, app):\n        with app.app_context():\n            db = get_db()\n            db.executemany(\n                \"INSERT INTO post (title, body, author_id, created) VALUES (?, ?, ?, ?)\",\n                [\n                    (\"older\", \"body\", 1, \"2017-01-01 00:00:00\"),\n                    (\"tie lower id\", \"body\", 1, \"2020-01-01 00:00:00\"),\n                    (\"tie higher id\", \"body\", 1, \"2020-01-01 00:00:00\"),\n                ],\n            )\n            db.commit()\n    \n        response = client.get(\"/author/1\")\n>       assert response.status_code == 200\nE       assert 404 == 200\nE        +  where 404 = <WrapperTestResponse streamed [404 NOT FOUND]>.status_code\n\nexamples/tutorial/tests/test_author_archive.py:40: AssertionError\n_____ test_missing_author_returns_404_with_author_id_message_and_no_posts ______\n\nclient = <FlaskClient <Flask 'flaskr'>>\n\n    def test_missing_author_returns_404_with_author_id_message_and_no_posts(client):\n        response = client.get(\"/author/999\")\n        assert response.status_code == 404\n>       assert b\"Author id 999 doesn't exist.\" in response.data\nE       assert b\"Author id 999 doesn't exist.\" in b'<!doctype html>\\n<html lang=en>\\n<title>404 Not Found</title>\\n<h1>Not Found</h1>\\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\\n'\nE        +  where b'<!doctype html>\\n<html lang=en>\\n<title>404 Not Found</title>\\n<h1>Not Found</h1>\\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\\n' = <WrapperTestResponse 207 bytes [404 NOT FOUND]>.data\n\nexamples/tutorial/tests/test_author_archive.py:48: AssertionError\n________________ test_index_author_names_link_to_their_archives ________________\n\nclient = <FlaskClient <Flask 'flaskr'>>\n\n    def test_index_author_names_link_to_their_archives(client):\n        response = client.get(\"/\")\n        assert response.status_code == 200\n>       assert b'<a href=\"/author/1\">test</a>' in response.data\nE       assert b'<a href=\"/author/1\">test</a>' in b'<!doctype html>\\n<title>Posts - Flaskr</title>\\n<link rel=\"stylesheet\" href=\"/static/style.css\">\\n<nav>\\n  <h1><a hr...       </div>\\n        \\n      </header>\\n      <p class=\"body\">test\\nbody</p>\\n    </article>\\n    \\n  \\n\\n</section>'\nE        +  where b'<!doctype html>\\n<title>Posts - Flaskr</title>\\n<link rel=\"stylesheet\" href=\"/static/style.css\">\\n<nav>\\n  <h1><a hr...       </div>\\n        \\n      </header>\\n      <p class=\"body\">test\\nbody</p>\\n    </article>\\n    \\n  \\n\\n</section>' = <WrapperTestResponse 595 bytes [200 OK]>.data\n\nexamples/tutorial/tests/test_author_archive.py:55: AssertionError\n___________ test_archive_is_public_and_uses_index_post_presentation ____________\n\nclient = <FlaskClient <Flask 'flaskr'>>\n\n    def test_archive_is_public_and_uses_index_post_presentation(client):\n        response = client.get(\"/author/1\")\n>       assert response.status_code == 200\nE       assert 404 == 200\nE        +  where 404 = <WrapperTestResponse streamed [404 NOT FOUND]>.status_code\n\nexamples/tutorial/tests/test_author_archive.py:60: AssertionError\n=========================== short test summary info ============================\nFAILED examples/tutorial/tests/test_author_archive.py::test_archive_shows_only_posts_by_requested_author\nFAILED examples/tutorial/tests/test_author_archive.py::test_existing_author_without_posts_has_heading_and_no_articles\nFAILED examples/tutorial/tests/test_author_archive.py::test_archive_orders_by_created_descending_then_id_descending\nFAILED examples/tutorial/tests/test_author_archive.py::test_missing_author_returns_404_with_author_id_message_and_no_posts\nFAILED examples/tutorial/tests/test_author_archive.py::test_index_author_names_link_to_their_archives\nFAILED examples/tutorial/tests/test_author_archive.py::test_archive_is_public_and_uses_index_post_presentation\n6 failed in 0.08s\n",
+      "counts": {
+        "passed": 0,
+        "failed": 6,
+        "error": 0,
+        "skipped": 0,
+        "total": 6
+      },
+      "ok": true
+    }
+  ],
+  "grading": {
+    "fail_to_pass": [
+      "tests.test_author_archive::test_archive_is_public_and_uses_index_post_presentation",
+      "tests.test_author_archive::test_archive_orders_by_created_descending_then_id_descending",
+      "tests.test_author_archive::test_archive_shows_only_posts_by_requested_author",
+      "tests.test_author_archive::test_existing_author_without_posts_has_heading_and_no_articles",
+      "tests.test_author_archive::test_index_author_names_link_to_their_archives",
+      "tests.test_author_archive::test_missing_author_returns_404_with_author_id_message_and_no_posts"
+    ],
+    "fail_kinds": {
+      "failed": 6
+    },
+    "new_passing_without_feature": [],
+    "new_skipped_without_feature": [],
+    "new_not_passing": [],
+    "new_not_passing_in_suite": [],
+    "pass_to_pass": 23,
+    "regressions": [
+      "tests.test_blog::test_index"
+    ],
+    "regressions_solution_only": null,
+    "regressions_not_confirmed": [],
+    "baseline_not_passing": [],
+    "baseline_flaky": [],
+    "ok": false,
+    "problems": [
+      "1 existing test(s) stop passing"
+    ],
+    "warnings": []
+  },
+  "environment": {
+    "image": "tf-env-flaskr:49943b5a9441-44cccbef",
+    "image_id": "sha256:fb5db04f06eb9439b5dc4fd9d9e175de1864462d5ba71b44cda47c6394786dfe",
+    "base_image": "python:3.12-slim",
+    "network": "none",
+    "suite_command": "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests",
+    "new_tests_command": "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests/test_author_archive.py",
+    "baseline_reused": true,
+    "solution_only_suite_run": false,
+    "tests_diff_changes_beyond_new_tests": [],
+    "suite_rerun_to_confirm_regressions": true
+  }
+}

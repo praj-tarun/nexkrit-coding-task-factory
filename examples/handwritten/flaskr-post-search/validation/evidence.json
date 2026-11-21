@@ -1,0 +1,102 @@
+{
+  "task_id": "flaskr-post-search",
+  "base_commit": "49943b5a94413a530761350f04e896f76e8d620e",
+  "valid": true,
+  "states": [
+    {
+      "name": "baseline",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 0,
+      "duration_s": 2.3,
+      "log_tail": "3 run(s) of the untouched suite, recorded 2026-11-21T00:21:48Z for this image; stored result reused",
+      "counts": {
+        "passed": 24,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "total": 24
+      },
+      "ok": true
+    },
+    {
+      "name": "reference_applied",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 0,
+      "duration_s": 1.32,
+      "log_tail": "..............                                                           [100%]\n14 passed in 0.17s\n\n......................................                                   [100%]\n38 passed in 0.56s\n",
+      "counts": {
+        "passed": 38,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "total": 38
+      },
+      "ok": true
+    },
+    {
+      "name": "feature_removed",
+      "expected": "fail",
+      "actual": "fail",
+      "exit_code": 1,
+      "duration_s": 0.52,
+      "log_tail": "g={\"q\": term})) == expected\nE       AssertionError: assert ['Sale: 50% o... 'test title'] == ['Sale: 50% off']\nE         \nE         Left contains 3 more items, first extra item: 'Garden notes'\nE         Use -v to get more diff\n\nexamples/tutorial/tests/test_blog_search.py:69: AssertionError\n____________ test_percent_and_underscore_are_literal[5_%-expected2] ____________\n\nclient = <FlaskClient <Flask 'flaskr'>>, posts = None, term = '5_%'\nexpected = []\n\n    @pytest.mark.parametrize(\n        (\"term\", \"expected\"),\n        (\n            (\"%\", [\"Sale: 50% off\"]),\n            (\"_\", [\"Sale: 50% off\"]),\n            (\"5_%\", []),\n        ),\n    )\n    def test_percent_and_underscore_are_literal(client, posts, term, expected):\n>       assert titles_in(client.get(\"/\", query_string={\"q\": term})) == expected\nE       AssertionError: assert ['Sale: 50% o... 'test title'] == []\nE         \nE         Left contains 4 more items, first extra item: 'Sale: 50% off'\nE         Use -v to get more diff\n\nexamples/tutorial/tests/test_blog_search.py:69: AssertionError\n____________________________ test_no_match_message _____________________________\n\nclient = <FlaskClient <Flask 'flaskr'>>, posts = None\n\n    def test_no_match_message(client, posts):\n        response = client.get(\"/?q=zebra\")\n>       assert titles_in(response) == []\nE       AssertionError: assert ['Sale: 50% o... 'test title'] == []\nE         \nE         Left contains 4 more items, first extra item: 'Sale: 50% off'\nE         Use -v to get more diff\n\nexamples/tutorial/tests/test_blog_search.py:74: AssertionError\n____________________ test_no_match_message_escapes_the_term ____________________\n\nclient = <FlaskClient <Flask 'flaskr'>>, posts = None\n\n    def test_no_match_message_escapes_the_term(client, posts):\n        text = client.get(\"/\", query_string={\"q\": \"<b>x</b>\"}).get_data(as_text=True)\n        assert \"<b>x</b>\" not in text\n>       assert \"&lt;b&gt;x&lt;/b&gt;\" in text\nE       assert '&lt;b&gt;x&lt;/b&gt;' in '<!doctype html>\\n<title>Posts - Flaskr</title>\\n<link rel=\"stylesheet\" href=\"/static/style.css\">\\n<nav>\\n  <h1><a hre...       </div>\\n        \\n      </header>\\n      <p class=\"body\">test\\nbody</p>\\n    </article>\\n    \\n  \\n\\n</section>'\n\nexamples/tutorial/tests/test_blog_search.py:81: AssertionError\n_________________________ test_search_box_is_prefilled _________________________\n\nclient = <FlaskClient <Flask 'flaskr'>>, posts = None\n\n    def test_search_box_is_prefilled(client, posts):\n        text = client.get(\"/?q=bread\").get_data(as_text=True)\n>       assert 'name=\"q\"' in text\nE       assert 'name=\"q\"' in '<!doctype html>\\n<title>Posts - Flaskr</title>\\n<link rel=\"stylesheet\" href=\"/static/style.css\">\\n<nav>\\n  <h1><a hre...       </div>\\n        \\n      </header>\\n      <p class=\"body\">test\\nbody</p>\\n    </article>\\n    \\n  \\n\\n</section>'\n\nexamples/tutorial/tests/test_blog_search.py:86: AssertionError\n=========================== short test summary info ============================\nFAILED examples/tutorial/tests/test_blog_search.py::test_matches_in_title - A...\nFAILED examples/tutorial/tests/test_blog_search.py::test_matches_in_body - As...\nFAILED examples/tutorial/tests/test_blog_search.py::test_match_ignores_case\nFAILED examples/tutorial/tests/test_blog_search.py::test_results_keep_newest_first_order\nFAILED examples/tutorial/tests/test_blog_search.py::test_surrounding_spaces_are_ignored\nFAILED examples/tutorial/tests/test_blog_search.py::test_percent_and_underscore_are_literal[%-expected0]\nFAILED examples/tutorial/tests/test_blog_search.py::test_percent_and_underscore_are_literal[_-expected1]\nFAILED examples/tutorial/tests/test_blog_search.py::test_percent_and_underscore_are_literal[5_%-expected2]\nFAILED examples/tutorial/tests/test_blog_search.py::test_no_match_message - A...\nFAILED examples/tutorial/tests/test_blog_search.py::test_no_match_message_escapes_the_term\nFAILED examples/tutorial/tests/test_blog_search.py::test_search_box_is_prefilled\n11 failed, 3 passed in 0.20s\n",
+      "counts": {
+        "passed": 3,
+        "failed": 11,
+        "error": 0,
+        "skipped": 0,
+        "total": 14
+      },
+      "ok": true
+    }
+  ],
+  "grading": {
+    "fail_to_pass": [
+      "tests.test_blog_search::test_match_ignores_case",
+      "tests.test_blog_search::test_matches_in_body",
+      "tests.test_blog_search::test_matches_in_title",
+      "tests.test_blog_search::test_no_match_message",
+      "tests.test_blog_search::test_no_match_message_escapes_the_term",
+      "tests.test_blog_search::test_percent_and_underscore_are_literal[%-expected0]",
+      "tests.test_blog_search::test_percent_and_underscore_are_literal[5_%-expected2]",
+      "tests.test_blog_search::test_percent_and_underscore_are_literal[_-expected1]",
+      "tests.test_blog_search::test_results_keep_newest_first_order",
+      "tests.test_blog_search::test_search_box_is_prefilled",
+      "tests.test_blog_search::test_surrounding_spaces_are_ignored"
+    ],
+    "fail_kinds": {
+      "failed": 11
+    },
+    "new_passing_without_feature": [
+      "tests.test_blog_search::test_blank_term_shows_every_post[   ]",
+      "tests.test_blog_search::test_blank_term_shows_every_post[]",
+      "tests.test_blog_search::test_no_term_shows_every_post"
+    ],
+    "new_skipped_without_feature": [],
+    "new_not_passing": [],
+    "new_not_passing_in_suite": [],
+    "pass_to_pass": 24,
+    "regressions": [],
+    "regressions_solution_only": null,
+    "regressions_not_confirmed": [],
+    "baseline_not_passing": [],
+    "baseline_flaky": [],
+    "ok": true,
+    "problems": [],
+    "warnings": []
+  },
+  "environment": {
+    "image": "tf-env-flaskr:49943b5a9441-44cccbef",
+    "image_id": "sha256:fb5db04f06eb9439b5dc4fd9d9e175de1864462d5ba71b44cda47c6394786dfe",
+    "base_image": "python:3.12-slim",
+    "network": "none",
+    "suite_command": "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests",
+    "new_tests_command": "pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests/test_blog_search.py",
+    "baseline_reused": true,
+    "solution_only_suite_run": false,
+    "tests_diff_changes_beyond_new_tests": [],
+    "suite_rerun_to_confirm_regressions": false
+  }
+}

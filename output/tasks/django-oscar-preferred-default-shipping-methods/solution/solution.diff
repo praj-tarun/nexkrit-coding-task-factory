@@ -1,0 +1,42 @@
+diff --git a/src/oscar/apps/shipping/repository.py b/src/oscar/apps/shipping/repository.py
+index f292925..de3be9d 100644
+--- a/src/oscar/apps/shipping/repository.py
++++ b/src/oscar/apps/shipping/repository.py
+@@ -51,17 +51,35 @@ class Repository(object):
+             methods = self.apply_shipping_offers(basket, methods)
+         return methods
+ 
+-    def get_default_shipping_method(self, basket, shipping_addr=None, **kwargs):
++    def get_default_shipping_method(
++        self, basket, shipping_addr=None, preferred_method_codes=None, **kwargs
++    ):
+         """
+         Return a 'default' shipping method to show on the basket page to give
+-        the customer an indication of what their order will cost.
++        the customer an indication of what their order will cost. Prefer the
++        first available method matching the ordered preferred codes, if any.
+         """
++        if preferred_method_codes is not None and (
++            not isinstance(preferred_method_codes, (list, tuple))
++            or len(preferred_method_codes) > 5
++            or any(
++                not isinstance(code, str) or not 1 <= len(code) <= 128
++                for code in preferred_method_codes
++            )
++        ):
++            raise ValueError("Invalid shipping method preferences.")
++
+         shipping_methods = self.get_shipping_methods(
+             basket, shipping_addr=shipping_addr, **kwargs
+         )
+         if len(shipping_methods) == 0:
+             raise ImproperlyConfigured(_("You need to define some shipping methods"))
+ 
++        for code in preferred_method_codes or ():
++            for method in shipping_methods:
++                if method.code == code:
++                    return method
++
+         # Assume first returned method is default
+         return shipping_methods[0]
+ 

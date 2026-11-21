@@ -1,0 +1,26 @@
+{
+  "attempt": "a-3083d0e7",
+  "accepted": false,
+  "stage": "validate",
+  "reason": "11 new test(s) do not pass with the reference solution (the repair round changed nothing)",
+  "task_id": "flaskr-sort-posts-by-date-or-title",
+  "title": "Sort posts by date or title",
+  "repair_rounds": 1,
+  "notes": [
+    "implementer, repair round 1: UNFAIR: The acceptance tests misidentify the base template\u2019s Flaskr home link as the sort link and expect \u201cPosts\u201d despite their parser explicitly excluding it, causing failures unrelated to the ticket."
+  ],
+  "cost_usd": 0.00642,
+  "model_seconds": 96.66,
+  "container_seconds": 5.2,
+  "out_of_budget": false,
+  "package_dir": "output/rejected/flaskr-sort-posts-by-date-or-title",
+  "recipe": "flaskr",
+  "models": {
+    "proposer": "gpt-6-luna",
+    "implementer": "gpt-6-luna",
+    "test_writer": "gpt-6-luna"
+  },
+  "problems": [
+    "11 new test(s) do not pass with the reference solution"
+  ]
+}
