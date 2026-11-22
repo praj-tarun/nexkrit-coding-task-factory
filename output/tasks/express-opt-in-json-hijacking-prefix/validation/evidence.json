@@ -1,0 +1,543 @@
+{
+  "task_id": "express-opt-in-json-hijacking-prefix",
+  "base_commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "valid": true,
+  "states": [
+    {
+      "name": "baseline",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 0,
+      "duration_s": 5.9,
+      "log_tail": "2 run(s) of the untouched suite, recorded 2026-11-22T17:21:45Z for this image; stored result reused. 1282 tests pass in every run and form the regression set; 0 pass in some runs only and 0 in none (both left out). Exit code and counts are those of the last run.",
+      "counts": {
+        "passed": 1282,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "total": 1282
+      },
+      "ok": true
+    },
+    {
+      "name": "reference_applied",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 0,
+      "duration_s": 2.69,
+      "log_tail": "\n",
+      "counts": {
+        "passed": 1305,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "total": 1305
+      },
+      "ok": true
+    },
+    {
+      "name": "feature_removed",
+      "expected": "fail",
+      "actual": "fail",
+      "exit_code": 18,
+      "duration_s": 0.49,
+      "log_tail": "",
+      "counts": {
+        "passed": 5,
+        "failed": 18,
+        "error": 0,
+        "skipped": 0,
+        "total": 23
+      },
+      "ok": true
+    }
+  ],
+  "grading": {
+    "fail_to_pass": [
+      "HEAD retains GET representation headers without a body::json hijacking protection HEAD retains GET representation headers without a body",
+      "computes length and automatic ETag from all prefixed UTF-8 bytes::json hijacking protection computes length and automatic ETag from all prefixed UTF-8 bytes",
+      "defaults off and only primitive true enables protection::json hijacking protection defaults off and only primitive true enables protection",
+      "prefixes JSON in a POST response::json hijacking protection for all defined JSON bodies prefixes JSON in a POST response",
+      "prefixes JSON with a previously set application/octet-stream content type::json hijacking protection for all defined JSON bodies prefixes JSON with a previously set application/octet-stream content type",
+      "prefixes JSON with status 202::json hijacking protection for all defined JSON bodies prefixes JSON with status 202",
+      "prefixes NaN serialized as null::json hijacking protection for all defined JSON bodies prefixes NaN serialized as null",
+      "prefixes a Date serialized by JSON.stringify::json hijacking protection for all defined JSON bodies prefixes a Date serialized by JSON.stringify",
+      "prefixes a negative number::json hijacking protection for all defined JSON bodies prefixes a negative number",
+      "prefixes a regular expression serialized as an object::json hijacking protection for all defined JSON bodies prefixes a regular expression serialized as an object",
+      "prefixes a string longer than 100 characters::json hijacking protection for all defined JSON bodies prefixes a string longer than 100 characters",
+      "prefixes after replacer, spaces and escaping::json hijacking protection prefixes after replacer, spaces and escaping",
+      "prefixes an array of three elements::json hijacking protection for all defined JSON bodies prefixes an array of three elements",
+      "prefixes an object with a secret property::json hijacking protection for all defined JSON bodies prefixes an object with a secret property",
+      "prefixes every defined JSON value without changing JSON.stringify semantics::json hijacking protection prefixes every defined JSON value without changing JSON.stringify semantics",
+      "prefixes send values that delegate to json::json hijacking protection prefixes send values that delegate to json",
+      "preserves content types, status and headers and returns response objects::json hijacking protection preserves content types, status and headers and returns response objects",
+      "preserves explicit ETags and evaluates conditional GET and HEAD against the resulting ETag::json hijacking protection preserves explicit ETags and evaluates conditional GET and HEAD against the resulting ETag"
+    ],
+    "fail_kinds": {
+      "failed": 18
+    },
+    "new_passing_without_feature": [
+      "does not prefix undefined serialization including root replacer results::json hijacking protection does not prefix undefined serialization including root replacer results",
+      "leaves jsonp unchanged with and without a callback::json hijacking protection leaves jsonp unchanged with and without a callback",
+      "leaves send strings, null and binary views unchanged::json hijacking protection leaves send strings, null and binary views unchanged",
+      "propagates serialization errors before sending a prefixed response::json hijacking protection propagates serialization errors before sending a prefixed response",
+      "status 204, 205 and 304 suppress the prefixed body::json hijacking protection status 204, 205 and 304 suppress the prefixed body"
+    ],
+    "new_skipped_without_feature": [],
+    "new_not_passing": [],
+    "new_skipped_with_reference": [],
+    "new_not_passing_in_suite": [],
+    "pass_to_pass": 1282,
+    "regressions": [],
+    "regressions_solution_only": null,
+    "regressions_not_confirmed": [],
+    "baseline_not_passing": [],
+    "baseline_flaky": [],
+    "ok": true,
+    "problems": [],
+    "warnings": []
+  },
+  "environment": {
+    "image": "tf-env-express:43fca52d28a4-b526604f",
+    "image_id": "sha256:6ae02cc84b6d3bb9ea66a22fb2d088b27a5cbd6d3d2d667ce7958ffeff203b51",
+    "base_image": "node:22-slim",
+    "network": "none",
+    "suite_command": "ln -sfn /opt/deps/node_modules node_modules && node_modules/.bin/mocha --require test/support/env --reporter mocha-junit-reporter --reporter-options mochaFile=.tf/junit.xml --check-leaks test/ test/acceptance/",
+    "new_tests_command": "ln -sfn /opt/deps/node_modules node_modules && node_modules/.bin/mocha --require test/support/env --reporter mocha-junit-reporter --reporter-options mochaFile=.tf/junit.xml --check-leaks test/res.json-hijacking-values.js test/res.json-hijacking.js",
+    "baseline_reused": true,
+    "solution_only_suite_run": false,
+    "tests_diff_changes_beyond_new_tests": [],
+    "suite_rerun_to_confirm_regressions": false
+  },
+  "wrong_versions": {
+    "versions": [
+      {
+        "id": "op-01",
+        "kind": "operator",
+        "change": "lib/response.js:244: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body === undefined && app.get('json hijacking protection') === true) {`",
+        "description": "",
+        "requirement": "",
+        "operator": "comparison",
+        "outcome": "caught",
+        "caught_by": [
+          "HEAD retains GET representation headers without a body::json hijacking protection HEAD retains GET representation headers without a body",
+          "computes length and automatic ETag from all prefixed UTF-8 bytes::json hijacking protection computes length and automatic ETag from all prefixed UTF-8 bytes",
+          "defaults off and only primitive true enables protection::json hijacking protection defaults off and only primitive true enables protection",
+          "does not prefix undefined serialization including root replacer results::json hijacking protection does not prefix undefined serialization including root replacer results",
+          "prefixes JSON in a POST response::json hijacking protection for all defined JSON bodies prefixes JSON in a POST response"
+        ],
+        "note": "19 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-02",
+        "kind": "operator",
+        "change": "lib/response.js:244: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && app.get('json hijacking protection') === false) {`",
+        "description": "",
+        "requirement": "",
+        "operator": "constant",
+        "outcome": "caught",
+        "caught_by": [
+          "HEAD retains GET representation headers without a body::json hijacking protection HEAD retains GET representation headers without a body",
+          "computes length and automatic ETag from all prefixed UTF-8 bytes::json hijacking protection computes length and automatic ETag from all prefixed UTF-8 bytes",
+          "defaults off and only primitive true enables protection::json hijacking protection defaults off and only primitive true enables protection",
+          "prefixes JSON in a POST response::json hijacking protection for all defined JSON bodies prefixes JSON in a POST response",
+          "prefixes JSON with a previously set application/octet-stream content type::json hijacking protection for all defined JSON bodies prefixes JSON with a previously set application/octet-stream content type"
+        ],
+        "note": "18 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-03",
+        "kind": "operator",
+        "change": "lib/response.js:244: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined || app.get('json hijacking protection') === true) {`",
+        "description": "",
+        "requirement": "",
+        "operator": "logic",
+        "outcome": "caught",
+        "caught_by": [
+          "defaults off and only primitive true enables protection::json hijacking protection defaults off and only primitive true enables protection",
+          "does not prefix undefined serialization including root replacer results::json hijacking protection does not prefix undefined serialization including root replacer results"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-04",
+        "kind": "operator",
+        "change": "lib/response.js:244: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && app.get('json hijacking protection') !== true) {`",
+        "description": "",
+        "requirement": "",
+        "operator": "comparison",
+        "outcome": "caught",
+        "caught_by": [
+          "HEAD retains GET representation headers without a body::json hijacking protection HEAD retains GET representation headers without a body",
+          "computes length and automatic ETag from all prefixed UTF-8 bytes::json hijacking protection computes length and automatic ETag from all prefixed UTF-8 bytes",
+          "defaults off and only primitive true enables protection::json hijacking protection defaults off and only primitive true enables protection",
+          "prefixes JSON in a POST response::json hijacking protection for all defined JSON bodies prefixes JSON in a POST response",
+          "prefixes JSON with a previously set application/octet-stream content type::json hijacking protection for all defined JSON bodies prefixes JSON with a previously set application/octet-stream content type"
+        ],
+        "note": "18 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-01",
+        "kind": "model",
+        "change": "lib/response.js: `app.get('json hijacking protection') === true` -> `app.get('json hijacking protection') == true`",
+        "description": "A boxed Boolean true enables protection instead of leaving existing behavior unchanged.",
+        "requirement": "1",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "defaults off and only primitive true enables protection::json hijacking protection defaults off and only primitive true enables protection"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-02",
+        "kind": "model",
+        "change": "",
+        "description": "With protection enabled, a JSON response uses a carriage return and line feed instead of the required single line feed.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "discarded",
+        "caught_by": [],
+        "note": "the text to replace occurs 0 times in lib/response.js",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-03",
+        "kind": "model",
+        "change": "lib/response.js: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && obj !== null && app.get('json hijacking protection') =`",
+        "description": "With protection enabled, a JSON null response is sent without the prefix.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "prefixes every defined JSON value without changing JSON.stringify semantics::json hijacking protection prefixes every defined JSON value without changing JSON.stringify semantics"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-04",
+        "kind": "model",
+        "change": "lib/response.js: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && app.get('json hijacking protection') === true && (!thi`",
+        "description": "With protection enabled, a JSON response with a previously set text content type is sent without the prefix.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "prefixes JSON with a previously set application/octet-stream content type::json hijacking protection for all defined JSON bodies prefixes JSON with a previously set application/octet-stream content type",
+          "preserves content types, status and headers and returns response objects::json hijacking protection preserves content types, status and headers and returns response objects"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-05",
+        "kind": "model",
+        "change": "lib/response.js: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && !(Array.isArray(obj) && Object.getPrototypeOf(obj) !==`",
+        "description": "With protection enabled, an array subclass is sent without the prefix.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "prefixes every defined JSON value without changing JSON.stringify semantics::json hijacking protection prefixes every defined JSON value without changing JSON.stringify semantics"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-06",
+        "kind": "model",
+        "change": "lib/response.js: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (app.get('json hijacking protection') === true) {`",
+        "description": "With protection enabled, a replacer that returns undefined for the root produces a prefixed undefined body instead of an empty response.",
+        "requirement": "3",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "does not prefix undefined serialization including root replacer results::json hijacking protection does not prefix undefined serialization including root replacer results"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-07",
+        "kind": "model",
+        "change": "lib/response.js: `var callback = this.req.query[app.get('jsonp callback name')];` -> `var callback = this.req.query[app.get('jsonp callback name')];\n  if (!callback &`",
+        "description": "With protection enabled, res.jsonp without a callback receives a prefix instead of remaining unchanged.",
+        "requirement": "4",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "leaves jsonp unchanged with and without a callback::json hijacking protection leaves jsonp unchanged with and without a callback"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-08",
+        "kind": "model",
+        "change": "lib/response.js: `if ((etag = etagFn(chunk, encoding))) {` -> `var etagChunk = app.get('json hijacking protection') === true && chunk.toString(`",
+        "description": "With protection enabled, the automatically generated ETag describes the JSON text without its prefix.",
+        "requirement": "5",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "computes length and automatic ETag from all prefixed UTF-8 bytes::json hijacking protection computes length and automatic ETag from all prefixed UTF-8 bytes"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-09",
+        "kind": "model",
+        "change": "lib/response.js: `// content-type\n  if (!this.get('Content-Type')) {\n    this.set('Content-Type', ` -> `// content-type\n  if (!this.get('Content-Type') || app.get('json hijacking prote`",
+        "description": "With protection enabled, a previously set text content type is replaced with application/json.",
+        "requirement": "7",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "prefixes JSON with a previously set application/octet-stream content type::json hijacking protection for all defined JSON bodies prefixes JSON with a previously set application/octet-stream content type",
+          "preserves content types, status and headers and returns response objects::json hijacking protection preserves content types, status and headers and returns response objects"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-10",
+        "kind": "model",
+        "change": "lib/response.js: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && !(Array.isArray(obj) && obj.length === 0) && app.get('`",
+        "description": "With protection enabled, an empty array is sent without the prefix.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "prefixes every defined JSON value without changing JSON.stringify semantics::json hijacking protection prefixes every defined JSON value without changing JSON.stringify semantics"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-01",
+        "kind": "targeted",
+        "change": "lib/response.js: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && app.get('json hijacking protection') === true && !(obj`",
+        "description": "With protection enabled, a Date passed to res.json is sent without the prefix.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "prefixes a Date serialized by JSON.stringify::json hijacking protection for all defined JSON bodies prefixes a Date serialized by JSON.stringify"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-02",
+        "kind": "targeted",
+        "change": "lib/response.js: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && app.get('json hijacking protection') === true && !(typ`",
+        "description": "With protection enabled, a negative number passed to res.json is sent without the prefix.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "prefixes a negative number::json hijacking protection for all defined JSON bodies prefixes a negative number"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-03",
+        "kind": "targeted",
+        "change": "lib/response.js: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && app.get('json hijacking protection') === true && !(Arr`",
+        "description": "With protection enabled, an array of three elements passed to res.json is sent without the prefix.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "prefixes an array of three elements::json hijacking protection for all defined JSON bodies prefixes an array of three elements"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-04",
+        "kind": "targeted",
+        "change": "lib/response.js: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && app.get('json hijacking protection') === true && !(obj`",
+        "description": "With protection enabled, a regular expression passed to res.json is sent without the prefix.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "prefixes a regular expression serialized as an object::json hijacking protection for all defined JSON bodies prefixes a regular expression serialized as an object"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-05",
+        "kind": "targeted",
+        "change": "lib/response.js: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && app.get('json hijacking protection') === true && !Numb`",
+        "description": "With protection enabled, NaN passed to res.json is sent without the prefix.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "prefixes NaN serialized as null::json hijacking protection for all defined JSON bodies prefixes NaN serialized as null"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-06",
+        "kind": "targeted",
+        "change": "lib/response.js: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && app.get('json hijacking protection') === true && !(typ`",
+        "description": "With protection enabled, a string longer than 100 characters passed to res.json is sent without the prefix.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "prefixes a string longer than 100 characters::json hijacking protection for all defined JSON bodies prefixes a string longer than 100 characters"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-07",
+        "kind": "targeted",
+        "change": "lib/response.js: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && app.get('json hijacking protection') === true && !(obj`",
+        "description": "With protection enabled, res.json sends an object with a secret property without the prefix.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "prefixes an object with a secret property::json hijacking protection for all defined JSON bodies prefixes an object with a secret property"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-08",
+        "kind": "targeted",
+        "change": "lib/response.js: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && app.get('json hijacking protection') === true && this.`",
+        "description": "With protection enabled, res.json sends a response with a previously set application/octet-stream content type without the prefix.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "prefixes JSON with a previously set application/octet-stream content type::json hijacking protection for all defined JSON bodies prefixes JSON with a previously set application/octet-stream content type"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-09",
+        "kind": "targeted",
+        "change": "lib/response.js: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && app.get('json hijacking protection') === true && this.`",
+        "description": "With protection enabled, res.json sends a response to a POST request without the prefix.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "prefixes JSON in a POST response::json hijacking protection for all defined JSON bodies prefixes JSON in a POST response"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-10",
+        "kind": "targeted",
+        "change": "lib/response.js: `if (body !== undefined && app.get('json hijacking protection') === true) {` -> `if (body !== undefined && app.get('json hijacking protection') === true && this.`",
+        "description": "With protection enabled, res.json sends a response with status 202 without the prefix.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "prefixes JSON with status 202::json hijacking protection for all defined JSON bodies prefixes JSON with status 202"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      }
+    ],
+    "caught": 23,
+    "survived": 0,
+    "discarded": 1,
+    "survivors_judged_unobservable": 0,
+    "caught_rate_raw": 1.0,
+    "caught_rate": 1.0,
+    "by_kind": {
+      "model": {
+        "versions": 10,
+        "caught": 9,
+        "survived": 0,
+        "discarded": 1,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      },
+      "operator": {
+        "versions": 4,
+        "caught": 4,
+        "survived": 0,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      },
+      "targeted": {
+        "versions": 10,
+        "caught": 10,
+        "survived": 0,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      }
+    },
+    "existing_suite_run_against_survivors": true,
+    "required_caught_rate": 0.8,
+    "passed": true,
+    "strengthening_rounds": 1,
+    "before_strengthening": {
+      "versions": 24,
+      "caught": 13,
+      "survived": 10,
+      "discarded": 1,
+      "survivors_judged_unobservable": 0,
+      "caught_rate_raw": 0.565,
+      "caught_rate": 0.565,
+      "by_kind": {
+        "model": {
+          "versions": 10,
+          "caught": 9,
+          "survived": 0,
+          "discarded": 1,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 1.0,
+          "caught_rate": 1.0
+        },
+        "operator": {
+          "versions": 4,
+          "caught": 4,
+          "survived": 0,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 1.0,
+          "caught_rate": 1.0
+        },
+        "targeted": {
+          "versions": 10,
+          "caught": 0,
+          "survived": 10,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 0.0,
+          "caught_rate": 0.0
+        }
+      },
+      "existing_suite_run_against_survivors": true
+    }
+  }
+}

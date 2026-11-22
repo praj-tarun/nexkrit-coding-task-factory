@@ -1,0 +1,32 @@
+diff --git a/lib/response.js b/lib/response.js
+index 0d5a4ae4..c0b4147f 100644
+--- a/lib/response.js
++++ b/lib/response.js
+@@ -195,6 +195,27 @@ res.send = function send(body) {
+   // freshness
+   if (req.fresh) this.status(304);
+ 
++  // honor a minimal response preference for successful writes
++  if ((req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH') &&
++      (this.statusCode === 200 || this.statusCode === 201)) {
++    var prefer = req.get('Prefer');
++    if (prefer) {
++      var members = prefer.split(',').map(function (member) {
++        return member.replace(/^[ \t]+|[ \t]+$/g, '');
++      });
++      var minimal = members.some(function (member) { return member.toLowerCase() === 'return=minimal'; });
++      var representation = members.some(function (member) { return member.toLowerCase() === 'return=representation'; });
++
++      if (minimal && !representation) {
++        this.set('Preference-Applied', 'return=minimal');
++        this.removeHeader('Content-Type');
++        this.removeHeader('Transfer-Encoding');
++        this.set('Content-Length', '0');
++        chunk = '';
++      }
++    }
++  }
++
+   // strip irrelevant headers
+   if (204 === this.statusCode || 304 === this.statusCode) {
+     this.removeHeader('Content-Type');

@@ -1,0 +1,280 @@
+diff --git a/test/res.json-hijacking-values.js b/test/res.json-hijacking-values.js
+new file mode 100644
+index 00000000..1bffd3aa
+--- /dev/null
++++ b/test/res.json-hijacking-values.js
+@@ -0,0 +1,87 @@
++'use strict'
++
++var assert = require('node:assert')
++var express = require('../')
++var request = require('supertest')
++var prefix = ")]}'" + ',\n'
++
++function text (req) {
++  return req.buffer(true).parse(function (res, callback) {
++    var data = ''
++    res.setEncoding('utf8')
++    res.on('data', function (chunk) { data += chunk })
++    res.on('end', function () { callback(null, data) })
++  }).then(function (res) {
++    res.text = typeof res.body === 'string' ? res.body : ''
++    return res
++  })
++}
++
++function appFor (value, options) {
++  var app = express()
++  options = options || {}
++  app.enable('json hijacking protection')
++  app.use(function (req, res) {
++    if (options.type) res.type(options.type)
++    if (options.status) res.status(options.status)
++    res.json(value)
++  })
++  return app
++}
++
++describe('json hijacking protection for all defined JSON bodies', function () {
++  it('prefixes a Date serialized by JSON.stringify', async function () {
++    var value = new Date('2020-01-02T03:04:05.000Z')
++    var res = await text(request(appFor(value)).get('/'))
++    assert.strictEqual(res.text, prefix + JSON.stringify(value))
++  })
++
++  it('prefixes a negative number', async function () {
++    var res = await text(request(appFor(-12)).get('/'))
++    assert.strictEqual(res.text, prefix + '-12')
++  })
++
++  it('prefixes an array of three elements', async function () {
++    var res = await text(request(appFor([1, 2, 3])).get('/'))
++    assert.strictEqual(res.text, prefix + '[1,2,3]')
++  })
++
++  it('prefixes a regular expression serialized as an object', async function () {
++    var value = /example/i
++    var res = await text(request(appFor(value)).get('/'))
++    assert.strictEqual(res.text, prefix + JSON.stringify(value))
++  })
++
++  it('prefixes NaN serialized as null', async function () {
++    var res = await text(request(appFor(NaN)).get('/'))
++    assert.strictEqual(res.text, prefix + 'null')
++  })
++
++  it('prefixes a string longer than 100 characters', async function () {
++    var value = 'x'.repeat(101)
++    var res = await text(request(appFor(value)).get('/'))
++    assert.strictEqual(res.text, prefix + JSON.stringify(value))
++  })
++
++  it('prefixes an object with a secret property', async function () {
++    var res = await text(request(appFor({ secret: 'sensitive' })).get('/'))
++    assert.strictEqual(res.text, prefix + '{"secret":"sensitive"}')
++  })
++
++  it('prefixes JSON with a previously set application/octet-stream content type', async function () {
++    var res = await text(request(appFor({ a: 1 }, { type: 'application/octet-stream' })).get('/'))
++    assert.strictEqual(res.text, prefix + '{"a":1}')
++    assert.strictEqual(res.headers['content-type'], 'application/octet-stream; charset=utf-8')
++  })
++
++  it('prefixes JSON in a POST response', async function () {
++    var res = await text(request(appFor({ a: 1 })).post('/'))
++    assert.strictEqual(res.text, prefix + '{"a":1}')
++  })
++
++  it('prefixes JSON with status 202', async function () {
++    var res = await text(request(appFor({ a: 1 }, { status: 202 })).get('/'))
++    assert.strictEqual(res.status, 202)
++    assert.strictEqual(res.text, prefix + '{"a":1}')
++  })
++})
+diff --git a/test/res.json-hijacking.js b/test/res.json-hijacking.js
+new file mode 100644
+index 00000000..8ba1f894
+--- /dev/null
++++ b/test/res.json-hijacking.js
+@@ -0,0 +1,181 @@
++'use strict'
++
++var express = require('../')
++var request = require('supertest')
++var assert = require('node:assert')
++var crypto = require('node:crypto')
++var prefix = ")]}' ,".replace(' ', '') + '\n'
++
++function text (req) {
++  return req.buffer(true).parse(function (res, callback) {
++    var data = ''
++    res.setEncoding('utf8')
++    res.on('data', function (chunk) { data += chunk })
++    res.on('end', function () { callback(null, data) })
++  }).then(function (res) {
++    res.text = typeof res.body === 'string' ? res.body : ''
++    return res
++  })
++}
++
++function appFor (method, value, enabled) {
++  var app = express()
++  if (enabled) app.enable('json hijacking protection')
++  app.use(function (req, res) { res[method](value) })
++  return app
++}
++
++describe('json hijacking protection', function () {
++  it('defaults off and only primitive true enables protection', async function () {
++    var app = appFor('json', { a: 1 }, false)
++    assert.strictEqual((await text(request(app).get('/'))).text, '{"a":1}')
++    var values = [false, undefined, null, 1, 'true', 'True', ' true ', 'xtrue', new Boolean(true), {}, []]
++    for (var value of values) {
++      app.set('json hijacking protection', value)
++      assert.strictEqual((await text(request(app).get('/'))).text, '{"a":1}')
++    }
++    app.enable('json hijacking protection')
++    assert.strictEqual((await text(request(app).get('/'))).text, prefix + '{"a":1}')
++    app.disable('json hijacking protection')
++    assert.strictEqual((await text(request(app).get('/'))).text, '{"a":1}')
++  })
++
++  it('prefixes every defined JSON value without changing JSON.stringify semantics', async function () {
++    class List extends Array {}
++    var values = [null, true, false, 0, 12, ' hi ', [], [1, null], { a: 'é' }, new List(1, 2), new Boolean(false), new Number(3), new String('x'), { toJSON: function () { return 'value' } }]
++    for (var value of values) {
++      var res = await text(request(appFor('json', value, true)).get('/'))
++      assert.strictEqual(res.text, prefix + JSON.stringify(value))
++      assert.deepStrictEqual(JSON.parse(res.text.slice(prefix.length)), JSON.parse(JSON.stringify(value)))
++    }
++  })
++
++  it('prefixes after replacer, spaces and escaping', async function () {
++    var app = express()
++    app.enable('json hijacking protection')
++    app.enable('json escape')
++    app.set('json spaces', 2)
++    app.set('json replacer', function (key, value) { return key === 'omit' ? undefined : value })
++    app.use(function (req, res) { res.json({ text: '<&>', omit: 1 }) })
++    assert.strictEqual((await text(request(app).get('/'))).text, prefix + '{\n  "text": "\\u003c\\u0026\\u003e"\n}')
++  })
++
++  it('does not prefix undefined serialization including root replacer results', async function () {
++    var values = [undefined, function () {}, Symbol('x'), { toJSON: function () { return undefined } }]
++    for (var value of values) {
++      assert.strictEqual((await text(request(appFor('json', value, true)).get('/'))).text, '')
++    }
++    var app = express()
++    app.enable('json hijacking protection')
++    app.set('json replacer', function (key, value) { return key === '' ? undefined : value })
++    app.use(function (req, res) { res.json({ x: 1 }) })
++    assert.strictEqual((await text(request(app).get('/'))).text, '')
++  })
++
++  it('propagates serialization errors before sending a prefixed response', async function () {
++    var app = express()
++    var error = new Error('failure')
++    app.enable('json hijacking protection')
++    app.use(function (req, res) { res.json({ toJSON: function () { throw error } }) })
++    app.use(function (err, req, res, next) {
++      assert.strictEqual(err, error)
++      assert.strictEqual(res.headersSent, false)
++      res.status(500).send('failed')
++    })
++    var res = await text(request(app).get('/'))
++    assert.strictEqual(res.status, 500)
++    assert.strictEqual(res.text, 'failed')
++  })
++
++  it('prefixes send values that delegate to json', async function () {
++    for (var value of [{ a: 1 }, [1], true, false, 0, 42]) {
++      assert.strictEqual((await text(request(appFor('send', value, true)).get('/'))).text, prefix + JSON.stringify(value))
++    }
++  })
++
++  it('leaves send strings, null and binary views unchanged', async function () {
++    for (var value of ['hello', null, Buffer.from('hello'), new Uint8Array([104, 105]), new DataView(Uint8Array.from([104, 105]).buffer)]) {
++      var app = express()
++      app.enable('json hijacking protection')
++      app.use(function (req, res) { res.type('text/plain').send(value) })
++      var baseline = express()
++      baseline.use(function (req, res) { res.type('text/plain').send(value) })
++      assert.strictEqual((await text(request(app).get('/'))).text, (await text(request(baseline).get('/'))).text)
++    }
++  })
++
++  it('leaves jsonp unchanged with and without a callback', async function () {
++    var app = appFor('jsonp', { a: 1 }, true)
++    assert.strictEqual((await text(request(app).get('/'))).text, '{"a":1}')
++    assert.strictEqual((await text(request(app).get('/?callback=cb'))).text, '/**/ typeof cb === \'function\' && cb({"a":1});')
++  })
++
++  it('computes length and automatic ETag from all prefixed UTF-8 bytes', async function () {
++    var body = prefix + '{"a":"é"}'
++    var res = await text(request(appFor('json', { a: 'é' }, true)).get('/'))
++    var bytes = Buffer.from(body)
++    var digest = crypto.createHash('sha1').update(bytes).digest('base64').replace(/=+$/, '')
++    assert.strictEqual(res.text, body)
++    assert.strictEqual(res.headers['content-length'], String(bytes.length))
++    assert.strictEqual(res.headers.etag, 'W/"' + bytes.length.toString(16) + '-' + digest + '"')
++  })
++
++  it('preserves explicit ETags and evaluates conditional GET and HEAD against the resulting ETag', async function () {
++    var app = appFor('json', { a: 1 }, true)
++    var first = await text(request(app).get('/'))
++    assert.strictEqual(first.text, prefix + '{"a":1}')
++    for (var method of ['get', 'head']) {
++      var fresh = await text(request(app)[method]('/').set('If-None-Match', first.headers.etag))
++      assert.strictEqual(fresh.status, 304)
++      assert.ok(!fresh.text)
++    }
++    var explicit = express()
++    explicit.enable('json hijacking protection')
++    explicit.use(function (req, res) { res.set('ETag', '"custom"').json({ a: 1 }) })
++    var result = await text(request(explicit).get('/'))
++    assert.strictEqual(result.headers.etag, '"custom"')
++    assert.strictEqual(result.text, prefix + '{"a":1}')
++  })
++
++  it('HEAD retains GET representation headers without a body', async function () {
++    var app = appFor('json', { a: 'é' }, true)
++    var get = await text(request(app).get('/'))
++    var head = await text(request(app).head('/'))
++    assert.strictEqual(get.text, prefix + '{"a":"é"}')
++    assert.ok(!head.text)
++    assert.strictEqual(head.status, get.status)
++    for (var header of ['content-type', 'content-length', 'etag']) assert.strictEqual(head.headers[header], get.headers[header])
++  })
++
++  it('status 204, 205 and 304 suppress the prefixed body', async function () {
++    for (var status of [204, 205, 304]) {
++      var app = express()
++      app.enable('json hijacking protection')
++      app.use(function (req, res) { res.status(status).json({ a: 1 }) })
++      var res = await text(request(app).get('/'))
++      assert.strictEqual(res.status, status)
++      assert.ok(!res.text)
++      if (status === 205) assert.strictEqual(res.headers['content-length'], '0')
++      else assert.strictEqual(res.headers['content-length'], undefined)
++    }
++  })
++
++  it('preserves content types, status and headers and returns response objects', async function () {
++    for (var method of ['json', 'send']) {
++      for (var custom of [false, true]) {
++        var app = express()
++        app.enable('json hijacking protection')
++        app.use(function (req, res) {
++          res.status(201).set('X-Example', 'yes')
++          if (custom) res.type('text/plain')
++          assert.strictEqual(res[method]({ a: 1 }), res)
++        })
++        var result = await text(request(app).get('/'))
++        assert.strictEqual(result.status, 201)
++        assert.strictEqual(result.text, prefix + '{"a":1}')
++        assert.strictEqual(result.headers['content-type'], custom ? 'text/plain; charset=utf-8' : 'application/json; charset=utf-8')
++        assert.strictEqual(result.headers['x-example'], 'yes')
++      }
++    }
++  })
++})

@@ -1,0 +1,28 @@
+{
+  "attempt": "a-41378590",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 34 of 34 wrong versions",
+  "task_id": "express-minimal-responses-for-write-requests",
+  "title": "Minimal responses for write requests",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "34/34 caught",
+  "notes": [],
+  "cost_usd": 0.110423,
+  "model_seconds": 130.57,
+  "container_seconds": 56.85,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/express-minimal-responses-for-write-requests",
+  "recipe": "express",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": []
+}

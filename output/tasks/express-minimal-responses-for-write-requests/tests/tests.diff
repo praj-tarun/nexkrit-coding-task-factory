@@ -1,0 +1,312 @@
+diff --git a/test/res.prefer-minimal-regressions.js b/test/res.prefer-minimal-regressions.js
+new file mode 100644
+index 00000000..bf85f6a8
+--- /dev/null
++++ b/test/res.prefer-minimal-regressions.js
+@@ -0,0 +1,100 @@
++'use strict'
++
++var assert = require('node:assert')
++var express = require('..')
++var request = require('supertest')
++
++describe('Prefer minimal response regression cases', function () {
++  function appFor (handler) {
++    var app = express()
++    app.use(handler)
++    return app
++  }
++
++  function minimal (response, status) {
++    assert.strictEqual(response.status, status)
++    assert.strictEqual(response.text, '')
++    assert.strictEqual(response.headers['preference-applied'], 'return=minimal')
++    assert.strictEqual(response.headers['content-length'], '0')
++    assert.strictEqual(response.headers['content-type'], undefined)
++    assert.strictEqual(response.headers['transfer-encoding'], undefined)
++  }
++
++  ;['return=minimal;foo', 'return=minimal\textra'].forEach(function (prefer) {
++    it('matches only the entire minimal member, not ' + JSON.stringify(prefer), async function () {
++      var app = appFor(function (req, res) { res.send('body') })
++      var response = await request(app).post('/').set('Prefer', prefer)
++      assert.strictEqual(response.status, 200)
++      assert.strictEqual(response.text, 'body')
++      assert.strictEqual(response.headers['preference-applied'], undefined)
++    })
++  })
++
++  ;['\vreturn=minimal', 'return=minimal\v'].forEach(function (prefer) {
++    it('does not trim a vertical tab from a minimal member: ' + JSON.stringify(prefer), async function () {
++      var app = express()
++      // Node rejects vertical tabs in wire headers; model a header supplied by
++      // upstream middleware so res.send sees the otherwise unrepresentable value.
++      app.use(function (req, res, next) { req.headers.prefer = prefer; next() })
++      app.use(function (req, res) { res.send('body') })
++      var response = await request(app).post('/').set('Prefer', 'return=minimal')
++      assert.strictEqual(response.status, 200)
++      assert.strictEqual(response.text, 'body')
++      assert.strictEqual(response.headers['preference-applied'], undefined)
++    })
++  })
++
++  it('gives representation precedence after two empty members', async function () {
++    var app = appFor(function (req, res) { res.send('body') })
++    var response = await request(app).post('/').set('Prefer', 'return=minimal,,,return=representation')
++    assert.strictEqual(response.status, 200)
++    assert.strictEqual(response.text, 'body')
++    assert.strictEqual(response.headers['preference-applied'], undefined)
++  })
++
++  it('applies minimal alongside the unknown respond-async member', async function () {
++    var app = appFor(function (req, res) { res.send('body') })
++    minimal(await request(app).post('/').set('Prefer', 'respond-async, return=minimal'), 200)
++  })
++
++  it('does not give a representation member with tab and extra text precedence', async function () {
++    var app = appFor(function (req, res) { res.send('body') })
++    minimal(await request(app).post('/').set('Prefer', 'return=minimal, return=representation\textra'), 200)
++  })
++
++  it('preserves Cache-Control and Set-Cookie on an applied minimal response', async function () {
++    var app = appFor(function (req, res) {
++      res.set('Cache-Control', 'private, max-age=60')
++      res.set('Set-Cookie', ['one=1; Path=/', 'two=2; Path=/'])
++      res.send('body')
++    })
++    var response = await request(app).post('/').set('Prefer', 'return=minimal')
++    assert.strictEqual(response.headers['cache-control'], 'private, max-age=60')
++    assert.deepStrictEqual(response.headers['set-cookie'], ['one=1; Path=/', 'two=2; Path=/'])
++    minimal(response, 200)
++  })
++
++  it('leaves status 203 unchanged despite a minimal preference', async function () {
++    var app = appFor(function (req, res) { res.status(203).send('body') })
++    var original = await request(app).post('/')
++    var response = await request(app).post('/').set('Prefer', 'return=minimal')
++    assert.strictEqual(response.status, 203)
++    assert.strictEqual(response.text, 'body')
++    assert.strictEqual(response.headers['content-type'], original.headers['content-type'])
++    assert.strictEqual(response.headers['content-length'], original.headers['content-length'])
++    assert.strictEqual(response.headers.etag, original.headers.etag)
++    assert.strictEqual(response.headers['preference-applied'], undefined)
++  })
++
++  ;[10001, 100000].forEach(function (length) {
++    it('suppresses a PATCH representation of ' + length + ' bytes', async function () {
++      var app = appFor(function (req, res) { res.send('x'.repeat(length)) })
++      var original = await request(app).patch('/')
++      var response = await request(app).patch('/').set('Prefer', 'return=minimal')
++      assert.strictEqual(original.text.length, length)
++      assert.ok(original.headers.etag)
++      assert.strictEqual(response.headers.etag, original.headers.etag)
++      minimal(response, 200)
++    })
++  })
++})
+diff --git a/test/res.prefer-minimal.js b/test/res.prefer-minimal.js
+new file mode 100644
+index 00000000..b1b912bb
+--- /dev/null
++++ b/test/res.prefer-minimal.js
+@@ -0,0 +1,200 @@
++'use strict'
++
++var assert = require('node:assert')
++var express = require('..')
++var request = require('supertest')
++
++describe('Prefer minimal responses', function () {
++  function appFor (handler) {
++    var app = express()
++    app.use(handler)
++    return app
++  }
++
++  function checkMinimal (response, status) {
++    assert.strictEqual(response.status, status)
++    assert.strictEqual(response.text, '')
++    assert.strictEqual(response.headers['preference-applied'], 'return=minimal')
++    assert.strictEqual(response.headers['content-length'], '0')
++    assert.strictEqual(response.headers['content-type'], undefined)
++    assert.strictEqual(response.headers['transfer-encoding'], undefined)
++  }
++
++  ;['post', 'put', 'patch'].forEach(function (method) {
++    ;[200, 201].forEach(function (status) {
++      it('suppresses res.send for ' + method.toUpperCase() + ' status ' + status, async function () {
++        var app = appFor(function (req, res) { res.status(status).send('representation') })
++        var response = await request(app)[method]('/').set('Prefer', 'return=minimal')
++        checkMinimal(response, status)
++      })
++    })
++  })
++
++  ;['json', 'jsonp', 'sendStatus'].forEach(function (entry) {
++    it('suppresses ' + entry + ' through res.send and keeps its chainable return', async function () {
++      var chained = false
++      var app = appFor(function (req, res) {
++        var result = entry === 'sendStatus' ? res.sendStatus(201) : res[entry]({ value: 1 })
++        chained = result === res
++      })
++      var response = await request(app).post('/?callback=cb').set('Prefer', 'return=minimal')
++      checkMinimal(response, entry === 'sendStatus' ? 201 : 200)
++      assert.strictEqual(chained, true)
++    })
++  })
++
++  it('keeps res.send chainable when minimal is applied', async function () {
++    var chained = false
++    var app = appFor(function (req, res) { chained = res.send('body') === res })
++    var response = await request(app).post('/').set('Prefer', 'return=minimal')
++    checkMinimal(response, 200)
++    assert.strictEqual(chained, true)
++  })
++
++  ;['return=minimal', ' ReTuRn=MiNiMaL\t', ',,unknown, return=minimal,,', 'return=minimal, return=minimal'].forEach(function (prefer) {
++    it('matches complete ASCII-case-insensitive trimmed comma member: ' + JSON.stringify(prefer), async function () {
++      var app = appFor(function (req, res) { res.send('body') })
++      checkMinimal(await request(app).post('/').set('Prefer', prefer), 200)
++    })
++  })
++
++  ;['xreturn=minimal', 'return=minimalx', 'return=minimal;foo=bar', 'return="minimal"', 'return =minimal', 'return= minimal', 'return=minimal extra', 'unknown,,', 'return=minimal; return=representation', 'unknown,\u00a0return=minimal\u00a0,unknown'].forEach(function (prefer) {
++    it('does not match malformed or partial member: ' + prefer, async function () {
++      var app = appFor(function (req, res) { res.send('body') })
++      var response = await request(app).post('/').set('Prefer', prefer)
++      assert.strictEqual(response.text, 'body')
++      assert.strictEqual(response.headers['preference-applied'], undefined)
++    })
++  })
++
++  ;['return=minimal, RETURN=REPRESENTATION', ' return=representation\t, return=minimal'].forEach(function (prefer) {
++    it('gives representation precedence over minimal: ' + prefer, async function () {
++      var app = appFor(function (req, res) { res.send('body') })
++      var response = await request(app).post('/').set('Prefer', prefer)
++      assert.strictEqual(response.text, 'body')
++      assert.strictEqual(response.headers['preference-applied'], undefined)
++    })
++  })
++
++  ;['xreturn=representation', 'return=representation;foo=bar', 'return="representation"', 'return=representationx', 'return =representation'].forEach(function (member) {
++    it('does not give a partial representation member precedence: ' + member, async function () {
++      var app = appFor(function (req, res) { res.send('body') })
++      checkMinimal(await request(app).post('/').set('Prefer', 'return=minimal, ' + member), 200)
++    })
++  })
++
++  it('replaces Preference-Applied and preserves representation ETag, Location and other headers', async function () {
++    var app = appFor(function (req, res) {
++      res.set('Preference-Applied', 'old').set('Location', '/created').set('X-Other', 'kept').send('representation')
++    })
++    var original = await request(app).post('/')
++    var response = await request(app).post('/').set('Prefer', 'return=minimal')
++    checkMinimal(response, 200)
++    assert.ok(original.headers.etag)
++    assert.strictEqual(response.headers.etag, original.headers.etag)
++    assert.strictEqual(response.headers.location, '/created')
++    assert.strictEqual(response.headers['x-other'], 'kept')
++  })
++
++  it('preserves a route-provided ETag and removes transfer encoding', async function () {
++    var app = appFor(function (req, res) {
++      res.set('ETag', '"custom"').set('Transfer-Encoding', 'chunked').send('body')
++    })
++    var response = await request(app).post('/').set('Prefer', 'return=minimal')
++    checkMinimal(response, 200)
++    assert.strictEqual(response.headers.etag, '"custom"')
++  })
++
++  ;['empty', 'null', 'undefined', 'omitted'].forEach(function (body) {
++    it('applies minimal to ' + body + ' body', async function () {
++      var app = appFor(function (req, res) {
++        if (body === 'omitted') return res.send()
++        res.send(body === 'empty' ? '' : body === 'null' ? null : undefined)
++      })
++      checkMinimal(await request(app).post('/').set('Prefer', 'return=minimal'), 200)
++    })
++  })
++
++  ;['send', 'json', 'jsonp'].forEach(function (entry) {
++    it('does not hide serialization errors in ' + entry, async function () {
++      var app = appFor(function (req, res) {
++        var value = {}; value.self = value
++        res[entry](value)
++      })
++      app.use(function (err, req, res, next) { res.status(500).send('serialization failed') })
++      var response = await request(app).post('/?callback=cb').set('Prefer', 'return=minimal')
++      assert.strictEqual(response.status, 500)
++      assert.strictEqual(response.text, 'serialization failed')
++      assert.strictEqual(response.headers['preference-applied'], undefined)
++    })
++  })
++
++  ;[null, '', 'other'].forEach(function (prefer) {
++    it('leaves ordinary responses and route Preference-Applied intact for Prefer ' + JSON.stringify(prefer), async function () {
++      var app = appFor(function (req, res) { res.set('Preference-Applied', 'route-value').send('body') })
++      var req = request(app).post('/')
++      if (prefer !== null) req.set('Prefer', prefer)
++      var response = await req
++      assert.strictEqual(response.text, 'body')
++      assert.strictEqual(response.headers['preference-applied'], 'route-value')
++      assert.strictEqual(response.headers['content-length'], '4')
++      assert.ok(response.headers['content-type'])
++    })
++  })
++
++  it('does not add Preference-Applied for an absent or empty Prefer header', async function () {
++    var app = appFor(function (req, res) { res.send('body') })
++    for (var prefer of [null, '']) {
++      var req = request(app).post('/')
++      if (prefer !== null) req.set('Prefer', prefer)
++      var response = await req
++      assert.strictEqual(response.text, 'body')
++      assert.strictEqual(response.headers['preference-applied'], undefined)
++    }
++  })
++
++  it('preserves normal HEAD headers without applying minimal', async function () {
++    var app = appFor(function (req, res) { res.send('body') })
++    var original = await request(app).head('/')
++    var response = await request(app).head('/').set('Prefer', 'return=minimal')
++    assert.strictEqual(response.status, 200)
++    assert.strictEqual(response.headers['content-length'], original.headers['content-length'])
++    assert.strictEqual(response.headers['content-length'], '4')
++    assert.strictEqual(response.headers['content-type'], original.headers['content-type'])
++    assert.strictEqual(response.headers['preference-applied'], undefined)
++  })
++
++  ;['get', 'delete', 'options'].forEach(function (method) {
++    it('does not suppress ' + method.toUpperCase() + ' responses', async function () {
++      var app = appFor(function (req, res) { res.send('body') })
++      var response = await request(app)[method]('/').set('Prefer', 'return=minimal')
++      assert.strictEqual(response.status, 200)
++      assert.strictEqual(response.text, 'body')
++      assert.strictEqual(response.headers['preference-applied'], undefined)
++    })
++  })
++
++  ;[202, 204, 301, 400, 500].forEach(function (status) {
++    it('leaves status ' + status + ' response unchanged', async function () {
++      var app = appFor(function (req, res) { res.status(status).send('body') })
++      var original = await request(app).post('/')
++      var response = await request(app).post('/').set('Prefer', 'return=minimal')
++      assert.strictEqual(response.status, status)
++      assert.strictEqual(response.text, original.text)
++      assert.strictEqual(response.headers['content-type'], original.headers['content-type'])
++      assert.strictEqual(response.headers['content-length'], original.headers['content-length'])
++      assert.strictEqual(response.headers['preference-applied'], undefined)
++      if (status !== 204) assert.strictEqual(response.text, 'body')
++    })
++  })
++
++  it('preserves normal freshness handling for GET', async function () {
++    var app = appFor(function (req, res) { res.send('body') })
++    var original = await request(app).get('/')
++    var response = await request(app).get('/').set('If-None-Match', original.headers.etag).set('Prefer', 'return=minimal')
++    assert.strictEqual(response.status, 304)
++    assert.strictEqual(response.text, '')
++    assert.strictEqual(response.headers.etag, original.headers.etag)
++    assert.strictEqual(response.headers['preference-applied'], undefined)
++  })
++})

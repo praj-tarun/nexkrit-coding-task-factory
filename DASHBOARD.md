@@ -1,16 +1,16 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-22 17:20 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-11-22 17:28 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
 | | |
 |---|---|
 | Days to the deadline (6 Dec) | **14** |
-| Accepted tasks | **3** of 8 wanted |
+| Accepted tasks | **5** of 8 wanted |
 | Repositories with an accepted task | 3 of 4: express, flaskr, spring-petclinic. **None yet on the main repository (django-oscar)** |
-| Candidates so far | 7: 3 accepted, 4 rejected |
-| Model spend | **$0.50** of $2.00 (25%) |
+| Candidates so far | 9: 5 accepted, 4 rejected |
+| Model spend | **$0.73** of $2.00 (36%) |
 | Container time | 1.5 hours |
 
 ## Accepted tasks
@@ -19,6 +19,8 @@ A task is accepted when the three states hold (the new tests pass with the refer
 
 | Task | Repository | Fail without the feature | Still passing | Wrong versions caught | Hunter | Cost |
 |---|---|---|---|---|---|---|
+| [Minimal responses for write requests](output/tasks/express-minimal-responses-for-write-requests/instruction.md) | express | 30 | 1282 | 34 of 34 | 0 → 10 of 10 | $0.11 |
+| [Opt-in JSON hijacking prefix](output/tasks/express-opt-in-json-hijacking-prefix/instruction.md) | express | 18 | 1282 | 23 of 23 | 0 → 10 of 10 | $0.12 |
 | [Strict JSONP callback names](output/tasks/express-strict-jsonp-callback-names/instruction.md) | express | 11 | 1282 | 22 of 23 | 0 → 10 of 10 | $0.13 |
 | [Post body character limit](output/tasks/flaskr-post-body-character-limit/instruction.md) | flaskr | 16 | 24 | 32 of 32 | 0 → 10 of 10 | $0.05 |
 | [Prevent duplicate visit bookings](output/tasks/spring-petclinic-prevent-duplicate-visit-bookings/instruction.md) | spring-petclinic | 17 | 77 | 25 of 25 | 0 → 10 of 10 | $0.15 |
@@ -37,11 +39,11 @@ A task is accepted when the three states hold (the new tests pass with the refer
 | Repository | Stack | Role | Candidates | Accepted | Model cost |
 |---|---|---|---|---|---|
 | django-oscar | Python, Django, pytest | main | 2 | 0 | $0.10 |
-| express | JavaScript, Node.js, mocha | third stack | 1 | 1 | $0.13 |
+| express | JavaScript, Node.js, mocha | third stack | 3 | 3 | $0.36 |
 | flaskr | Python, Flask, pytest | fast fixture | 3 | 1 | $0.06 |
 | spring-petclinic | Java, Spring Boot, Maven | second stack | 1 | 1 | $0.15 |
 
-Spend by model: `gpt-6.1-terra` $0.46; `gpt-6-luna` $0.04.
+Spend by model: `gpt-6.1-terra` $0.68; `gpt-6-luna` $0.04.
 
 ## Roadmap
 

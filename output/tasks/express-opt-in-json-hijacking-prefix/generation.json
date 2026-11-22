@@ -1,0 +1,28 @@
+{
+  "attempt": "a-439386ad",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 23 of 23 wrong versions",
+  "task_id": "express-opt-in-json-hijacking-prefix",
+  "title": "Opt-in JSON hijacking prefix",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "23/23 caught",
+  "notes": [],
+  "cost_usd": 0.118645,
+  "model_seconds": 141.24,
+  "container_seconds": 47.35,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/express-opt-in-json-hijacking-prefix",
+  "recipe": "express",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": []
+}

@@ -1,0 +1,15 @@
+diff --git a/lib/response.js b/lib/response.js
+index 0d5a4ae4..c9bfd6cf 100644
+--- a/lib/response.js
++++ b/lib/response.js
+@@ -241,6 +241,10 @@ res.json = function json(obj) {
+   var spaces = app.get('json spaces');
+   var body = stringify(obj, replacer, spaces, escape)
+ 
++  if (body !== undefined && app.get('json hijacking protection') === true) {
++    body = ")]}',\n" + body
++  }
++
+   // content-type
+   if (!this.get('Content-Type')) {
+     this.set('Content-Type', 'application/json');

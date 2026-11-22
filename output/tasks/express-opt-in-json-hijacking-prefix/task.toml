@@ -1,0 +1,33 @@
+[task]
+id = "express-opt-in-json-hijacking-prefix"
+title = "Opt-in JSON hijacking prefix"
+type = "new_feature"
+difficulty = "easy"
+tags = ["generated", "express"]
+created_at = "2026-11-22T17:25:09+00:00"
+
+[repository]
+source = "https://github.com/expressjs/express"
+base_commit = "43fca52d28a422c8be48fd489cbd4f2d6152bab6"
+language = "javascript"
+framework = "node"
+
+[tests]
+feature_command = "ln -sfn /opt/deps/node_modules node_modules && node_modules/.bin/mocha --require test/support/env --reporter mocha-junit-reporter --reporter-options mochaFile=.tf/junit.xml --check-leaks test/res.json-hijacking-values.js test/res.json-hijacking.js"
+regression_command = "ln -sfn /opt/deps/node_modules node_modules && node_modules/.bin/mocha --require test/support/env --reporter mocha-junit-reporter --reporter-options mochaFile=.tf/junit.xml --check-leaks test/ test/acceptance/"
+must_pass = "every test run by feature_command, and every test of regression_command that passed before the change"
+
+[generation]
+proposer_model = "gpt-6.1-terra"
+implementer_model = "gpt-6.1-terra"
+test_writer_model = "gpt-6.1-terra"
+wrong_version_writer_model = "gpt-6.1-terra"
+attempt = "a-439386ad"
+repair_rounds = 0
+test_repair_rounds = 0
+tests_removed_in_repair = 0
+strengthening_rounds = 1
+manual_edits = 0
+model_cost_usd = 0.118645
+model_seconds = 141.24
+container_seconds = 47.35

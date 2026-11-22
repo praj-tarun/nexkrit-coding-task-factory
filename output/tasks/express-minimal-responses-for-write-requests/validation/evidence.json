@@ -1,0 +1,790 @@
+{
+  "task_id": "express-minimal-responses-for-write-requests",
+  "base_commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "valid": true,
+  "states": [
+    {
+      "name": "baseline",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 0,
+      "duration_s": 5.9,
+      "log_tail": "2 run(s) of the untouched suite, recorded 2026-11-22T17:21:45Z for this image; stored result reused. 1282 tests pass in every run and form the regression set; 0 pass in some runs only and 0 in none (both left out). Exit code and counts are those of the last run.",
+      "counts": {
+        "passed": 1282,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "total": 1282
+      },
+      "ok": true
+    },
+    {
+      "name": "reference_applied",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 0,
+      "duration_s": 2.72,
+      "log_tail": "\n",
+      "counts": {
+        "passed": 1347,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "total": 1347
+      },
+      "ok": true
+    },
+    {
+      "name": "feature_removed",
+      "expected": "fail",
+      "actual": "fail",
+      "exit_code": 30,
+      "duration_s": 0.51,
+      "log_tail": "",
+      "counts": {
+        "passed": 35,
+        "failed": 30,
+        "error": 0,
+        "skipped": 0,
+        "total": 65
+      },
+      "ok": true
+    }
+  ],
+  "grading": {
+    "fail_to_pass": [
+      "applies minimal alongside the unknown respond-async member::Prefer minimal response regression cases applies minimal alongside the unknown respond-async member",
+      "applies minimal to empty body::Prefer minimal responses applies minimal to empty body",
+      "applies minimal to null body::Prefer minimal responses applies minimal to null body",
+      "applies minimal to omitted body::Prefer minimal responses applies minimal to omitted body",
+      "applies minimal to undefined body::Prefer minimal responses applies minimal to undefined body",
+      "does not give a partial representation member precedence: return =representation::Prefer minimal responses does not give a partial representation member precedence: return =representation",
+      "does not give a partial representation member precedence: return=\"representation\"::Prefer minimal responses does not give a partial representation member precedence: return=\"representation\"",
+      "does not give a partial representation member precedence: return=representation;foo=bar::Prefer minimal responses does not give a partial representation member precedence: return=representation;foo=bar",
+      "does not give a partial representation member precedence: return=representationx::Prefer minimal responses does not give a partial representation member precedence: return=representationx",
+      "does not give a partial representation member precedence: xreturn=representation::Prefer minimal responses does not give a partial representation member precedence: xreturn=representation",
+      "does not give a representation member with tab and extra text precedence::Prefer minimal response regression cases does not give a representation member with tab and extra text precedence",
+      "keeps res.send chainable when minimal is applied::Prefer minimal responses keeps res.send chainable when minimal is applied",
+      "matches complete ASCII-case-insensitive trimmed comma member: \" ReTuRn=MiNiMaL\\t\"::Prefer minimal responses matches complete ASCII-case-insensitive trimmed comma member: \" ReTuRn=MiNiMaL\\t\"",
+      "matches complete ASCII-case-insensitive trimmed comma member: \",,unknown, return=minimal,,\"::Prefer minimal responses matches complete ASCII-case-insensitive trimmed comma member: \",,unknown, return=minimal,,\"",
+      "matches complete ASCII-case-insensitive trimmed comma member: \"return=minimal\"::Prefer minimal responses matches complete ASCII-case-insensitive trimmed comma member: \"return=minimal\"",
+      "matches complete ASCII-case-insensitive trimmed comma member: \"return=minimal, return=minimal\"::Prefer minimal responses matches complete ASCII-case-insensitive trimmed comma member: \"return=minimal, return=minimal\"",
+      "preserves Cache-Control and Set-Cookie on an applied minimal response::Prefer minimal response regression cases preserves Cache-Control and Set-Cookie on an applied minimal response",
+      "preserves a route-provided ETag and removes transfer encoding::Prefer minimal responses preserves a route-provided ETag and removes transfer encoding",
+      "replaces Preference-Applied and preserves representation ETag, Location and other headers::Prefer minimal responses replaces Preference-Applied and preserves representation ETag, Location and other headers",
+      "suppresses a PATCH representation of 100000 bytes::Prefer minimal response regression cases suppresses a PATCH representation of 100000 bytes",
+      "suppresses a PATCH representation of 10001 bytes::Prefer minimal response regression cases suppresses a PATCH representation of 10001 bytes",
+      "suppresses json through res.send and keeps its chainable return::Prefer minimal responses suppresses json through res.send and keeps its chainable return",
+      "suppresses jsonp through res.send and keeps its chainable return::Prefer minimal responses suppresses jsonp through res.send and keeps its chainable return",
+      "suppresses res.send for PATCH status 200::Prefer minimal responses suppresses res.send for PATCH status 200",
+      "suppresses res.send for PATCH status 201::Prefer minimal responses suppresses res.send for PATCH status 201",
+      "suppresses res.send for POST status 200::Prefer minimal responses suppresses res.send for POST status 200",
+      "suppresses res.send for POST status 201::Prefer minimal responses suppresses res.send for POST status 201",
+      "suppresses res.send for PUT status 200::Prefer minimal responses suppresses res.send for PUT status 200",
+      "suppresses res.send for PUT status 201::Prefer minimal responses suppresses res.send for PUT status 201",
+      "suppresses sendStatus through res.send and keeps its chainable return::Prefer minimal responses suppresses sendStatus through res.send and keeps its chainable return"
+    ],
+    "fail_kinds": {
+      "failed": 30
+    },
+    "new_passing_without_feature": [
+      "does not add Preference-Applied for an absent or empty Prefer header::Prefer minimal responses does not add Preference-Applied for an absent or empty Prefer header",
+      "does not hide serialization errors in json::Prefer minimal responses does not hide serialization errors in json",
+      "does not hide serialization errors in jsonp::Prefer minimal responses does not hide serialization errors in jsonp",
+      "does not hide serialization errors in send::Prefer minimal responses does not hide serialization errors in send",
+      "does not match malformed or partial member: return =minimal::Prefer minimal responses does not match malformed or partial member: return =minimal",
+      "does not match malformed or partial member: return= minimal::Prefer minimal responses does not match malformed or partial member: return= minimal",
+      "does not match malformed or partial member: return=\"minimal\"::Prefer minimal responses does not match malformed or partial member: return=\"minimal\"",
+      "does not match malformed or partial member: return=minimal extra::Prefer minimal responses does not match malformed or partial member: return=minimal extra",
+      "does not match malformed or partial member: return=minimal; return=representation::Prefer minimal responses does not match malformed or partial member: return=minimal; return=representation",
+      "does not match malformed or partial member: return=minimal;foo=bar::Prefer minimal responses does not match malformed or partial member: return=minimal;foo=bar",
+      "does not match malformed or partial member: return=minimalx::Prefer minimal responses does not match malformed or partial member: return=minimalx",
+      "does not match malformed or partial member: unknown,,::Prefer minimal responses does not match malformed or partial member: unknown,,",
+      "does not match malformed or partial member: unknown,\u00a0return=minimal\u00a0,unknown::Prefer minimal responses does not match malformed or partial member: unknown,\u00a0return=minimal\u00a0,unknown",
+      "does not match malformed or partial member: xreturn=minimal::Prefer minimal responses does not match malformed or partial member: xreturn=minimal",
+      "does not suppress DELETE responses::Prefer minimal responses does not suppress DELETE responses",
+      "does not suppress GET responses::Prefer minimal responses does not suppress GET responses",
+      "does not suppress OPTIONS responses::Prefer minimal responses does not suppress OPTIONS responses",
+      "does not trim a vertical tab from a minimal member: \"\\u000breturn=minimal\"::Prefer minimal response regression cases does not trim a vertical tab from a minimal member: \"\\u000breturn=minimal\"",
+      "does not trim a vertical tab from a minimal member: \"return=minimal\\u000b\"::Prefer minimal response regression cases does not trim a vertical tab from a minimal member: \"return=minimal\\u000b\"",
+      "gives representation precedence after two empty members::Prefer minimal response regression cases gives representation precedence after two empty members",
+      "gives representation precedence over minimal:  return=representation , return=minimal::Prefer minimal responses gives representation precedence over minimal:  return=representation , return=minimal",
+      "gives representation precedence over minimal: return=minimal, RETURN=REPRESENTATION::Prefer minimal responses gives representation precedence over minimal: return=minimal, RETURN=REPRESENTATION",
+      "leaves ordinary responses and route Preference-Applied intact for Prefer \"\"::Prefer minimal responses leaves ordinary responses and route Preference-Applied intact for Prefer \"\"",
+      "leaves ordinary responses and route Preference-Applied intact for Prefer \"other\"::Prefer minimal responses leaves ordinary responses and route Preference-Applied intact for Prefer \"other\"",
+      "leaves ordinary responses and route Preference-Applied intact for Prefer null::Prefer minimal responses leaves ordinary responses and route Preference-Applied intact for Prefer null",
+      "leaves status 202 response unchanged::Prefer minimal responses leaves status 202 response unchanged",
+      "leaves status 203 unchanged despite a minimal preference::Prefer minimal response regression cases leaves status 203 unchanged despite a minimal preference",
+      "leaves status 204 response unchanged::Prefer minimal responses leaves status 204 response unchanged",
+      "leaves status 301 response unchanged::Prefer minimal responses leaves status 301 response unchanged",
+      "leaves status 400 response unchanged::Prefer minimal responses leaves status 400 response unchanged",
+      "leaves status 500 response unchanged::Prefer minimal responses leaves status 500 response unchanged",
+      "matches only the entire minimal member, not \"return=minimal;foo\"::Prefer minimal response regression cases matches only the entire minimal member, not \"return=minimal;foo\"",
+      "matches only the entire minimal member, not \"return=minimal\\textra\"::Prefer minimal response regression cases matches only the entire minimal member, not \"return=minimal\\textra\"",
+      "preserves normal HEAD headers without applying minimal::Prefer minimal responses preserves normal HEAD headers without applying minimal",
+      "preserves normal freshness handling for GET::Prefer minimal responses preserves normal freshness handling for GET"
+    ],
+    "new_skipped_without_feature": [],
+    "new_not_passing": [],
+    "new_skipped_with_reference": [],
+    "new_not_passing_in_suite": [],
+    "pass_to_pass": 1282,
+    "regressions": [],
+    "regressions_solution_only": null,
+    "regressions_not_confirmed": [],
+    "baseline_not_passing": [],
+    "baseline_flaky": [],
+    "ok": true,
+    "problems": [],
+    "warnings": [
+      "only 30 of 65 new tests depend on the feature"
+    ]
+  },
+  "environment": {
+    "image": "tf-env-express:43fca52d28a4-b526604f",
+    "image_id": "sha256:6ae02cc84b6d3bb9ea66a22fb2d088b27a5cbd6d3d2d667ce7958ffeff203b51",
+    "base_image": "node:22-slim",
+    "network": "none",
+    "suite_command": "ln -sfn /opt/deps/node_modules node_modules && node_modules/.bin/mocha --require test/support/env --reporter mocha-junit-reporter --reporter-options mochaFile=.tf/junit.xml --check-leaks test/ test/acceptance/",
+    "new_tests_command": "ln -sfn /opt/deps/node_modules node_modules && node_modules/.bin/mocha --require test/support/env --reporter mocha-junit-reporter --reporter-options mochaFile=.tf/junit.xml --check-leaks test/res.prefer-minimal-regressions.js test/res.prefer-minimal.js",
+    "baseline_reused": true,
+    "solution_only_suite_run": false,
+    "tests_diff_changes_beyond_new_tests": [],
+    "suite_rerun_to_confirm_regressions": false
+  },
+  "wrong_versions": {
+    "versions": [
+      {
+        "id": "op-01",
+        "kind": "operator",
+        "change": "lib/response.js:199: `if ((req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH') &&` -> `if ((req.method !== 'POST' || req.method === 'PUT' || req.method === 'PATCH') &&`",
+        "description": "",
+        "requirement": "",
+        "operator": "comparison",
+        "outcome": "caught",
+        "caught_by": [
+          "applies minimal alongside the unknown respond-async member::Prefer minimal response regression cases applies minimal alongside the unknown respond-async member",
+          "applies minimal to empty body::Prefer minimal responses applies minimal to empty body",
+          "applies minimal to null body::Prefer minimal responses applies minimal to null body",
+          "applies minimal to omitted body::Prefer minimal responses applies minimal to omitted body",
+          "applies minimal to undefined body::Prefer minimal responses applies minimal to undefined body"
+        ],
+        "note": "28 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-02",
+        "kind": "operator",
+        "change": "lib/response.js:202: `if (prefer) {` -> `if (!(prefer)) {`",
+        "description": "",
+        "requirement": "",
+        "operator": "condition",
+        "outcome": "caught",
+        "caught_by": [
+          "applies minimal alongside the unknown respond-async member::Prefer minimal response regression cases applies minimal alongside the unknown respond-async member",
+          "applies minimal to empty body::Prefer minimal responses applies minimal to empty body",
+          "applies minimal to null body::Prefer minimal responses applies minimal to null body",
+          "applies minimal to omitted body::Prefer minimal responses applies minimal to omitted body",
+          "applies minimal to undefined body::Prefer minimal responses applies minimal to undefined body"
+        ],
+        "note": "32 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-03",
+        "kind": "operator",
+        "change": "lib/response.js:200: `(this.statusCode === 200 || this.statusCode === 201)) {` -> `(this.statusCode === 201 || this.statusCode === 201)) {`",
+        "description": "",
+        "requirement": "",
+        "operator": "limit",
+        "outcome": "caught",
+        "caught_by": [
+          "applies minimal alongside the unknown respond-async member::Prefer minimal response regression cases applies minimal alongside the unknown respond-async member",
+          "applies minimal to empty body::Prefer minimal responses applies minimal to empty body",
+          "applies minimal to null body::Prefer minimal responses applies minimal to null body",
+          "applies minimal to omitted body::Prefer minimal responses applies minimal to omitted body",
+          "applies minimal to undefined body::Prefer minimal responses applies minimal to undefined body"
+        ],
+        "note": "26 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-04",
+        "kind": "operator",
+        "change": "lib/response.js:200: `(this.statusCode === 200 || this.statusCode === 201)) {` -> `(this.statusCode === 200 && this.statusCode === 201)) {`",
+        "description": "",
+        "requirement": "",
+        "operator": "logic",
+        "outcome": "caught",
+        "caught_by": [
+          "applies minimal alongside the unknown respond-async member::Prefer minimal response regression cases applies minimal alongside the unknown respond-async member",
+          "applies minimal to empty body::Prefer minimal responses applies minimal to empty body",
+          "applies minimal to null body::Prefer minimal responses applies minimal to null body",
+          "applies minimal to omitted body::Prefer minimal responses applies minimal to omitted body",
+          "applies minimal to undefined body::Prefer minimal responses applies minimal to undefined body"
+        ],
+        "note": "30 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-05",
+        "kind": "operator",
+        "change": "lib/response.js:209: `if (minimal && !representation) {` -> `if (minimal && representation) {`",
+        "description": "",
+        "requirement": "",
+        "operator": "negation",
+        "outcome": "caught",
+        "caught_by": [
+          "applies minimal alongside the unknown respond-async member::Prefer minimal response regression cases applies minimal alongside the unknown respond-async member",
+          "applies minimal to empty body::Prefer minimal responses applies minimal to empty body",
+          "applies minimal to null body::Prefer minimal responses applies minimal to null body",
+          "applies minimal to omitted body::Prefer minimal responses applies minimal to omitted body",
+          "applies minimal to undefined body::Prefer minimal responses applies minimal to undefined body"
+        ],
+        "note": "33 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-06",
+        "kind": "operator",
+        "change": "lib/response.js:204: `return member.replace(/^[ \\t]+|[ \\t]+$/g, '');` -> `return;`",
+        "description": "",
+        "requirement": "",
+        "operator": "result",
+        "outcome": "caught",
+        "caught_by": [
+          "applies minimal alongside the unknown respond-async member::Prefer minimal response regression cases applies minimal alongside the unknown respond-async member",
+          "applies minimal to empty body::Prefer minimal responses applies minimal to empty body",
+          "applies minimal to null body::Prefer minimal responses applies minimal to null body",
+          "applies minimal to omitted body::Prefer minimal responses applies minimal to omitted body",
+          "applies minimal to undefined body::Prefer minimal responses applies minimal to undefined body"
+        ],
+        "note": "48 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-07",
+        "kind": "operator",
+        "change": "lib/response.js:200: `(this.statusCode === 200 || this.statusCode === 201)) {` -> `(this.statusCode !== 200 || this.statusCode === 201)) {`",
+        "description": "",
+        "requirement": "",
+        "operator": "comparison",
+        "outcome": "caught",
+        "caught_by": [
+          "applies minimal alongside the unknown respond-async member::Prefer minimal response regression cases applies minimal alongside the unknown respond-async member",
+          "applies minimal to empty body::Prefer minimal responses applies minimal to empty body",
+          "applies minimal to null body::Prefer minimal responses applies minimal to null body",
+          "applies minimal to omitted body::Prefer minimal responses applies minimal to omitted body",
+          "applies minimal to undefined body::Prefer minimal responses applies minimal to undefined body"
+        ],
+        "note": "35 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-08",
+        "kind": "operator",
+        "change": "lib/response.js:209: `if (minimal && !representation) {` -> `if (!(minimal && !representation)) {`",
+        "description": "",
+        "requirement": "",
+        "operator": "condition",
+        "outcome": "caught",
+        "caught_by": [
+          "applies minimal alongside the unknown respond-async member::Prefer minimal response regression cases applies minimal alongside the unknown respond-async member",
+          "applies minimal to empty body::Prefer minimal responses applies minimal to empty body",
+          "applies minimal to null body::Prefer minimal responses applies minimal to null body",
+          "applies minimal to omitted body::Prefer minimal responses applies minimal to omitted body",
+          "applies minimal to undefined body::Prefer minimal responses applies minimal to undefined body"
+        ],
+        "note": "48 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-09",
+        "kind": "operator",
+        "change": "lib/response.js:200: `(this.statusCode === 200 || this.statusCode === 201)) {` -> `(this.statusCode === 199 || this.statusCode === 201)) {`",
+        "description": "",
+        "requirement": "",
+        "operator": "limit",
+        "outcome": "caught",
+        "caught_by": [
+          "applies minimal alongside the unknown respond-async member::Prefer minimal response regression cases applies minimal alongside the unknown respond-async member",
+          "applies minimal to empty body::Prefer minimal responses applies minimal to empty body",
+          "applies minimal to null body::Prefer minimal responses applies minimal to null body",
+          "applies minimal to omitted body::Prefer minimal responses applies minimal to omitted body",
+          "applies minimal to undefined body::Prefer minimal responses applies minimal to undefined body"
+        ],
+        "note": "26 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-10",
+        "kind": "operator",
+        "change": "lib/response.js:199: `if ((req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH') &&` -> `if ((req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH') ||`",
+        "description": "",
+        "requirement": "",
+        "operator": "logic",
+        "outcome": "caught",
+        "caught_by": [
+          "does not hide serialization errors in json::Prefer minimal responses does not hide serialization errors in json",
+          "does not hide serialization errors in jsonp::Prefer minimal responses does not hide serialization errors in jsonp",
+          "does not hide serialization errors in send::Prefer minimal responses does not hide serialization errors in send",
+          "does not suppress DELETE responses::Prefer minimal responses does not suppress DELETE responses",
+          "does not suppress GET responses::Prefer minimal responses does not suppress GET responses"
+        ],
+        "note": "13 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-11",
+        "kind": "operator",
+        "change": "lib/response.js:206: `var minimal = members.some(function (member) { return member.toLowerCase() === 'return=minimal'; });` -> `var minimal = members.some(function (member) { return member.toLowerCase() !== 'return=minimal'; });`",
+        "description": "",
+        "requirement": "",
+        "operator": "comparison",
+        "outcome": "caught",
+        "caught_by": [
+          "applies minimal to empty body::Prefer minimal responses applies minimal to empty body",
+          "applies minimal to null body::Prefer minimal responses applies minimal to null body",
+          "applies minimal to omitted body::Prefer minimal responses applies minimal to omitted body",
+          "applies minimal to undefined body::Prefer minimal responses applies minimal to undefined body",
+          "does not match malformed or partial member: return =minimal::Prefer minimal responses does not match malformed or partial member: return =minimal"
+        ],
+        "note": "37 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-12",
+        "kind": "operator",
+        "change": "lib/response.js:209: `if (minimal && !representation) {` -> `if (minimal || !representation) {`",
+        "description": "",
+        "requirement": "",
+        "operator": "logic",
+        "outcome": "caught",
+        "caught_by": [
+          "does not match malformed or partial member: return =minimal::Prefer minimal responses does not match malformed or partial member: return =minimal",
+          "does not match malformed or partial member: return= minimal::Prefer minimal responses does not match malformed or partial member: return= minimal",
+          "does not match malformed or partial member: return=\"minimal\"::Prefer minimal responses does not match malformed or partial member: return=\"minimal\"",
+          "does not match malformed or partial member: return=minimal extra::Prefer minimal responses does not match malformed or partial member: return=minimal extra",
+          "does not match malformed or partial member: return=minimal; return=representation::Prefer minimal responses does not match malformed or partial member: return=minimal; return=representation"
+        ],
+        "note": "18 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-13",
+        "kind": "operator",
+        "change": "lib/response.js:207: `var representation = members.some(function (member) { return member.toLowerCase() === 'return=representation'; });` -> `var representation = members.some(function (member) { return member.toLowerCase() !== 'return=representation'; });`",
+        "description": "",
+        "requirement": "",
+        "operator": "comparison",
+        "outcome": "caught",
+        "caught_by": [
+          "applies minimal alongside the unknown respond-async member::Prefer minimal response regression cases applies minimal alongside the unknown respond-async member",
+          "applies minimal to empty body::Prefer minimal responses applies minimal to empty body",
+          "applies minimal to null body::Prefer minimal responses applies minimal to null body",
+          "applies minimal to omitted body::Prefer minimal responses applies minimal to omitted body",
+          "applies minimal to undefined body::Prefer minimal responses applies minimal to undefined body"
+        ],
+        "note": "30 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-14",
+        "kind": "operator",
+        "change": "lib/response.js:199: `if ((req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH') &&` -> `if ((req.method === 'POST' && req.method === 'PUT' || req.method === 'PATCH') &&`",
+        "description": "",
+        "requirement": "",
+        "operator": "logic",
+        "outcome": "caught",
+        "caught_by": [
+          "applies minimal alongside the unknown respond-async member::Prefer minimal response regression cases applies minimal alongside the unknown respond-async member",
+          "applies minimal to empty body::Prefer minimal responses applies minimal to empty body",
+          "applies minimal to null body::Prefer minimal responses applies minimal to null body",
+          "applies minimal to omitted body::Prefer minimal responses applies minimal to omitted body",
+          "applies minimal to undefined body::Prefer minimal responses applies minimal to undefined body"
+        ],
+        "note": "26 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-01",
+        "kind": "model",
+        "change": "lib/response.js: `req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH'` -> `req.method === 'POST' || req.method === 'PUT'`",
+        "description": "A PATCH request asking for minimal receives the supplied body on a 200 response.",
+        "requirement": "1",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "suppresses a PATCH representation of 100000 bytes::Prefer minimal response regression cases suppresses a PATCH representation of 100000 bytes",
+          "suppresses a PATCH representation of 10001 bytes::Prefer minimal response regression cases suppresses a PATCH representation of 10001 bytes",
+          "suppresses res.send for PATCH status 200::Prefer minimal responses suppresses res.send for PATCH status 200",
+          "suppresses res.send for PATCH status 201::Prefer minimal responses suppresses res.send for PATCH status 201"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-02",
+        "kind": "model",
+        "change": "lib/response.js: `member.toLowerCase() === 'return=minimal'` -> `member === 'return=minimal'`",
+        "description": "A write with Prefer: RETURN=MINIMAL receives the representation instead of a minimal response.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "matches complete ASCII-case-insensitive trimmed comma member: \" ReTuRn=MiNiMaL\\t\"::Prefer minimal responses matches complete ASCII-case-insensitive trimmed comma member: \" ReTuRn=MiNiMaL\\t\""
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-03",
+        "kind": "model",
+        "change": "lib/response.js: `member.toLowerCase() === 'return=minimal'` -> `member.toLowerCase().indexOf('return=minimal') === 0`",
+        "description": "A write with Prefer: return=minimal;foo=bar incorrectly receives a minimal response.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "does not match malformed or partial member: return=minimal extra::Prefer minimal responses does not match malformed or partial member: return=minimal extra",
+          "does not match malformed or partial member: return=minimal; return=representation::Prefer minimal responses does not match malformed or partial member: return=minimal; return=representation",
+          "does not match malformed or partial member: return=minimal;foo=bar::Prefer minimal responses does not match malformed or partial member: return=minimal;foo=bar",
+          "does not match malformed or partial member: return=minimalx::Prefer minimal responses does not match malformed or partial member: return=minimalx",
+          "does not trim a vertical tab from a minimal member: \"return=minimal\\u000b\"::Prefer minimal response regression cases does not trim a vertical tab from a minimal member: \"return=minimal\\u000b\""
+        ],
+        "note": "7 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-04",
+        "kind": "model",
+        "change": "lib/response.js: `if (minimal && !representation) {` -> `if (minimal) {`",
+        "description": "A write requesting both return=minimal and return=representation incorrectly receives a minimal response.",
+        "requirement": "3",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "gives representation precedence after two empty members::Prefer minimal response regression cases gives representation precedence after two empty members",
+          "gives representation precedence over minimal:  return=representation , return=minimal::Prefer minimal responses gives representation precedence over minimal:  return=representation , return=minimal",
+          "gives representation precedence over minimal: return=minimal, RETURN=REPRESENTATION::Prefer minimal responses gives representation precedence over minimal: return=minimal, RETURN=REPRESENTATION"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-05",
+        "kind": "model",
+        "change": "lib/response.js: `if (minimal && !representation) {` -> `if (minimal && !representation && members.length === 1) {`",
+        "description": "A write requesting return=minimal alongside an unknown member receives the representation instead of a minimal response.",
+        "requirement": "3",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "applies minimal alongside the unknown respond-async member::Prefer minimal response regression cases applies minimal alongside the unknown respond-async member",
+          "does not give a partial representation member precedence: return =representation::Prefer minimal responses does not give a partial representation member precedence: return =representation",
+          "does not give a partial representation member precedence: return=\"representation\"::Prefer minimal responses does not give a partial representation member precedence: return=\"representation\"",
+          "does not give a partial representation member precedence: return=representation;foo=bar::Prefer minimal responses does not give a partial representation member precedence: return=representation;foo=bar",
+          "does not give a partial representation member precedence: return=representationx::Prefer minimal responses does not give a partial representation member precedence: return=representationx"
+        ],
+        "note": "9 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-06",
+        "kind": "model",
+        "change": "lib/response.js: `this.set('Preference-Applied', 'return=minimal');` -> `this.set('Preference-Applied', 'return=minimal');\n        this.removeHeader('ETa`",
+        "description": "A minimal response removes the ETag that describes the representation.",
+        "requirement": "4",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "preserves a route-provided ETag and removes transfer encoding::Prefer minimal responses preserves a route-provided ETag and removes transfer encoding",
+          "replaces Preference-Applied and preserves representation ETag, Location and other headers::Prefer minimal responses replaces Preference-Applied and preserves representation ETag, Location and other headers",
+          "suppresses a PATCH representation of 100000 bytes::Prefer minimal response regression cases suppresses a PATCH representation of 100000 bytes",
+          "suppresses a PATCH representation of 10001 bytes::Prefer minimal response regression cases suppresses a PATCH representation of 10001 bytes"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-07",
+        "kind": "model",
+        "change": "lib/response.js: `this.set('Preference-Applied', 'return=minimal');` -> `if (!this.get('Preference-Applied')) this.set('Preference-Applied', 'return=mini`",
+        "description": "A minimal response keeps an existing Preference-Applied value instead of replacing it with return=minimal.",
+        "requirement": "4",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "replaces Preference-Applied and preserves representation ETag, Location and other headers::Prefer minimal responses replaces Preference-Applied and preserves representation ETag, Location and other headers"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-08",
+        "kind": "model",
+        "change": "lib/response.js: `if (minimal && !representation) {` -> `if (minimal && !representation && body !== undefined) {`",
+        "description": "A write asking for minimal with an undefined body does not receive Preference-Applied or a zero-byte length.",
+        "requirement": "5",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "applies minimal to omitted body::Prefer minimal responses applies minimal to omitted body",
+          "applies minimal to undefined body::Prefer minimal responses applies minimal to undefined body"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-09",
+        "kind": "model",
+        "change": "lib/response.js: `if (prefer) {\n      var members` -> `if (!prefer) this.removeHeader('Preference-Applied');\n    if (prefer) {\n      va`",
+        "description": "A write with no Prefer header loses a Preference-Applied header already set by the route.",
+        "requirement": "6",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "leaves ordinary responses and route Preference-Applied intact for Prefer \"\"::Prefer minimal responses leaves ordinary responses and route Preference-Applied intact for Prefer \"\"",
+          "leaves ordinary responses and route Preference-Applied intact for Prefer null::Prefer minimal responses leaves ordinary responses and route Preference-Applied intact for Prefer null"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-10",
+        "kind": "model",
+        "change": "lib/response.js: `(this.statusCode === 200 || this.statusCode === 201)` -> `(this.statusCode === 200 || this.statusCode === 201 || this.statusCode === 202)`",
+        "description": "A write with status 202 and Prefer: return=minimal incorrectly receives an empty body.",
+        "requirement": "7",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "leaves status 202 response unchanged::Prefer minimal responses leaves status 202 response unchanged"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-01",
+        "kind": "targeted",
+        "change": "lib/response.js: `return member.replace(/^[ \\t]+|[ \\t]+$/g, '');` -> `return member.replace(/^[ \\t\\v]+|[ \\t\\v]+$/g, '');`",
+        "description": "A member with a vertical tab next to return=minimal is incorrectly treated as a minimal preference.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "does not trim a vertical tab from a minimal member: \"\\u000breturn=minimal\"::Prefer minimal response regression cases does not trim a vertical tab from a minimal member: \"\\u000breturn=minimal\"",
+          "does not trim a vertical tab from a minimal member: \"return=minimal\\u000b\"::Prefer minimal response regression cases does not trim a vertical tab from a minimal member: \"return=minimal\\u000b\""
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-02",
+        "kind": "targeted",
+        "change": "lib/response.js: `var minimal = members.some(function (member) { return member.toLowerCase() === '` -> `var minimal = members.some(function (member) { return member.toLowerCase() === '`",
+        "description": "A member return=minimal;foo is incorrectly treated as a minimal preference.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "matches only the entire minimal member, not \"return=minimal;foo\"::Prefer minimal response regression cases matches only the entire minimal member, not \"return=minimal;foo\""
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-03",
+        "kind": "targeted",
+        "change": "lib/response.js: `var minimal = members.some(function (member) { return member.toLowerCase() === '` -> `var minimal = members.some(function (member) { return member.toLowerCase() === '`",
+        "description": "A member return=minimal followed by a tab and extra text is incorrectly treated as a minimal preference.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "matches only the entire minimal member, not \"return=minimal\\textra\"::Prefer minimal response regression cases matches only the entire minimal member, not \"return=minimal\\textra\""
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-04",
+        "kind": "targeted",
+        "change": "lib/response.js: `var representation = members.some(function (member) { return member.toLowerCase(` -> `var representation = members.some(function (member, i) { return member.toLowerCa`",
+        "description": "A return=representation member preceded by two empty members fails to take precedence over return=minimal.",
+        "requirement": "3",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "gives representation precedence after two empty members::Prefer minimal response regression cases gives representation precedence after two empty members"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-05",
+        "kind": "targeted",
+        "change": "lib/response.js: `if (minimal && !representation) {` -> `if (minimal && !representation && members.indexOf('respond-async') === -1) {`",
+        "description": "A minimal preference accompanied by the unknown member respond-async is incorrectly left unchanged.",
+        "requirement": "3",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "applies minimal alongside the unknown respond-async member::Prefer minimal response regression cases applies minimal alongside the unknown respond-async member"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-06",
+        "kind": "targeted",
+        "change": "lib/response.js: `this.removeHeader('Transfer-Encoding');\n        this.set('Content-Length', '0');` -> `this.removeHeader('Transfer-Encoding');\n        this.removeHeader('Cache-Control`",
+        "description": "An applied minimal response removes an existing Cache-Control header instead of preserving it.",
+        "requirement": "4",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "preserves Cache-Control and Set-Cookie on an applied minimal response::Prefer minimal response regression cases preserves Cache-Control and Set-Cookie on an applied minimal response"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-07",
+        "kind": "targeted",
+        "change": "lib/response.js: `this.removeHeader('Transfer-Encoding');\n        this.set('Content-Length', '0');` -> `this.removeHeader('Transfer-Encoding');\n        this.removeHeader('Set-Cookie');`",
+        "description": "An applied minimal response removes an existing Set-Cookie header instead of preserving it.",
+        "requirement": "4",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "preserves Cache-Control and Set-Cookie on an applied minimal response::Prefer minimal response regression cases preserves Cache-Control and Set-Cookie on an applied minimal response"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-08",
+        "kind": "targeted",
+        "change": "lib/response.js: `(this.statusCode === 200 || this.statusCode === 201)) {` -> `(this.statusCode === 200 || this.statusCode === 201 || this.statusCode === 203))`",
+        "description": "A POST response with status 203 is suppressed when Prefer requests minimal.",
+        "requirement": "7",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "leaves status 203 unchanged despite a minimal preference::Prefer minimal response regression cases leaves status 203 unchanged despite a minimal preference"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-09",
+        "kind": "targeted",
+        "change": "lib/response.js: `if (minimal && !representation) {` -> `if (minimal && !representation && !(req.method === 'PATCH' && len > 10000)) {`",
+        "description": "A PATCH request with a minimal preference and a response body longer than 10000 bytes receives the representation instead of an empty body.",
+        "requirement": "1",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "suppresses a PATCH representation of 100000 bytes::Prefer minimal response regression cases suppresses a PATCH representation of 100000 bytes",
+          "suppresses a PATCH representation of 10001 bytes::Prefer minimal response regression cases suppresses a PATCH representation of 10001 bytes"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-10",
+        "kind": "targeted",
+        "change": "lib/response.js: `var representation = members.some(function (member) { return member.toLowerCase(` -> `var representation = members.some(function (member) { return member.toLowerCase(`",
+        "description": "A return=representation member followed by a tab and extra text incorrectly takes precedence over return=minimal.",
+        "requirement": "3",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "does not give a representation member with tab and extra text precedence::Prefer minimal response regression cases does not give a representation member with tab and extra text precedence"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      }
+    ],
+    "caught": 34,
+    "survived": 0,
+    "discarded": 0,
+    "survivors_judged_unobservable": 0,
+    "caught_rate_raw": 1.0,
+    "caught_rate": 1.0,
+    "by_kind": {
+      "model": {
+        "versions": 10,
+        "caught": 10,
+        "survived": 0,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      },
+      "operator": {
+        "versions": 14,
+        "caught": 14,
+        "survived": 0,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      },
+      "targeted": {
+        "versions": 10,
+        "caught": 10,
+        "survived": 0,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      }
+    },
+    "existing_suite_run_against_survivors": true,
+    "required_caught_rate": 0.8,
+    "passed": true,
+    "strengthening_rounds": 1,
+    "before_strengthening": {
+      "versions": 34,
+      "caught": 24,
+      "survived": 10,
+      "discarded": 0,
+      "survivors_judged_unobservable": 0,
+      "caught_rate_raw": 0.706,
+      "caught_rate": 0.706,
+      "by_kind": {
+        "model": {
+          "versions": 10,
+          "caught": 10,
+          "survived": 0,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 1.0,
+          "caught_rate": 1.0
+        },
+        "operator": {
+          "versions": 14,
+          "caught": 14,
+          "survived": 0,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 1.0,
+          "caught_rate": 1.0
+        },
+        "targeted": {
+          "versions": 10,
+          "caught": 0,
+          "survived": 10,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 0.0,
+          "caught_rate": 0.0
+        }
+      },
+      "existing_suite_run_against_survivors": true
+    }
+  }
+}
