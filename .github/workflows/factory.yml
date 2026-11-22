@@ -1,0 +1,97 @@
+# Generates tasks, or runs the wrong-version grid on existing ones, on GitHub's servers.
+# Start it from the Actions tab ("Run workflow"). Needs the repository secret OPENAI_API_KEY.
+# Results (output/ and the cost ledger) are committed back to the branch it ran on.
+name: Task factory
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "generate new candidates, or harden (wrong-version grid) existing packages"
+        type: choice
+        options: [generate, harden]
+        default: generate
+      recipe:
+        description: "repository"
+        type: choice
+        options: [express, spring-petclinic, django-oscar, flaskr]
+        default: express
+      model:
+        description: "model for every role"
+        default: gpt-6.1-terra
+      count:
+        description: "generate: how many candidates to try"
+        default: "1"
+      packages:
+        description: "harden: package folders, space separated (empty: every accepted task of this repository)"
+        default: ""
+      budget:
+        description: "spending cap in US dollars, counted over the whole ledger"
+        default: "2.00"
+
+permissions:
+  contents: write
+
+# One run at a time: every run appends to the same ledger and output folders.
+concurrency:
+  group: task-factory
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      COMMAND: ${{ inputs.command }}
+      RECIPE: ${{ inputs.recipe }}
+      MODEL: ${{ inputs.model }}
+      COUNT: ${{ inputs.count }}
+      PACKAGES: ${{ inputs.packages }}
+      TASK_FACTORY_BUDGET_USD: ${{ inputs.budget }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Build the environment and record the baseline
+        run: |
+          runs=2; [ "$RECIPE" = django-oscar ] && runs=4
+          echo "BASELINE_RUNS=$runs" >> "$GITHUB_ENV"
+          task-factory env "recipes/$RECIPE.toml" --runs "$runs"
+      - name: Run the factory
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set -o pipefail
+          mkdir -p workspace/logs
+          if [ "$COMMAND" = generate ]; then
+            task-factory generate --recipe "recipes/$RECIPE.toml" --model "$MODEL" -n "$COUNT" --runs "$BASELINE_RUNS" \
+              | tee workspace/logs/run.log || echo "::warning::no candidate was accepted, or the run stopped early; see the log"
+          else
+            [ -n "$PACKAGES" ] || PACKAGES=$(ls -d output/tasks/"$RECIPE"-* 2>/dev/null | tr '\n' ' ')
+            [ -n "$PACKAGES" ] || { echo "::error::no package to harden for $RECIPE"; exit 1; }
+            # shellcheck disable=SC2086
+            task-factory harden $PACKAGES --recipe "recipes/$RECIPE.toml" --model "$MODEL" --runs "$BASELINE_RUNS" \
+              | tee workspace/logs/run.log || echo "::warning::a package did not pass, or the run stopped early; see the log"
+          fi
+          { echo '```'; tail -n 25 workspace/logs/run.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A output ledger
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -q -m "Factory run: $COMMAND on $RECIPE with $MODEL (run $GITHUB_RUN_NUMBER)"
+          git pull -q --rebase origin "$GITHUB_REF_NAME"
+          git push -q origin "HEAD:$GITHUB_REF_NAME"
+      - name: Keep the transcripts and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-${{ github.run_number }}-transcripts
+          path: |
+            workspace/transcripts
+            workspace/logs
+          retention-days: 14
+          if-no-files-found: ignore

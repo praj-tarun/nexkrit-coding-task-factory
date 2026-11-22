@@ -36,4 +36,7 @@ def fresh_copy(base: Path, commit: str, workspace: Path, label: str) -> Path:
     dest.parent.mkdir(parents=True, exist_ok=True)
     git("clone", "--quiet", "--no-hardlinks", str(base), str(dest), cwd=workspace)
     git("checkout", "--quiet", commit, cwd=dest)
+    # The scratch folder for reports and staged files is made here, by the user running the factory. If a
+    # container made it first it would belong to root on Linux, and nothing more could be staged in it.
+    (dest / ".tf").mkdir(exist_ok=True)
     return dest

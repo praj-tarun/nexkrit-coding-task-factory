@@ -78,6 +78,14 @@ package (`validate`) needs no key.
 `examples/handwritten/flaskr-post-search` is a task written by hand to exercise the checker. It is not an
 output of the generator.
 
+### Running on GitHub's servers
+
+Long runs do not need a developer machine. In the repository's **Actions** tab choose **Task factory** and
+**Run workflow**, then pick `generate` or `harden`, the repository, the model and the spending cap. The run
+builds the environment, generates and checks, and commits `output/` and the ledger back; transcripts are kept
+as a downloadable artifact for 14 days. It needs one repository secret, `OPENAI_API_KEY`. Pull before working
+locally afterwards. A second workflow, **CI**, runs the factory's own tests on every push.
+
 Run the factory's own tests. The container tests are skipped when docker or the `flaskr` image is missing.
 
 ```bash
@@ -102,6 +110,7 @@ src/task_factory/
 └── packaging/             # write/read task packages
 recipes/                   # one TOML file per target repository
 examples/handwritten/      # hand-written task used to exercise the checker
+.github/workflows/         # CI (own tests) and the one-click factory run
 ledger/                    # ledger.jsonl: every model call and its cost
 output/                    # generated packages: tasks/ (accepted) and rejected/, each with its evidence
 config/factory.example.toml

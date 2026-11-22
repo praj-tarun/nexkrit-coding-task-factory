@@ -95,7 +95,7 @@ What django-oscar costs us:
 | 3 | ~~A model API key~~ Done 21 Nov (OpenAI key, in the local `.env`) | |
 | 4 | ~~A spending cap~~ Done 21 Nov: 2 US dollars. Optional: also set a monthly budget on the provider's dashboard, since the cap in code only guards calls made by this project | |
 | 7 | Review the accepted tasks under `output/tasks/` and the two reviewer briefs (`review/panel.md`, written before the grid): ship, ship with a marked manual edit, or regenerate | Before 27 Nov, with item 6 |
-| 8 | Long runs need a machine that stays awake: a sleep stalled one run for 30 minutes on 21 Nov, and a full pass over four tasks takes about an hour. Proposed: run them on GitHub Actions, which needs the model key stored as a repository secret (the owner's step) | Next session |
+| 8 | ~~Long runs need a machine that stays awake~~ Done 22 Nov: the **Task factory** workflow runs generation and the grid on GitHub Actions (start it from the Actions tab). The model key is a repository secret, added by the owner | |
 | 5 | Your name as team leader, for slide 1 | Before 4 Dec |
 | 6 | Policy on hand-fixed tasks: ship only unedited ones, or mark edited ones | Before 27 Nov |
 

@@ -738,13 +738,15 @@ class Factory:
                           "test_strengthening_model": self.roles.test_writer.model}
         out = write_package(pkg, package_dir.parent)
         write_evidence(attempt.report, out)
-        # A folder under tasks/ means "accepted by the current gate". One that no longer passes moves out.
-        if not attempt.accepted and package_dir.parent.name == "tasks":
-            rejected = package_dir.parent.parent / "rejected" / package_dir.name
-            if not rejected.exists():
-                rejected.parent.mkdir(parents=True, exist_ok=True)
-                shutil.move(str(out), str(rejected))
-                out = rejected
+        # A folder under tasks/ means "accepted by the current gate". A package that no longer passes moves
+        # to rejected/, and one from rejected/ that now passes moves to tasks/.
+        home = "tasks" if attempt.accepted else "rejected"
+        if package_dir.parent.name in ("tasks", "rejected") and package_dir.parent.name != home:
+            moved = package_dir.parent.parent / home / package_dir.name
+            if not moved.exists():
+                moved.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(out), str(moved))
+                out = moved
         attempt.package_dir = out
         (out / "hardening.json").write_text(json.dumps(
             {**attempt.to_dict(), "recipe": self.recipe.name, "models": self.roles.models(),

@@ -1,0 +1,26 @@
+# Runs the factory's own tests on every push, container tests included (on the Flask tutorial app).
+name: CI
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["output/**", "ledger/**", "docs/**", "**.md"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Build the fixture environment and record its baseline
+        run: task-factory env recipes/flaskr.toml --runs 2
+      - name: Tests
+        run: python -m unittest discover -s tests -v

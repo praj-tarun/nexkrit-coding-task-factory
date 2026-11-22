@@ -66,6 +66,20 @@ class SandboxConfig:
 class Sandbox:
     def __init__(self, config: SandboxConfig | None = None):
         self.config = config or SandboxConfig.from_env()
+        self._cpus: str | None = None
+
+    def cpus(self) -> str:
+        """The CPU limit for a run: the configured one, or all the docker host has if that is fewer
+        (a hosted CI runner may have two; asking docker for more is an error)."""
+        if self._cpus is None:
+            self._cpus = self.config.cpus
+            try:
+                found = self._docker("info", "--format", "{{.NCPU}}", timeout=20)
+                if found.returncode == 0 and float(found.stdout.strip()) < float(self.config.cpus):
+                    self._cpus = found.stdout.strip()
+            except (SandboxError, subprocess.TimeoutExpired, ValueError):
+                pass
+        return self._cpus
 
     # -- low level -------------------------------------------------------------------------
 
@@ -102,7 +116,7 @@ class Sandbox:
 
     def _base_args(self, name: str, workdir: Path, env: dict[str, str]) -> list[str]:
         cfg = self.config
-        args = ["--name", name, "--cpus", cfg.cpus, "--memory", cfg.memory, "--pids-limit", str(cfg.pids),
+        args = ["--name", name, "--cpus", self.cpus(), "--memory", cfg.memory, "--pids-limit", str(cfg.pids),
                 "-v", f"{workdir.resolve()}:{REPO_DIR}", "-w", REPO_DIR,
                 # The mounted copy belongs to another user as far as git inside the container can tell.
                 "-e", "GIT_CONFIG_COUNT=1", "-e", "GIT_CONFIG_KEY_0=safe.directory", "-e", "GIT_CONFIG_VALUE_0=*"]
