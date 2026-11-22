@@ -252,6 +252,7 @@ class Attempt:
     test_repair_rounds: int = 0  # rounds in which the test writer revised the tests
     tests_removed_in_repair: list[str] = field(default_factory=list)  # test ids that a repair round dropped
     strengthening_rounds: int = 0  # rounds in which the test writer added tests after the wrong-version grid
+    dropped_strengthening: dict | None = None  # the check report of strengthened tests that were not kept
     wrong_versions: str = ""  # short form of the grid result, for the funnel
     notes: list[str] = field(default_factory=list)
     cost_usd: float = 0.0
@@ -263,7 +264,7 @@ class Attempt:
     package: TaskPackage | None = None
 
     def to_dict(self) -> dict:
-        skip = ("report", "instruction", "package", "package_dir")
+        skip = ("report", "instruction", "package", "package_dir", "dropped_strengthening")
         d = {k: getattr(self, k) for k in self.__dataclass_fields__ if k not in skip}
         d["package_dir"] = str(self.package_dir) if self.package_dir else None
         return d
@@ -640,6 +641,10 @@ class Factory:
             if revised:
                 pkg, report = self._check(attempt, instruction, solution, revised)
                 dropped = sorted(self._new_tests(attempt.report) - self._new_tests(report))
+                if not report.valid or dropped:
+                    # Kept on the record in full: which tests failed where, so the cause can be found later.
+                    attempt.dropped_strengthening = {"tests_diff": revised, "removed_tests": dropped,
+                                                     "report": report.to_dict()}
                 if not report.valid:
                     attempt.notes.append("strengthened tests dropped: they did not pass the three-state check "
                                          f"({self._why(report)})")
@@ -697,6 +702,15 @@ class Factory:
         revised = self._diff(work, tests=True)
         return revised if revised.strip() and revised != tests else None
 
+    @staticmethod
+    def _keep_dropped(attempt: Attempt, out: Path) -> None:
+        target = out / "validation" / "strengthening_dropped.json"
+        if attempt.dropped_strengthening:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(json.dumps(attempt.dropped_strengthening, indent=2) + "\n")
+        else:
+            target.unlink(missing_ok=True)
+
     def harden_existing(self, package_dir: Path) -> Attempt:
         """Run the three-state check and the wrong-version grid on a package that already exists, and write
         the result back into its folder (strengthened tests included)."""
@@ -738,6 +752,7 @@ class Factory:
                           "test_strengthening_model": self.roles.test_writer.model}
         out = write_package(pkg, package_dir.parent)
         write_evidence(attempt.report, out)
+        self._keep_dropped(attempt, out)
         # A folder under tasks/ means "accepted by the current gate". A package that no longer passes moves
         # to rejected/, and one from rejected/ that now passes moves to tasks/.
         home = "tasks" if attempt.accepted else "rejected"
@@ -818,6 +833,7 @@ class Factory:
             out = write_package(pkg, root)
             if attempt.report is not None:
                 write_evidence(attempt.report, out)
+            self._keep_dropped(attempt, out)
         else:
             out = root / attempt.task_id
             out.mkdir(parents=True, exist_ok=True)

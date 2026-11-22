@@ -319,6 +319,20 @@ class PipelineWithGrid(unittest.TestCase):
         self.assertIn("wrong versions through", attempt.reason)
         self.assertIn("model versions: 0.5", attempt.reason)
         self.assertIn("test writer, strengthening: NOT REQUIRED: the ticket allows the sentence", attempt.notes)
+        self.assertFalse((self.output / "rejected" / attempt.task_id / "validation" / "strengthening_dropped.json").exists())
+
+    def test_strengthened_tests_that_fail_the_check_are_dropped_and_kept_on_record(self):
+        wrong = WrongWriter([KEEPS_SPACES], targeted=[ALWAYS_SAYS_NO_MATCH])
+        broken = self.test_text + "\n\ndef test_made_up(client, posts):\n    assert b'Search results for' in client.get('/?q=bread').data\n"
+        factory = self.factory([step(call("write_file", path=self.test_file, content=broken)),
+                                step(call("finish", summary="added one test"))], wrong, min_kind_size=1)
+        attempt = factory.generate()
+        self.assertFalse(attempt.accepted)  # the gap stays open, so the targeted kind is at 0 of 1
+        self.assertTrue(any(n.startswith("strengthened tests dropped: they did not pass the three-state check") for n in attempt.notes))
+        kept = json.loads((self.output / "rejected" / attempt.task_id / "validation" / "strengthening_dropped.json").read_text())
+        self.assertIn("test_made_up", kept["tests_diff"])
+        self.assertEqual(kept["report"]["grading"]["new_not_passing"], ["tests.test_blog_search::test_made_up"])
+        self.assertNotIn("test_made_up", (self.output / "rejected" / attempt.task_id / "tests" / "tests.diff").read_text())
         rejected = self.output / "rejected" / attempt.task_id
         evidence = json.loads((rejected / "validation" / "evidence.json").read_text())
         self.assertTrue(evidence["valid"])  # the three states hold; the grid is what rejected it

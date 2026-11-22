@@ -1,0 +1,27 @@
+{
+  "attempt": "h-3e14862e",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 37 of 37 wrong versions",
+  "task_id": "django-oscar-preferred-default-shipping-methods",
+  "title": "Preferred default shipping methods",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "37/37 caught",
+  "notes": [],
+  "cost_usd": 0.033887,
+  "model_seconds": 60.35,
+  "container_seconds": 645.1,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/django-oscar-preferred-default-shipping-methods",
+  "recipe": "django-oscar",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified"
+}

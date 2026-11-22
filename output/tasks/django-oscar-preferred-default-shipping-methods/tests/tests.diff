@@ -1,3 +1,90 @@
+diff --git a/tests/integration/shipping/test_preferred_default_regressions.py b/tests/integration/shipping/test_preferred_default_regressions.py
+new file mode 100644
+index 0000000..165cede
+--- /dev/null
++++ b/tests/integration/shipping/test_preferred_default_regressions.py
+@@ -0,0 +1,81 @@
++from decimal import Decimal
++from unittest import mock
++
++import pytest
++
++from oscar.apps.shipping import methods, repository
++
++
++def method(code):
++    result = methods.FixedPrice(Decimal('10.00'))
++    result.code = code
++    return result
++
++
++def setup_methods(*available):
++    basket = mock.Mock()
++    basket.is_shipping_required.return_value = True
++    basket.has_shipping_discounts = False
++    repo = repository.Repository()
++    repo.get_available_shipping_methods = mock.Mock(return_value=list(available))
++    return repo, basket
++
++
++@pytest.mark.parametrize('preferences', [
++    ['x'] * 7,
++    ['x' * 130],
++    ['match', 'missing', ''],
++    ('',),
++])
++def test_all_preferences_must_be_valid_before_selection(preferences):
++    repo, basket = setup_methods(method('match'))
++    with pytest.raises(ValueError) as error:
++        repo.get_default_shipping_method(basket, preferred_method_codes=preferences)
++    assert str(error.value) == 'Invalid shipping method preferences.'
++
++
++@pytest.mark.parametrize('preference', ['express', 'delivery'])
++def test_prefix_and_suffix_do_not_match_a_method_code(preference):
++    first, near = method('fallback'), method('express-delivery')
++    repo, basket = setup_methods(first, near)
++    assert repo.get_default_shipping_method(basket, None, [preference]) is first
++
++
++class StringPreference(str):
++    pass
++
++
++class PreferenceList(list):
++    pass
++
++
++def test_string_subclass_is_a_valid_matching_preference():
++    first, selected = method('fallback'), method('express')
++    repo, basket = setup_methods(first, selected)
++    assert repo.get_default_shipping_method(
++        basket, preferred_method_codes=[StringPreference('express')]
++    ) is selected
++
++
++def test_list_subclass_is_a_valid_preference_list():
++    first, selected = method('fallback'), method('express')
++    repo, basket = setup_methods(first, selected)
++    assert repo.get_default_shipping_method(
++        basket, preferred_method_codes=PreferenceList(['express'])
++    ) is selected
++
++
++def test_five_unmatched_preferences_fall_back_to_first_available():
++    first, last = method('first'), method('last')
++    repo, basket = setup_methods(first, last)
++    assert repo.get_default_shipping_method(
++        basket, preferred_method_codes=['a', 'b', 'c', 'd', 'e']
++    ) is first
++
++
++def test_four_preferences_choose_earliest_matching_code():
++    first, earlier, later = method('first'), method('earlier'), method('later')
++    repo, basket = setup_methods(first, earlier, later)
++    assert repo.get_default_shipping_method(
++        basket, preferred_method_codes=['missing', 'earlier', 'missing-again', 'later']
++    ) is earlier
 diff --git a/tests/integration/shipping/test_preferred_defaults.py b/tests/integration/shipping/test_preferred_defaults.py
 new file mode 100644
 index 0000000..5730ff9

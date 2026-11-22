@@ -6,7 +6,9 @@ source = "https://github.com/spring-projects/spring-petclinic"
 commit = "500158f732419217507c7656904b8e6aa1bcc0d6"
 image = "maven:3.9-eclipse-temurin-25"
 # The first build downloads every dependency into the image; later runs are offline (-o).
-setup = ["mvn test"]
+# One run of the tests fetches every plugin and dependency for later offline runs. A test that fails here
+# must not stop the build: which tests pass is the baseline's business, recorded right after.
+setup = ["mvn -Dmaven.test.failure.ignore=true -Dspring-javaformat.skip=true -Dcheckstyle.skip=true test"]
 # The build of this project also checks code formatting and style. Both are switched off for test runs:
 # a task is graded on behaviour, and a stray space must not decide whether a version can be run.
 test_command = "mvn -o -Dspring-javaformat.skip=true -Dcheckstyle.skip=true test"

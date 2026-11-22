@@ -13,7 +13,7 @@ language = "python"
 framework = "pytest"
 
 [tests]
-feature_command = "python -m pytest --sqlite --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml tests/integration/shipping/test_preferred_defaults.py"
+feature_command = "python -m pytest --sqlite --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml tests/integration/shipping/test_preferred_default_regressions.py tests/integration/shipping/test_preferred_defaults.py"
 regression_command = "python -m pytest --sqlite -n 4 --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml"
 must_pass = "every test run by feature_command, and every test of regression_command that passed before the change"
 
@@ -29,8 +29,8 @@ manual_edits = 0
 model_cost_usd = 0.051782
 model_seconds = 85.64
 container_seconds = 374.33
-hardening_attempt = "h-b6fc7173"
-strengthening_rounds = 0
-hardening_model_cost_usd = 0.035278
+hardening_attempt = "h-3e14862e"
+strengthening_rounds = 1
+hardening_model_cost_usd = 0.033887
 wrong_version_writer_model = "gpt-6.1-terra"
 test_strengthening_model = "gpt-6.1-terra"

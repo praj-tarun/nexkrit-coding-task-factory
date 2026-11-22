@@ -1,17 +1,17 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-22 17:29 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-11-22 18:08 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
 | | |
 |---|---|
 | Days to the deadline (6 Dec) | **14** |
-| Accepted tasks | **5** of 8 wanted |
-| Repositories with an accepted task | 3 of 4: express, flaskr, spring-petclinic. **None yet on the main repository (django-oscar)** |
-| Candidates so far | 9: 5 accepted, 4 rejected |
-| Model spend | **$0.73** of $2.00 (36%) |
-| Container time | 1.5 hours |
+| Accepted tasks | **6** of 8 wanted |
+| Repositories with an accepted task | 4 of 4: django-oscar, express, flaskr, spring-petclinic |
+| Candidates so far | 9: 6 accepted, 3 rejected |
+| Model spend | **$0.76** of $2.00 (38%) |
+| Container time | 1.7 hours |
 
 ## Accepted tasks
 
@@ -19,6 +19,7 @@ A task is accepted when the three states hold (the new tests pass with the refer
 
 | Task | Repository | Fail without the feature | Still passing | Wrong versions caught | Hunter | Cost |
 |---|---|---|---|---|---|---|
+| [Preferred default shipping methods](output/tasks/django-oscar-preferred-default-shipping-methods/instruction.md) | django-oscar | 53 | 1797 | 37 of 37 | 0 → 10 of 10 | $0.09 |
 | [Minimal responses for write requests](output/tasks/express-minimal-responses-for-write-requests/instruction.md) | express | 30 | 1282 | 34 of 34 | 0 → 10 of 10 | $0.11 |
 | [Opt-in JSON hijacking prefix](output/tasks/express-opt-in-json-hijacking-prefix/instruction.md) | express | 18 | 1282 | 23 of 23 | 0 → 10 of 10 | $0.12 |
 | [Strict JSONP callback names](output/tasks/express-strict-jsonp-callback-names/instruction.md) | express | 11 | 1282 | 22 of 23 | 0 → 10 of 10 | $0.13 |
@@ -29,7 +30,6 @@ A task is accepted when the three states hold (the new tests pass with the refer
 
 | Candidate | Repository | Stopped at | Why |
 |---|---|---|---|
-| Preferred default shipping methods | django-oscar | wrong versions | the tests let 10 of 37 wrong versions through (caught rate 0.73, required 0.8; targeted versions: 0.0) |
 | Stable search ordering | django-oscar | validate | no new test fails without the feature; 2 new test(s) do not pass with the reference solution (repair rounds changed nothing) |
 | Add a personal post archive | flaskr | validate | 1 existing test(s) stop passing (repair rounds changed nothing) |
 | Sort posts by date or title | flaskr | validate | 11 new test(s) do not pass with the reference solution (the repair round changed nothing) |
@@ -38,16 +38,16 @@ A task is accepted when the three states hold (the new tests pass with the refer
 
 | Repository | Stack | Role | Candidates | Accepted | Model cost |
 |---|---|---|---|---|---|
-| django-oscar | Python, Django, pytest | main | 2 | 0 | $0.10 |
+| django-oscar | Python, Django, pytest | main | 2 | 1 | $0.10 |
 | express | JavaScript, Node.js, mocha | third stack | 3 | 3 | $0.36 |
 | flaskr | Python, Flask, pytest | fast fixture | 3 | 1 | $0.06 |
 | spring-petclinic | Java, Spring Boot, Maven | second stack | 1 | 1 | $0.15 |
 
-Spend by model: `gpt-6.1-terra` $0.68; `gpt-6-luna` $0.04.
+Spend by model: `gpt-6.1-terra` $0.72; `gpt-6-luna` $0.04.
 
 ## Roadmap
 
-8 of 20 milestones done.
+10 of 21 milestones done.
 
 | By | Milestone | State | Note |
 |---|---|---|---|
@@ -59,7 +59,8 @@ Spend by model: `gpt-6.1-terra` $0.68; `gpt-6-luna` $0.04.
 | 3 Dec | The same pipeline on a second and a third stack | ✅ done | Java and JavaScript, finished 21 Nov |
 | 22 Nov | Runs on GitHub's servers; own tests on every push | ✅ done |  |
 | 26 Nov | Three tasks accepted under the full gate | ✅ done | Flask app, Express, PetClinic (22 Nov) |
-| 24 Nov | A task on django-oscar, the main repository, accepted under the full gate | 🔄 in progress | its strengthened tests fail inside the whole suite; cause being looked for |
+| 24 Nov | A task on django-oscar, the main repository, accepted under the full gate | ✅ done | 22 Nov: 37 of 37 wrong versions caught after one strengthening round |
+| 22 Nov | Progress dashboard, rebuilt after every run | ✅ done |  |
 | 28 Nov | Six to eight accepted tasks across the repositories | 🔄 in progress | the count is at the top of this page |
 | 26 Nov | Stub control, and reruns of the tests-only state | ⬜ to do |  |
 | 28 Nov | Evidence card per task, and a task gallery | ⬜ to do |  |
@@ -76,17 +77,19 @@ Spend by model: `gpt-6.1-terra` $0.68; `gpt-6-luna` $0.04.
 
 - **Policy on hand-fixed tasks: ship only unedited ones, or allow edited ones marked on their cards** (by 27 Nov)
 - **Look over the accepted tasks and say which may ship** (by 27 Nov)
-- **Decide whether to raise the spending cap: what is left covers roughly ten more candidates** (by 26 Nov)
+- **Decide whether to raise the spending cap: what is left covers roughly eight more candidates** (by 26 Nov)
 - **Check the Actions minutes left this month (Settings, Billing); a django-oscar run uses about 30** (by 25 Nov)
 - **Team leader name for slide 1** (by 4 Dec)
 - **Say when the repository may be made public** (by 5 Dec)
 
 ## Open problems
 
-- django-oscar has no accepted task: the tests written to close the hunter's ten gaps pass alone but not inside the whole suite, and two existing tests stop passing.
+- On GitHub's two-core runners a django-oscar re-check lost tests inside the whole suite, although the same tests pass on a four-core machine. django-oscar is checked locally until that is understood; the full report is now kept whenever it happens.
 - django-oscar's suite sometimes hangs until the 15-minute limit; a killed check is repeated once.
 - The gate is only as sharp as its wrong versions. Mechanical changes and versions written without sight of the tests were all caught even by tests known to be weak; only the gap hunter exposed them.
 - Yield figures rest on a handful of candidates per repository.
+- Only one accepted task is on the main repository; most are on Express, where a run is quick and cheap.
+- A cloud run can fail while building an environment, before any model call (seen once on PetClinic, when a test failed during the dependency download; the build now tolerates that).
 
 ## Where to look
 

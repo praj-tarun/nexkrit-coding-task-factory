@@ -56,8 +56,13 @@ note = "Flask app, Express, PetClinic (22 Nov)"
 [[milestone]]
 due = "24 Nov"
 name = "A task on django-oscar, the main repository, accepted under the full gate"
-state = "in_progress"
-note = "its strengthened tests fail inside the whole suite; cause being looked for"
+state = "done"
+note = "22 Nov: 37 of 37 wrong versions caught after one strengthening round"
+
+[[milestone]]
+due = "22 Nov"
+name = "Progress dashboard, rebuilt after every run"
+state = "done"
 
 [[milestone]]
 due = "28 Nov"
@@ -129,7 +134,7 @@ due = "27 Nov"
 state = "open"
 
 [[owner_item]]
-item = "Decide whether to raise the spending cap: what is left covers roughly ten more candidates"
+item = "Decide whether to raise the spending cap: what is left covers roughly eight more candidates"
 due = "26 Nov"
 state = "open"
 
@@ -149,7 +154,7 @@ due = "5 Dec"
 state = "open"
 
 [[problem]]
-text = "django-oscar has no accepted task: the tests written to close the hunter's ten gaps pass alone but not inside the whole suite, and two existing tests stop passing."
+text = "On GitHub's two-core runners a django-oscar re-check lost tests inside the whole suite, although the same tests pass on a four-core machine. django-oscar is checked locally until that is understood; the full report is now kept whenever it happens."
 
 [[problem]]
 text = "django-oscar's suite sometimes hangs until the 15-minute limit; a killed check is repeated once."
@@ -159,3 +164,9 @@ text = "The gate is only as sharp as its wrong versions. Mechanical changes and 
 
 [[problem]]
 text = "Yield figures rest on a handful of candidates per repository."
+
+[[problem]]
+text = "Only one accepted task is on the main repository; most are on Express, where a run is quick and cheap."
+
+[[problem]]
+text = "A cloud run can fail while building an environment, before any model call (seen once on PetClinic, when a test failed during the dependency download; the build now tolerates that)."

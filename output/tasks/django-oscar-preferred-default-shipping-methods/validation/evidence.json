@@ -1,0 +1,851 @@
+{
+  "task_id": "django-oscar-preferred-default-shipping-methods",
+  "base_commit": "a5ed3c9c17d4cf6ee18aa9795b493172416ab68b",
+  "valid": true,
+  "states": [
+    {
+      "name": "baseline",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 1,
+      "duration_s": 816.1,
+      "log_tail": "4 run(s) of the untouched suite, recorded 2026-11-21T00:57:01Z for this image; stored result reused. 1797 tests pass in every run and form the regression set; 6 pass in some runs only and 9 in none (both left out). Exit code and counts are those of the last run.",
+      "counts": {
+        "passed": 1802,
+        "failed": 8,
+        "error": 0,
+        "skipped": 2,
+        "total": 1812
+      },
+      "ok": true
+    },
+    {
+      "name": "reference_applied",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 1,
+      "duration_s": 356.1,
+      "log_tail": "on/offer/test_range.py:193: RemovedInTreebeard8Warning: Using Category.add_child() is deprecated. Use Category.objects.add_child(target) instead.\n    grand_child_category = child_category.add_child(name=\"grand-child\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_product_duplicated_in_all_products\n  /repo/tests/integration/offer/test_range.py:216: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category1 = catalogue_models.Category.add_root(name=\"cat1\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_product_duplicated_in_all_products\n  /repo/tests/integration/offer/test_range.py:217: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category2 = catalogue_models.Category.add_root(name=\"cat2\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_product_remove_from_range\n  /repo/tests/integration/offer/test_range.py:235: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category = catalogue_models.Category.add_root(name=\"root\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_range_is_reordable\n  /repo/tests/integration/offer/test_range.py:263: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category = catalogue_models.Category.add_root(name=\"root\")\n\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category_materialized\n  /repo/tests/integration/offer/test_range.py:344: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    parent_category = catalogue_models.Category.add_root(name=\"parent\")\n\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category_materialized\n  /repo/tests/integration/offer/test_range.py:345: RemovedInTreebeard8Warning: Using Category.add_child() is deprecated. Use Category.objects.add_child(target) instead.\n    child_category = parent_category.add_child(name=\"child\")\n\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category_materialized\n  /repo/tests/integration/offer/test_range.py:346: RemovedInTreebeard8Warning: Using Category.add_child() is deprecated. Use Category.objects.add_child(target) instead.\n    grand_child_category = child_category.add_child(name=\"grand-child\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/integration/checkout/test_views.py::ThankYouViewTestCase::test_analytics_event_triggered_only_on_first_view\nFAILED tests/integration/checkout/test_views.py::ThankYouViewTestCase::test_missing_order_id_in_the_session\nFAILED tests/integration/checkout/test_views.py::ThankYouViewTestCase::test_order_id_in_the_session_is_for_a_non_existent_order\nFAILED tests/integration/catalogue/test_category.py::TestCategoryFactory::test_updating_subtree_slugs_when_moving_category_to_new_parent\nFAILED tests/integration/catalogue/test_category.py::TestCategoryFactory::test_updating_subtree_when_moving_category_to_new_sibling\nFAILED tests/integration/order/test_creator.py::TestConcurrentOrderPlacement::test_single_usage\nFAILED tests/integration/order/test_creator.py::TestConcurrentOrderPlacement::test_voucher_single_usage\n7 failed, 1867 passed, 2 skipped, 3726 warnings, 104 subtests passed in 175.41s (0:02:55)\n/repo/src/oscar/apps/analytics/reports.py:93: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n  queryset = UserRecord._default_manager.select_related().all()\n",
+      "counts": {
+        "passed": 1867,
+        "failed": 7,
+        "error": 0,
+        "skipped": 2,
+        "total": 1876
+      },
+      "ok": true
+    },
+    {
+      "name": "feature_removed",
+      "expected": "fail",
+      "actual": "fail",
+      "exit_code": 1,
+      "duration_s": 1.99,
+      "log_tail": "are_rejected_before_lookup[True-False]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences3]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences4]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences5]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences6]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences7]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences8]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences9]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences10]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences11]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences12]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences13]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-first]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-1]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-False]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences3]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences4]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences5]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences6]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences7]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences8]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences9]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences10]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences11]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences12]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences13]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_selection_uses_address_filtered_methods_and_preserves_charge\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_selected_method_includes_shipping_offer_discount\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_preferences_are_consumed_and_other_keywords_forwarded\n53 failed, 11 passed, 1 warning in 0.28s\n/repo/src/oscar/apps/analytics/reports.py:93: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n  queryset = UserRecord._default_manager.select_related().all()\n",
+      "counts": {
+        "passed": 11,
+        "failed": 53,
+        "error": 0,
+        "skipped": 0,
+        "total": 64
+      },
+      "ok": true
+    }
+  ],
+  "grading": {
+    "fail_to_pass": [
+      "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences0]",
+      "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences1]",
+      "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences2]",
+      "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences3]",
+      "tests.integration.shipping.test_preferred_default_regressions::test_four_preferences_choose_earliest_matching_code",
+      "tests.integration.shipping.test_preferred_default_regressions::test_list_subclass_is_a_valid_preference_list",
+      "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[delivery]",
+      "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[express]",
+      "tests.integration.shipping.test_preferred_default_regressions::test_string_subclass_is_a_valid_matching_preference",
+      "tests.integration.shipping.test_preferred_defaults::test_duplicate_method_codes_choose_first_available_and_repeated_preferences",
+      "tests.integration.shipping.test_preferred_defaults::test_earliest_matching_preference_wins_over_available_order",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-1]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-False]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-first]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences10]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences11]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences12]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences13]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences3]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences4]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences5]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences6]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences7]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences8]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences9]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-1]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-False]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-first]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences10]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences11]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences12]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences13]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences3]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences4]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences5]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences6]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences7]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences8]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences9]",
+      "tests.integration.shipping.test_preferred_defaults::test_matching_is_exact_case_sensitive_and_does_not_trim[ express]",
+      "tests.integration.shipping.test_preferred_defaults::test_matching_is_exact_case_sensitive_and_does_not_trim[EXPRESS]",
+      "tests.integration.shipping.test_preferred_defaults::test_matching_is_exact_case_sensitive_and_does_not_trim[express ]",
+      "tests.integration.shipping.test_preferred_defaults::test_matching_is_exact_case_sensitive_and_does_not_trim[express]",
+      "tests.integration.shipping.test_preferred_defaults::test_preferences_are_consumed_and_other_keywords_forwarded",
+      "tests.integration.shipping.test_preferred_defaults::test_selected_method_includes_shipping_offer_discount",
+      "tests.integration.shipping.test_preferred_defaults::test_selection_uses_address_filtered_methods_and_preserves_charge",
+      "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-code1]",
+      "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-code2]",
+      "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-x]",
+      "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-code1]",
+      "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-code2]",
+      "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-x]",
+      "tests.integration.shipping.test_preferred_defaults::test_whitespace_only_preference_matches_only_identical_code"
+    ],
+    "fail_kinds": {
+      "failed": 53
+    },
+    "new_passing_without_feature": [
+      "tests.integration.shipping.test_preferred_default_regressions::test_five_unmatched_preferences_fall_back_to_first_available",
+      "tests.integration.shipping.test_preferred_defaults::test_no_available_methods_raises_existing_error_with_valid_preferences[None]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_available_methods_raises_existing_error_with_valid_preferences[preferences1]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_available_methods_raises_existing_error_with_valid_preferences[preferences2]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[None]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[preferences1]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[preferences2]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[preferences3]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[preferences4]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_shipping_required_remains_the_only_candidate",
+      "tests.integration.shipping.test_preferred_defaults::test_omitted_preferences_fall_back_to_first"
+    ],
+    "new_skipped_without_feature": [],
+    "new_not_passing": [],
+    "new_skipped_with_reference": [],
+    "new_not_passing_in_suite": [],
+    "pass_to_pass": 1797,
+    "regressions": [],
+    "regressions_solution_only": null,
+    "regressions_not_confirmed": [
+      "tests.functional.catalogue.test_catalogue.TestProductListView::test_invalid_page_redirects_to_index",
+      "tests.functional.checkout.test_guest_checkout.TestPaymentMethodView::test_check_user_email_is_captured"
+    ],
+    "baseline_not_passing": [
+      "tests.integration.catalogue.test_category.TestCategoryFactory::test_updating_subtree_slugs_when_moving_category_to_new_parent",
+      "tests.integration.catalogue.test_category.TestCategoryFactory::test_updating_subtree_when_moving_category_to_new_sibling",
+      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_analytics_event_triggered_only_on_first_view",
+      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_missing_order_id_in_the_session",
+      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_order_id_in_the_session_is_for_a_non_existent_order",
+      "tests.integration.order.test_creator.TestConcurrentOrderPlacement::test_single_usage",
+      "tests.integration.order.test_creator.TestConcurrentOrderPlacement::test_voucher_single_usage"
+    ],
+    "baseline_flaky": [
+      "tests.functional.catalogue.test_catalogue.TestProductListView::test_shows_add_to_basket_button_for_available_product",
+      "tests.functional.checkout.test_guest_checkout.TestPaymentDetailsPreviewView::test_handles_invalid_payment_forms",
+      "tests.functional.dashboard.test_catalogue_bulk_actions.TestMakeProductsNonPublicFlow::test_submit_makes_children_non_public",
+      "tests.functional.dashboard.test_catalogue_bulk_actions.TestSetProductPriceFlow::test_get_shows_price_form",
+      "tests.functional.dashboard.test_product.TestCreateParentProduct::test_for_smoke",
+      "tests.unit.core.test_thumbnails.TestThumbnailer::test_sorl_thumbnail"
+    ],
+    "ok": true,
+    "problems": [],
+    "warnings": []
+  },
+  "environment": {
+    "image": "tf-env-django-oscar:a5ed3c9c17d4-bafadcf9",
+    "image_id": "sha256:89c7c309e0b18d7a393cd3ae2fea8eb0fd80ba87e04be4ac1eb12265ac00c461",
+    "base_image": "python:3.12-slim",
+    "network": "none",
+    "suite_command": "python -m pytest --sqlite -n 4 --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml",
+    "new_tests_command": "python -m pytest --sqlite --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml tests/integration/shipping/test_preferred_default_regressions.py tests/integration/shipping/test_preferred_defaults.py",
+    "baseline_reused": true,
+    "solution_only_suite_run": false,
+    "tests_diff_changes_beyond_new_tests": [],
+    "suite_rerun_to_confirm_regressions": true
+  },
+  "wrong_versions": {
+    "versions": [
+      {
+        "id": "op-01",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:64: `or len(preferred_method_codes) > 5` -> `or len(preferred_method_codes) >= 5`",
+        "description": "",
+        "requirement": "",
+        "operator": "boundary",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_five_unmatched_preferences_fall_back_to_first_available",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-code1]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-code2]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-x]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-code1]"
+        ],
+        "note": "7 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-02",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:80: `if method.code == code:` -> `if method.code != code:`",
+        "description": "",
+        "requirement": "",
+        "operator": "comparison",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_four_preferences_choose_earliest_matching_code",
+          "tests.integration.shipping.test_preferred_default_regressions::test_list_subclass_is_a_valid_preference_list",
+          "tests.integration.shipping.test_preferred_default_regressions::test_string_subclass_is_a_valid_matching_preference",
+          "tests.integration.shipping.test_preferred_defaults::test_duplicate_method_codes_choose_first_available_and_repeated_preferences",
+          "tests.integration.shipping.test_preferred_defaults::test_earliest_matching_preference_wins_over_available_order"
+        ],
+        "note": "19 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-03",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:66: `not isinstance(code, str) or not 1 <= len(code) <= 128` -> `not isinstance(code, str) or not 0 <= len(code) <= 128`",
+        "description": "",
+        "requirement": "",
+        "operator": "limit",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences2]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences3]",
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences11]",
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences6]",
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences11]"
+        ],
+        "note": "6 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-04",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:66: `not isinstance(code, str) or not 1 <= len(code) <= 128` -> `not isinstance(code, str) and not 1 <= len(code) <= 128`",
+        "description": "",
+        "requirement": "",
+        "operator": "logic",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences1]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences2]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences3]",
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences11]",
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences12]"
+        ],
+        "note": "17 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-05",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:66: `not isinstance(code, str) or not 1 <= len(code) <= 128` -> `isinstance(code, str) or not 1 <= len(code) <= 128`",
+        "description": "",
+        "requirement": "",
+        "operator": "negation",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_five_unmatched_preferences_fall_back_to_first_available",
+          "tests.integration.shipping.test_preferred_default_regressions::test_four_preferences_choose_earliest_matching_code",
+          "tests.integration.shipping.test_preferred_default_regressions::test_list_subclass_is_a_valid_preference_list",
+          "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[delivery]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[express]"
+        ],
+        "note": "30 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-06",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:81: `return method` -> `return None`",
+        "description": "",
+        "requirement": "",
+        "operator": "result",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_four_preferences_choose_earliest_matching_code",
+          "tests.integration.shipping.test_preferred_default_regressions::test_list_subclass_is_a_valid_preference_list",
+          "tests.integration.shipping.test_preferred_default_regressions::test_string_subclass_is_a_valid_matching_preference",
+          "tests.integration.shipping.test_preferred_defaults::test_duplicate_method_codes_choose_first_available_and_repeated_preferences",
+          "tests.integration.shipping.test_preferred_defaults::test_earliest_matching_preference_wins_over_available_order"
+        ],
+        "note": "19 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-07",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:66: `not isinstance(code, str) or not 1 <= len(code) <= 128` -> `not isinstance(code, str) or not 1 < len(code) <= 128`",
+        "description": "",
+        "requirement": "",
+        "operator": "boundary",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_five_unmatched_preferences_fall_back_to_first_available",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-x]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-x]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-08",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:64: `or len(preferred_method_codes) > 5` -> `or len(preferred_method_codes) > 4`",
+        "description": "",
+        "requirement": "",
+        "operator": "limit",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_five_unmatched_preferences_fall_back_to_first_available",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-code1]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-code2]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-x]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-code1]"
+        ],
+        "note": "7 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-09",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:62: `if preferred_method_codes is not None and (` -> `if preferred_method_codes is not None or (`",
+        "description": "",
+        "requirement": "",
+        "operator": "logic",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_five_unmatched_preferences_fall_back_to_first_available",
+          "tests.integration.shipping.test_preferred_default_regressions::test_four_preferences_choose_earliest_matching_code",
+          "tests.integration.shipping.test_preferred_default_regressions::test_list_subclass_is_a_valid_preference_list",
+          "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[delivery]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[express]"
+        ],
+        "note": "32 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-10",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:63: `not isinstance(preferred_method_codes, (list, tuple))` -> `isinstance(preferred_method_codes, (list, tuple))`",
+        "description": "",
+        "requirement": "",
+        "operator": "negation",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_five_unmatched_preferences_fall_back_to_first_available",
+          "tests.integration.shipping.test_preferred_default_regressions::test_four_preferences_choose_earliest_matching_code",
+          "tests.integration.shipping.test_preferred_default_regressions::test_list_subclass_is_a_valid_preference_list",
+          "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[delivery]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[express]"
+        ],
+        "note": "41 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-11",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:70: `raise ValueError(\"Invalid shipping method preferences.\")` -> `pass`",
+        "description": "",
+        "requirement": "",
+        "operator": "result",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences0]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences1]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences2]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences3]",
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-1]"
+        ],
+        "note": "32 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-12",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:64: `or len(preferred_method_codes) > 5` -> `or len(preferred_method_codes) > 6`",
+        "description": "",
+        "requirement": "",
+        "operator": "limit",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences10]",
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences10]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-13",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:64: `or len(preferred_method_codes) > 5` -> `and len(preferred_method_codes) > 5`",
+        "description": "",
+        "requirement": "",
+        "operator": "logic",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences0]",
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-1]",
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-False]",
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-first]",
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences10]"
+        ],
+        "note": "15 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-14",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:62: `if preferred_method_codes is not None and (` -> `if preferred_method_codes is None and (`",
+        "description": "",
+        "requirement": "",
+        "operator": "negation",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences0]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences1]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences2]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences3]",
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-1]"
+        ],
+        "note": "35 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-15",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:66: `not isinstance(code, str) or not 1 <= len(code) <= 128` -> `not isinstance(code, str) or not 2 <= len(code) <= 128`",
+        "description": "",
+        "requirement": "",
+        "operator": "limit",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_five_unmatched_preferences_fall_back_to_first_available",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-x]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-x]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-16",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:65: `or any(` -> `and any(`",
+        "description": "",
+        "requirement": "",
+        "operator": "logic",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences0]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences1]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences2]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences3]",
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences10]"
+        ],
+        "note": "20 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-17",
+        "kind": "operator",
+        "change": "src/oscar/apps/shipping/repository.py:78: `for code in preferred_method_codes or ():` -> `for code in preferred_method_codes and ():`",
+        "description": "",
+        "requirement": "",
+        "operator": "logic",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_four_preferences_choose_earliest_matching_code",
+          "tests.integration.shipping.test_preferred_default_regressions::test_list_subclass_is_a_valid_preference_list",
+          "tests.integration.shipping.test_preferred_default_regressions::test_string_subclass_is_a_valid_matching_preference",
+          "tests.integration.shipping.test_preferred_defaults::test_duplicate_method_codes_choose_first_available_and_repeated_preferences",
+          "tests.integration.shipping.test_preferred_defaults::test_earliest_matching_preference_wins_over_available_order"
+        ],
+        "note": "21 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-01",
+        "kind": "model",
+        "change": "src/oscar/apps/shipping/repository.py: `for code in preferred_method_codes or ():` -> `for code in reversed(preferred_method_codes or ()):`",
+        "description": "When two available codes are preferred in order, the later preference wins instead of the earlier one.",
+        "requirement": "1",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_four_preferences_choose_earliest_matching_code",
+          "tests.integration.shipping.test_preferred_defaults::test_earliest_matching_preference_wins_over_available_order"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-02",
+        "kind": "model",
+        "change": "src/oscar/apps/shipping/repository.py: `if method.code == code:` -> `if method.code.lower() == code.lower():`",
+        "description": "A preference with different letter case matches a method code instead of falling back to the first available method.",
+        "requirement": "1",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[preferences4]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-03",
+        "kind": "model",
+        "change": "src/oscar/apps/shipping/repository.py: `for method in shipping_methods:` -> `for method in reversed(shipping_methods):`",
+        "description": "When available methods share a preferred code, the last matching method is returned instead of the first.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_defaults::test_duplicate_method_codes_choose_first_available_and_repeated_preferences"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-04",
+        "kind": "model",
+        "change": "src/oscar/apps/shipping/repository.py: `return shipping_methods[0]` -> `return shipping_methods[-1]`",
+        "description": "When no preference matches, the last available method is returned instead of the first.",
+        "requirement": "3",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_five_unmatched_preferences_fall_back_to_first_available",
+          "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[delivery]",
+          "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[express]",
+          "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[None]",
+          "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[preferences1]"
+        ],
+        "note": "9 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-05",
+        "kind": "model",
+        "change": "src/oscar/apps/shipping/repository.py: `or len(preferred_method_codes) > 5` -> `or len(preferred_method_codes) >= 5`",
+        "description": "A preference list with exactly five strings raises an invalid-preferences error.",
+        "requirement": "4",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_five_unmatched_preferences_fall_back_to_first_available",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-code1]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-code2]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-x]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-code1]"
+        ],
+        "note": "7 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-06",
+        "kind": "model",
+        "change": "src/oscar/apps/shipping/repository.py: `not 1 <= len(code) <= 128` -> `not 1 <= len(code) < 128`",
+        "description": "A preference containing exactly 128 characters raises an invalid-preferences error.",
+        "requirement": "4",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-code1]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-code2]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-code1]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-code2]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-07",
+        "kind": "model",
+        "change": "src/oscar/apps/shipping/repository.py: `not isinstance(preferred_method_codes, (list, tuple))` -> `not isinstance(preferred_method_codes, list)`",
+        "description": "A tuple of valid preferred codes raises an invalid-preferences error instead of being accepted.",
+        "requirement": "4",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_defaults::test_duplicate_method_codes_choose_first_available_and_repeated_preferences",
+          "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[preferences2]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-code1]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-code2]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-x]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-08",
+        "kind": "model",
+        "change": "src/oscar/apps/shipping/repository.py: `if len(shipping_methods) == 0:\n            raise ImproperlyConfigured` -> `if basket.is_shipping_required() and basket.has_shipping_discounts:\n            `",
+        "description": "When a shipping offer applies, the selected method is returned without its discount wrapper.",
+        "requirement": "5",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_defaults::test_selected_method_includes_shipping_offer_discount"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-09",
+        "kind": "model",
+        "change": "src/oscar/apps/shipping/repository.py: `You need to define some shipping methods` -> `No shipping methods available`",
+        "description": "When no shipping methods are available, the configuration error has the wrong message.",
+        "requirement": "7",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_defaults::test_no_available_methods_raises_existing_error_with_valid_preferences[None]",
+          "tests.integration.shipping.test_preferred_defaults::test_no_available_methods_raises_existing_error_with_valid_preferences[preferences1]",
+          "tests.integration.shipping.test_preferred_defaults::test_no_available_methods_raises_existing_error_with_valid_preferences[preferences2]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-10",
+        "kind": "model",
+        "change": "src/oscar/apps/shipping/repository.py: `basket, shipping_addr=shipping_addr, **kwargs\n        )\n        if len(shipping_` -> `basket, shipping_addr=shipping_addr,\n            preferred_method_codes=preferre`",
+        "description": "A supplied preference is passed to the available-method lookup instead of being consumed by default-method selection.",
+        "requirement": "8",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_defaults::test_preferences_are_consumed_and_other_keywords_forwarded",
+          "tests.integration.shipping.test_preferred_defaults::test_selection_uses_address_filtered_methods_and_preserves_charge"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-01",
+        "kind": "targeted",
+        "change": "src/oscar/apps/shipping/repository.py: `or len(preferred_method_codes) > 5` -> `or len(preferred_method_codes) == 6`",
+        "description": "A preference list with seven entries is accepted instead of raising ValueError.",
+        "requirement": "4",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences0]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-02",
+        "kind": "targeted",
+        "change": "src/oscar/apps/shipping/repository.py: `not isinstance(code, str) or not 1 <= len(code) <= 128` -> `not isinstance(code, str) or len(code) in (0, 129)`",
+        "description": "A preference containing 130 characters is accepted instead of raising ValueError.",
+        "requirement": "4",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences1]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-03",
+        "kind": "targeted",
+        "change": "src/oscar/apps/shipping/repository.py: `if method.code == code:` -> `if method.code.startswith(code):`",
+        "description": "A preference that is a prefix of an available method code matches that method instead of falling back.",
+        "requirement": "1",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[express]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-04",
+        "kind": "targeted",
+        "change": "src/oscar/apps/shipping/repository.py: `if method.code == code:` -> `if method.code.endswith(code):`",
+        "description": "A preference that is a suffix of an available method code matches that method instead of falling back.",
+        "requirement": "1",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[delivery]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-05",
+        "kind": "targeted",
+        "change": "src/oscar/apps/shipping/repository.py: `for code in preferred_method_codes` -> `for code in preferred_method_codes[:2]`",
+        "description": "A list with an invalid third preference is accepted instead of raising ValueError.",
+        "requirement": "4",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences2]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-06",
+        "kind": "targeted",
+        "change": "src/oscar/apps/shipping/repository.py: `for code in preferred_method_codes` -> `for code in (preferred_method_codes if isinstance(preferred_method_codes, list) `",
+        "description": "A tuple containing an empty string is accepted instead of raising ValueError.",
+        "requirement": "4",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences3]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-07",
+        "kind": "targeted",
+        "change": "src/oscar/apps/shipping/repository.py: `not isinstance(code, str) or not 1 <= len(code) <= 128` -> `type(code) is not str or not 1 <= len(code) <= 128`",
+        "description": "A preference that is an instance of a string subclass is rejected instead of being accepted.",
+        "requirement": "4",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_string_subclass_is_a_valid_matching_preference"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-08",
+        "kind": "targeted",
+        "change": "src/oscar/apps/shipping/repository.py: `not isinstance(preferred_method_codes, (list, tuple))` -> `type(preferred_method_codes) not in (list, tuple)`",
+        "description": "A valid preference list that is an instance of a list subclass is rejected instead of being accepted.",
+        "requirement": "4",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_list_subclass_is_a_valid_preference_list"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-09",
+        "kind": "targeted",
+        "change": "src/oscar/apps/shipping/repository.py: `return shipping_methods[0]` -> `return shipping_methods[-1] if preferred_method_codes is not None and len(prefer`",
+        "description": "A five-entry preference list with no matching codes returns the last available method instead of the first.",
+        "requirement": "3",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_five_unmatched_preferences_fall_back_to_first_available"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-10",
+        "kind": "targeted",
+        "change": "src/oscar/apps/shipping/repository.py: `for code in preferred_method_codes or ():` -> `for code in (reversed(preferred_method_codes) if preferred_method_codes and len(`",
+        "description": "A four-entry preference list can select the latest matching preference instead of the earliest.",
+        "requirement": "1",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_default_regressions::test_four_preferences_choose_earliest_matching_code"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      }
+    ],
+    "caught": 37,
+    "survived": 0,
+    "discarded": 0,
+    "survivors_judged_unobservable": 0,
+    "caught_rate_raw": 1.0,
+    "caught_rate": 1.0,
+    "by_kind": {
+      "model": {
+        "versions": 10,
+        "caught": 10,
+        "survived": 0,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      },
+      "operator": {
+        "versions": 17,
+        "caught": 17,
+        "survived": 0,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      },
+      "targeted": {
+        "versions": 10,
+        "caught": 10,
+        "survived": 0,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      }
+    },
+    "existing_suite_run_against_survivors": false,
+    "required_caught_rate": 0.8,
+    "passed": true,
+    "strengthening_rounds": 1,
+    "before_strengthening": {
+      "versions": 37,
+      "caught": 27,
+      "survived": 10,
+      "discarded": 0,
+      "survivors_judged_unobservable": 0,
+      "caught_rate_raw": 0.73,
+      "caught_rate": 0.73,
+      "by_kind": {
+        "model": {
+          "versions": 10,
+          "caught": 10,
+          "survived": 0,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 1.0,
+          "caught_rate": 1.0
+        },
+        "operator": {
+          "versions": 17,
+          "caught": 17,
+          "survived": 0,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 1.0,
+          "caught_rate": 1.0
+        },
+        "targeted": {
+          "versions": 10,
+          "caught": 0,
+          "survived": 10,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 0.0,
+          "caught_rate": 0.0
+        }
+      },
+      "existing_suite_run_against_survivors": false
+    }
+  }
+}
