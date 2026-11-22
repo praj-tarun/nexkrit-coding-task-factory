@@ -1,5 +1,5 @@
 {
-  "attempt": "h-b48aa30a",
+  "attempt": "h-b6fc7173",
   "accepted": false,
   "stage": "wrong_versions",
   "reason": "the tests let 10 of 37 wrong versions through (caught rate 0.73, required 0.8; targeted versions: 0.0)",
@@ -11,13 +11,13 @@
   "strengthening_rounds": 0,
   "wrong_versions": "27/37 caught",
   "notes": [
-    "strengthened tests dropped: they did not pass the three-state check (reference_applied: expected pass, got error ([a run produced no test results]))"
+    "strengthened tests dropped: they did not pass the three-state check (68 new test(s) pass alone but not in the whole suite; 2 existing test(s) stop passing)"
   ],
-  "cost_usd": 0.031517,
-  "model_seconds": 53.93,
-  "container_seconds": 1327.38,
+  "cost_usd": 0.035278,
+  "model_seconds": 45.83,
+  "container_seconds": 691.32,
   "out_of_budget": false,
-  "package_dir": "output/tasks/django-oscar-preferred-default-shipping-methods",
+  "package_dir": "output/rejected/django-oscar-preferred-default-shipping-methods",
   "recipe": "django-oscar",
   "models": {
     "proposer": "gpt-6.1-terra",

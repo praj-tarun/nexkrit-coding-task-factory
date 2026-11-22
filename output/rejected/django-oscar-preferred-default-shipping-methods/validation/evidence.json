@@ -8,11 +8,11 @@
       "expected": "pass",
       "actual": "pass",
       "exit_code": 1,
-      "duration_s": 816.1,
-      "log_tail": "4 run(s) of the untouched suite, recorded 2026-11-21T00:57:01Z for this image; stored result reused. 1797 tests pass in every run and form the regression set; 6 pass in some runs only and 9 in none (both left out). Exit code and counts are those of the last run.",
+      "duration_s": 769.9,
+      "log_tail": "4 run(s) of the untouched suite, recorded 2026-11-22T07:25:09Z for this image; stored result reused. 1801 tests pass in every run and form the regression set; 5 pass in some runs only and 6 in none (both left out). Exit code and counts are those of the last run.",
       "counts": {
-        "passed": 1802,
-        "failed": 8,
+        "passed": 1803,
+        "failed": 7,
         "error": 0,
         "skipped": 2,
         "total": 1812
@@ -24,11 +24,11 @@
       "expected": "pass",
       "actual": "pass",
       "exit_code": 1,
-      "duration_s": 374.14,
-      "log_tail": "egration/offer/test_range.py::TestPartialRange::test_product_duplicated_in_all_products\n  /repo/tests/integration/offer/test_range.py:216: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category1 = catalogue_models.Category.add_root(name=\"cat1\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_product_duplicated_in_all_products\n  /repo/tests/integration/offer/test_range.py:217: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category2 = catalogue_models.Category.add_root(name=\"cat2\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_product_remove_from_range\n  /repo/tests/integration/offer/test_range.py:235: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category = catalogue_models.Category.add_root(name=\"root\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_range_is_reordable\n  /repo/tests/integration/offer/test_range.py:263: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category = catalogue_models.Category.add_root(name=\"root\")\n\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category_materialized\n  /repo/tests/integration/offer/test_range.py:344: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    parent_category = catalogue_models.Category.add_root(name=\"parent\")\n\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category_materialized\n  /repo/tests/integration/offer/test_range.py:345: RemovedInTreebeard8Warning: Using Category.add_child() is deprecated. Use Category.objects.add_child(target) instead.\n    child_category = parent_category.add_child(name=\"child\")\n\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category_materialized\n  /repo/tests/integration/offer/test_range.py:346: RemovedInTreebeard8Warning: Using Category.add_child() is deprecated. Use Category.objects.add_child(target) instead.\n    grand_child_category = child_category.add_child(name=\"grand-child\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/integration/catalogue/test_category.py::TestCategoryFactory::test_can_create_multiple_categories\nFAILED tests/integration/catalogue/test_category.py::TestCategoryFactory::test_can_create_parent_and_child_categories\nFAILED tests/integration/catalogue/test_category.py::TestCategoryFactory::test_updating_subtree_slugs_when_moving_category_to_new_parent\nFAILED tests/integration/catalogue/test_category.py::TestCategoryFactory::test_updating_subtree_when_moving_category_to_new_sibling\nFAILED tests/integration/checkout/test_views.py::ThankYouViewTestCase::test_analytics_event_triggered_only_on_first_view\nFAILED tests/integration/checkout/test_views.py::ThankYouViewTestCase::test_missing_order_id_in_the_session\nFAILED tests/integration/checkout/test_views.py::ThankYouViewTestCase::test_order_id_in_the_session_is_for_a_non_existent_order\nFAILED tests/integration/order/test_creator.py::TestConcurrentOrderPlacement::test_single_usage\nFAILED tests/integration/order/test_creator.py::TestConcurrentOrderPlacement::test_voucher_single_usage\n9 failed, 1855 passed, 2 skipped, 3719 warnings, 104 subtests passed in 189.95s (0:03:09)\n/repo/src/oscar/apps/analytics/reports.py:93: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n  queryset = UserRecord._default_manager.select_related().all()\n",
+      "duration_s": 198.79,
+      "log_tail": "add_root() instead.\n    included_category = catalogue_models.Category.add_root(name=\"root\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_categories_in_all_products\n  /repo/tests/integration/offer/test_range.py:170: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category = catalogue_models.Category.add_root(name=\"root\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_descendant_categories_in_all_products\n  /repo/tests/integration/offer/test_range.py:191: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    parent_category = catalogue_models.Category.add_root(name=\"parent\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_descendant_categories_in_all_products\n  /repo/tests/integration/offer/test_range.py:192: RemovedInTreebeard8Warning: Using Category.add_child() is deprecated. Use Category.objects.add_child(target) instead.\n    child_category = parent_category.add_child(name=\"child\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_descendant_categories_in_all_products\n  /repo/tests/integration/offer/test_range.py:193: RemovedInTreebeard8Warning: Using Category.add_child() is deprecated. Use Category.objects.add_child(target) instead.\n    grand_child_category = child_category.add_child(name=\"grand-child\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_product_duplicated_in_all_products\n  /repo/tests/integration/offer/test_range.py:216: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category1 = catalogue_models.Category.add_root(name=\"cat1\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_product_duplicated_in_all_products\n  /repo/tests/integration/offer/test_range.py:217: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category2 = catalogue_models.Category.add_root(name=\"cat2\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_product_remove_from_range\n  /repo/tests/integration/offer/test_range.py:235: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category = catalogue_models.Category.add_root(name=\"root\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_range_is_reordable\n  /repo/tests/integration/offer/test_range.py:263: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category = catalogue_models.Category.add_root(name=\"root\")\n\ntests/functional/test_offer.py::TestOfferDetailsPageWithUnicodeSlug::test_url_with_unicode_characters\n  /repo/src/oscar/apps/offer/views.py:34: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n    self.offer = ConditionalOffer.active.select_related().get(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/integration/catalogue/test_category.py::TestCategoryFactory::test_updating_subtree_slugs_when_moving_category_to_new_parent\nFAILED tests/integration/catalogue/test_category.py::TestCategoryFactory::test_updating_subtree_when_moving_category_to_new_sibling\nFAILED tests/integration/order/test_creator.py::TestConcurrentOrderPlacement::test_single_usage\nFAILED tests/integration/order/test_creator.py::TestConcurrentOrderPlacement::test_voucher_single_usage\n4 failed, 1860 passed, 2 skipped, 3724 warnings, 104 subtests passed in 192.74s (0:03:12)\n/repo/src/oscar/apps/analytics/reports.py:93: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n  queryset = UserRecord._default_manager.select_related().all()\n",
       "counts": {
-        "passed": 1855,
-        "failed": 9,
+        "passed": 1860,
+        "failed": 4,
         "error": 0,
         "skipped": 2,
         "total": 1866
@@ -40,8 +40,8 @@
       "expected": "fail",
       "actual": "fail",
       "exit_code": 1,
-      "duration_s": 1.95,
-      "log_tail": "are_rejected_before_lookup[True-False]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences3]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences4]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences5]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences6]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences7]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences8]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences9]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences10]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences11]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences12]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences13]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-first]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-1]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-False]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences3]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences4]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences5]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences6]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences7]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences8]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences9]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences10]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences11]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences12]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences13]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_selection_uses_address_filtered_methods_and_preserves_charge\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_selected_method_includes_shipping_offer_discount\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_preferences_are_consumed_and_other_keywords_forwarded\n44 failed, 10 passed, 1 warning in 0.21s\n/repo/src/oscar/apps/analytics/reports.py:93: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n  queryset = UserRecord._default_manager.select_related().all()\n",
+      "duration_s": 3.62,
+      "log_tail": "are_rejected_before_lookup[True-False]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences3]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences4]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences5]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences6]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences7]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences8]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences9]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences10]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences11]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences12]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences13]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-first]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-1]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-False]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences3]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences4]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences5]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences6]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences7]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences8]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences9]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences10]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences11]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences12]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences13]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_selection_uses_address_filtered_methods_and_preserves_charge\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_selected_method_includes_shipping_offer_discount\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_preferences_are_consumed_and_other_keywords_forwarded\n44 failed, 10 passed, 1 warning in 0.49s\n/repo/src/oscar/apps/analytics/reports.py:93: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n  queryset = UserRecord._default_manager.select_related().all()\n",
       "counts": {
         "passed": 10,
         "failed": 44,
@@ -118,33 +118,22 @@
     "new_not_passing": [],
     "new_skipped_with_reference": [],
     "new_not_passing_in_suite": [],
-    "pass_to_pass": 1797,
+    "pass_to_pass": 1801,
     "regressions": [],
     "regressions_solution_only": null,
-    "regressions_not_confirmed": [
-      "tests.functional.catalogue.test_catalogue.TestProductListView::test_is_public_on",
-      "tests.functional.checkout.test_guest_checkout.TestPaymentMethodView::test_check_user_email_is_captured",
-      "tests.functional.dashboard.test_order.PermissionBasedDashboardOrderTestsNoStaff::test_non_staff_can_only_list_her_orders",
-      "tests.integration.catalogue.test_category.TestCategoryFactory::test_can_create_multiple_categories",
-      "tests.integration.catalogue.test_category.TestCategoryFactory::test_can_create_parent_and_child_categories",
-      "tests.unit.core.test_thumbnails.TestThumbnailer::test_easy_thumbnails"
-    ],
+    "regressions_not_confirmed": [],
     "baseline_not_passing": [
       "tests.integration.catalogue.test_category.TestCategoryFactory::test_updating_subtree_slugs_when_moving_category_to_new_parent",
       "tests.integration.catalogue.test_category.TestCategoryFactory::test_updating_subtree_when_moving_category_to_new_sibling",
-      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_analytics_event_triggered_only_on_first_view",
-      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_missing_order_id_in_the_session",
-      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_order_id_in_the_session_is_for_a_non_existent_order",
       "tests.integration.order.test_creator.TestConcurrentOrderPlacement::test_single_usage",
       "tests.integration.order.test_creator.TestConcurrentOrderPlacement::test_voucher_single_usage"
     ],
     "baseline_flaky": [
-      "tests.functional.catalogue.test_catalogue.TestProductListView::test_shows_add_to_basket_button_for_available_product",
-      "tests.functional.checkout.test_guest_checkout.TestPaymentDetailsPreviewView::test_handles_invalid_payment_forms",
-      "tests.functional.dashboard.test_catalogue_bulk_actions.TestMakeProductsNonPublicFlow::test_submit_makes_children_non_public",
-      "tests.functional.dashboard.test_catalogue_bulk_actions.TestSetProductPriceFlow::test_get_shows_price_form",
-      "tests.functional.dashboard.test_product.TestCreateParentProduct::test_for_smoke",
-      "tests.unit.core.test_thumbnails.TestThumbnailer::test_sorl_thumbnail"
+      "tests.functional.checkout.test_guest_checkout.TestPaymentMethodView::test_skip_unless_payment_is_required",
+      "tests.functional.dashboard.test_catalogue.TestAStaffUser::test_can_delete_a_child_product",
+      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_analytics_event_triggered_only_on_first_view",
+      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_missing_order_id_in_the_session",
+      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_order_id_in_the_session_is_for_a_non_existent_order"
     ],
     "ok": true,
     "problems": [],
@@ -152,7 +141,7 @@
   },
   "environment": {
     "image": "tf-env-django-oscar:a5ed3c9c17d4-bafadcf9",
-    "image_id": "sha256:89c7c309e0b18d7a393cd3ae2fea8eb0fd80ba87e04be4ac1eb12265ac00c461",
+    "image_id": "sha256:c30e5bb8a8153eed70e984fd89914300ec2b411ecfec7e1e9ab370cd56948fba",
     "base_image": "python:3.12-slim",
     "network": "none",
     "suite_command": "python -m pytest --sqlite -n 4 --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml",
@@ -160,7 +149,7 @@
     "baseline_reused": true,
     "solution_only_suite_run": false,
     "tests_diff_changes_beyond_new_tests": [],
-    "suite_rerun_to_confirm_regressions": true
+    "suite_rerun_to_confirm_regressions": false
   },
   "wrong_versions": {
     "versions": [
@@ -464,7 +453,7 @@
         "id": "model-01",
         "kind": "model",
         "change": "src/oscar/apps/shipping/repository.py: `if method.code == code:` -> `if method.code.lower() == code.lower():`",
-        "description": "A preference with different letter case incorrectly matches an available method's code.",
+        "description": "A preference with different letter case from an available method's code incorrectly matches it.",
         "requirement": "1",
         "operator": "model",
         "outcome": "caught",
@@ -477,8 +466,8 @@
       {
         "id": "model-02",
         "kind": "model",
-        "change": "src/oscar/apps/shipping/repository.py: `for code in preferred_method_codes or ():\n            for method in shipping_met` -> `for method in shipping_methods:\n            for code in preferred_method_codes o`",
-        "description": "When multiple preferences match, the first available method wins instead of the earliest preference.",
+        "change": "src/oscar/apps/shipping/repository.py: `for code in preferred_method_codes or ():` -> `for code in reversed(preferred_method_codes or ()):`",
+        "description": "When multiple preferences match available methods, the last matching preference wins instead of the earliest.",
         "requirement": "1",
         "operator": "model",
         "outcome": "caught",
@@ -492,7 +481,7 @@
         "id": "model-03",
         "kind": "model",
         "change": "src/oscar/apps/shipping/repository.py: `for method in shipping_methods:\n                if method.code == code:` -> `for method in reversed(shipping_methods):\n                if method.code == code`",
-        "description": "When multiple available methods share a preferred code, the last matching method is returned instead of the first.",
+        "description": "When multiple available methods have the preferred code, the last such method is returned instead of the first.",
         "requirement": "2",
         "operator": "model",
         "outcome": "caught",
@@ -524,7 +513,7 @@
         "id": "model-05",
         "kind": "model",
         "change": "src/oscar/apps/shipping/repository.py: `or len(preferred_method_codes) > 5` -> `or len(preferred_method_codes) >= 5`",
-        "description": "A list of exactly five valid preferences incorrectly raises the invalid-preferences error.",
+        "description": "A valid preference list containing exactly five strings raises an invalid-preferences error.",
         "requirement": "4",
         "operator": "model",
         "outcome": "caught",
@@ -541,8 +530,41 @@
       {
         "id": "model-06",
         "kind": "model",
+        "change": "src/oscar/apps/shipping/repository.py: `or len(preferred_method_codes) > 5` -> `or len(preferred_method_codes) > 6`",
+        "description": "A preference list containing six valid strings is accepted instead of raising an invalid-preferences error.",
+        "requirement": "4",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences10]",
+          "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences10]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-07",
+        "kind": "model",
+        "change": "src/oscar/apps/shipping/repository.py: `not isinstance(preferred_method_codes, (list, tuple))` -> `not isinstance(preferred_method_codes, list)`",
+        "description": "A valid tuple of preferred codes raises an invalid-preferences error.",
+        "requirement": "4",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.shipping.test_preferred_defaults::test_duplicate_method_codes_choose_first_available_and_repeated_preferences",
+          "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[preferences2]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-code1]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-code2]",
+          "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-x]"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-08",
+        "kind": "model",
         "change": "src/oscar/apps/shipping/repository.py: `not 1 <= len(code) <= 128` -> `not 1 <= len(code) < 128`",
-        "description": "A preference containing 128 characters incorrectly raises the invalid-preferences error.",
+        "description": "A preference string containing exactly 128 characters raises an invalid-preferences error.",
         "requirement": "4",
         "operator": "model",
         "outcome": "caught",
@@ -556,10 +578,10 @@
         "judged_unobservable": false
       },
       {
-        "id": "model-07",
+        "id": "model-09",
         "kind": "model",
-        "change": "src/oscar/apps/shipping/repository.py: `shipping_methods = self.get_shipping_methods(\n            basket, shipping_addr=` -> `if basket.is_shipping_required() and basket.has_shipping_discounts:\n            `",
-        "description": "When a basket has a shipping discount, selection returns an undiscounted method instead of the method with its offer applied.",
+        "change": "src/oscar/apps/shipping/repository.py: `if method.code == code:\n                    return method` -> `if method.code == code:\n                    return getattr(method, \"method\", met`",
+        "description": "When a preferred method has a shipping discount wrapper, its underlying method is returned without the discount.",
         "requirement": "5",
         "operator": "model",
         "outcome": "caught",
@@ -570,46 +592,15 @@
         "judged_unobservable": false
       },
       {
-        "id": "model-08",
-        "kind": "model",
-        "change": "src/oscar/apps/shipping/repository.py: `return [NoShippingRequired()]` -> `return list(self.methods)`",
-        "description": "When shipping is not required, an ordinary configured method is returned instead of the no-shipping-required method.",
-        "requirement": "6",
-        "operator": "model",
-        "outcome": "caught",
-        "caught_by": [
-          "tests.integration.shipping.test_preferred_defaults::test_no_shipping_required_remains_the_only_candidate"
-        ],
-        "note": "",
-        "judged_unobservable": false
-      },
-      {
-        "id": "model-09",
-        "kind": "model",
-        "change": "src/oscar/apps/shipping/repository.py: `raise ImproperlyConfigured(_(\"You need to define some shipping methods\"))` -> `raise ImproperlyConfigured(_(\"No shipping methods available\"))`",
-        "description": "When no methods are available and preferences are valid, the exception has the wrong message.",
-        "requirement": "7",
-        "operator": "model",
-        "outcome": "caught",
-        "caught_by": [
-          "tests.integration.shipping.test_preferred_defaults::test_no_available_methods_raises_existing_error_with_valid_preferences[None]",
-          "tests.integration.shipping.test_preferred_defaults::test_no_available_methods_raises_existing_error_with_valid_preferences[preferences1]",
-          "tests.integration.shipping.test_preferred_defaults::test_no_available_methods_raises_existing_error_with_valid_preferences[preferences2]"
-        ],
-        "note": "",
-        "judged_unobservable": false
-      },
-      {
         "id": "model-10",
         "kind": "model",
-        "change": "src/oscar/apps/shipping/repository.py: `basket, shipping_addr=shipping_addr, **kwargs\n        )\n        if len(shipping_` -> `basket, shipping_addr=shipping_addr,\n            preferred_method_codes=preferre`",
-        "description": "A supplied preference is incorrectly passed to the available-method lookup.",
+        "change": "src/oscar/apps/shipping/repository.py: `shipping_methods = self.get_shipping_methods(\n            basket, shipping_addr=` -> `shipping_methods = self.get_shipping_methods(\n            basket, shipping_addr=`",
+        "description": "An existing keyword argument supplied to default-method selection is not forwarded to the available-method lookup.",
         "requirement": "8",
         "operator": "model",
         "outcome": "caught",
         "caught_by": [
-          "tests.integration.shipping.test_preferred_defaults::test_preferences_are_consumed_and_other_keywords_forwarded",
-          "tests.integration.shipping.test_preferred_defaults::test_selection_uses_address_filtered_methods_and_preserves_charge"
+          "tests.integration.shipping.test_preferred_defaults::test_preferences_are_consumed_and_other_keywords_forwarded"
         ],
         "note": "",
         "judged_unobservable": false
@@ -618,7 +609,7 @@
         "id": "targeted-01",
         "kind": "targeted",
         "change": "src/oscar/apps/shipping/repository.py: `or len(preferred_method_codes) > 5` -> `or len(preferred_method_codes) == 6`",
-        "description": "A preference list with seven entries is accepted instead of raising ValueError.",
+        "description": "A preference list with seven entries is accepted instead of rejected.",
         "requirement": "4",
         "operator": "targeted",
         "outcome": "survived",
@@ -629,8 +620,8 @@
       {
         "id": "targeted-02",
         "kind": "targeted",
-        "change": "src/oscar/apps/shipping/repository.py: `not isinstance(code, str) or not 1 <= len(code) <= 128` -> `not isinstance(code, str) or len(code) in (0, 129)`",
-        "description": "A preference string of 130 characters is accepted instead of raising ValueError.",
+        "change": "src/oscar/apps/shipping/repository.py: `not isinstance(code, str) or not 1 <= len(code) <= 128` -> `not isinstance(code, str) or len(code) == 0 or len(code) == 129`",
+        "description": "A preference containing 130 characters is accepted instead of rejected.",
         "requirement": "4",
         "operator": "targeted",
         "outcome": "survived",
@@ -641,9 +632,9 @@
       {
         "id": "targeted-03",
         "kind": "targeted",
-        "change": "src/oscar/apps/shipping/repository.py: `# Assume first returned method is default\n        return shipping_methods[0]` -> `for code in preferred_method_codes or ():\n            for method in shipping_met`",
-        "description": "When no code matches exactly, a preference that is a prefix of an available code selects that method instead of the fallback.",
-        "requirement": "1",
+        "change": "src/oscar/apps/shipping/repository.py: `for code in preferred_method_codes` -> `for code in preferred_method_codes[:2]`",
+        "description": "An empty string in the third position of a preference list is accepted instead of rejected.",
+        "requirement": "4",
         "operator": "targeted",
         "outcome": "survived",
         "caught_by": [],
@@ -653,9 +644,9 @@
       {
         "id": "targeted-04",
         "kind": "targeted",
-        "change": "src/oscar/apps/shipping/repository.py: `# Assume first returned method is default\n        return shipping_methods[0]` -> `for code in preferred_method_codes or ():\n            for method in shipping_met`",
-        "description": "When no code matches exactly, a preference contained within an available code selects that method instead of the fallback.",
-        "requirement": "1",
+        "change": "src/oscar/apps/shipping/repository.py: `or len(preferred_method_codes) > 5` -> `or (len(preferred_method_codes) > 5 and preferred_method_codes[-1] == 'x')`",
+        "description": "A list of six valid strings ending in a value other than x is accepted instead of rejected.",
+        "requirement": "4",
         "operator": "targeted",
         "outcome": "survived",
         "caught_by": [],
@@ -665,9 +656,9 @@
       {
         "id": "targeted-05",
         "kind": "targeted",
-        "change": "src/oscar/apps/shipping/repository.py: `or len(preferred_method_codes) > 5` -> `or (isinstance(preferred_method_codes, list) and len(preferred_method_codes) > 5`",
-        "description": "A tuple containing six valid strings is accepted instead of raising ValueError.",
-        "requirement": "4",
+        "change": "src/oscar/apps/shipping/repository.py: `# Assume first returned method is default` -> `for code in preferred_method_codes or ():\n            for method in shipping_met`",
+        "description": "A preference that is a prefix of an available code matches it when no exact code exists.",
+        "requirement": "1",
         "operator": "targeted",
         "outcome": "survived",
         "caught_by": [],
@@ -677,9 +668,9 @@
       {
         "id": "targeted-06",
         "kind": "targeted",
-        "change": "src/oscar/apps/shipping/repository.py: `not isinstance(code, str) or not 1 <= len(code) <= 128` -> `not isinstance(code, str) or not len(code) or (isinstance(preferred_method_codes`",
-        "description": "A tuple containing a 129-character string is accepted instead of raising ValueError.",
-        "requirement": "4",
+        "change": "src/oscar/apps/shipping/repository.py: `# Assume first returned method is default` -> `for code in preferred_method_codes or ():\n            for method in shipping_met`",
+        "description": "A preference that is a suffix of an available code matches it when no exact code exists.",
+        "requirement": "1",
         "operator": "targeted",
         "outcome": "survived",
         "caught_by": [],
@@ -689,9 +680,9 @@
       {
         "id": "targeted-07",
         "kind": "targeted",
-        "change": "src/oscar/apps/shipping/repository.py: `not isinstance(code, str) or not 1 <= len(code) <= 128` -> `type(code) is not str or not 1 <= len(code) <= 128`",
-        "description": "A preference string subclass is rejected even when it contains a valid code.",
-        "requirement": "4",
+        "change": "src/oscar/apps/shipping/repository.py: `for method in shipping_methods:\n                if method.code == code:\n        ` -> `matches = [method for method in shipping_methods if method.code == code]\n       `",
+        "description": "When three available methods share a matching code, the last matching method is returned instead of the first.",
+        "requirement": "2",
         "operator": "targeted",
         "outcome": "survived",
         "caught_by": [],
@@ -701,9 +692,9 @@
       {
         "id": "targeted-08",
         "kind": "targeted",
-        "change": "src/oscar/apps/shipping/repository.py: `not isinstance(preferred_method_codes, (list, tuple))` -> `type(preferred_method_codes) not in (list, tuple)`",
-        "description": "A list subclass containing valid preferences is rejected instead of being accepted.",
-        "requirement": "4",
+        "change": "src/oscar/apps/shipping/repository.py: `return shipping_methods[0]` -> `return shipping_methods[-1] if preferred_method_codes and len(shipping_methods) `",
+        "description": "With an unmatched preference and three available methods, the last method is returned instead of the first.",
+        "requirement": "3",
         "operator": "targeted",
         "outcome": "survived",
         "caught_by": [],
@@ -713,9 +704,9 @@
       {
         "id": "targeted-09",
         "kind": "targeted",
-        "change": "src/oscar/apps/shipping/repository.py: `if method.code == code:\n                    return method` -> `if method.code == code:\n                    matches = [m for m in shipping_metho`",
-        "description": "When three available methods share a matching code, the second is returned instead of the first.",
-        "requirement": "2",
+        "change": "src/oscar/apps/shipping/repository.py: `for code in preferred_method_codes or ():` -> `if preferred_method_codes and len(preferred_method_codes) == 4 and all(any(m.cod`",
+        "description": "When four preferences all match available methods, the fourth preference wins instead of the earliest.",
+        "requirement": "1",
         "operator": "targeted",
         "outcome": "survived",
         "caught_by": [],
@@ -725,9 +716,9 @@
       {
         "id": "targeted-10",
         "kind": "targeted",
-        "change": "src/oscar/apps/shipping/repository.py: `# Assume first returned method is default\n        return shipping_methods[0]` -> `# Assume first returned method is default\n        return shipping_methods[-1] if`",
-        "description": "When no preference matches and three methods are available, the last method is returned instead of the first.",
-        "requirement": "3",
+        "change": "src/oscar/apps/shipping/repository.py: `shipping_methods = self.get_shipping_methods(\n            basket, shipping_addr=` -> `kwargs.pop('currency', None)\n        shipping_methods = self.get_shipping_method`",
+        "description": "A currency keyword argument is not forwarded to the available-method lookup.",
+        "requirement": "8",
         "operator": "targeted",
         "outcome": "survived",
         "caught_by": [],
