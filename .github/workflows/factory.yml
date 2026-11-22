@@ -48,7 +48,11 @@ jobs:
       PACKAGES: ${{ inputs.packages }}
       TASK_FACTORY_BUDGET_USD: ${{ inputs.budget }}
     steps:
+      # The branch as it is when the job starts, not as it was when the run was queued: an earlier run
+      # may have added to the ledger and to output/ in between.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

@@ -1,6 +1,6 @@
 # Status and next steps
 
-**Updated:** 2026-11-21 (evening). **Deadline:** 6 Dec 2026 (15 days). **Team:** one person.
+**Updated:** 2026-11-22. **Deadline:** 6 Dec 2026 (15 days). **Team:** one person.
 
 This page is the entry point: where each part of the planning is written down, what state the project is in,
 and what happens next.
@@ -33,8 +33,8 @@ Not saved as a document: the chat itself. Its conclusions are in the files above
 | Research | Finished. Direction chosen: invented features that change existing code, with visible per-task evidence. |
 | Checking side | **Built and tested.** One environment image per repository; each state runs in a fresh container with the network off; results are graded per test. On top of the three states, a **wrong-version grid** decides acceptance: the tests must catch at least 80% of wrong versions of the reference, overall and per kind. Design and limits in §5. |
 | Generation side | **Built and run on a real model.** Proposer, implementer and test writer, each in its own working copy with its own write permissions; one repair round per side; then the grid, a gap hunter that reads the tests, and one strengthening round for the test writer. Every candidate ends as a package or as a rejection with a reason. Results in §6. |
-| Tasks | Three accepted with no manual edit, one per stack still to be re-checked: **Flask app** `flaskr-post-body-character-limit` passed the full gate (32 of 32 wrong versions caught after strengthening). **Express** `express-strict-jsonp-callback-names` and **Spring PetClinic** `spring-petclinic-prevent-duplicate-visit-bookings` were accepted before the gap hunter existed and have not faced it yet. **django-oscar** `preferred-default-shipping-methods` was moved to `output/rejected/`: the hunter found 10 gaps in its tests and the strengthening round was lost to a suite hang; a re-run is pending. |
-| Model and spend | OpenAI, through the owner's key; cap 2 US dollars, enforced in code. Spent so far: $0.37. |
+| Tasks | Three accepted with no manual edit: **Flask app** `flaskr-post-body-character-limit` passed the full gate (32 of 32 wrong versions caught after strengthening). **Express** `express-strict-jsonp-callback-names` passed the full gate too (22 of 23, run on GitHub Actions). **Spring PetClinic** `spring-petclinic-prevent-duplicate-visit-bookings` was accepted before the gap hunter existed and has not faced it yet. **django-oscar** `preferred-default-shipping-methods` was moved to `output/rejected/`: the hunter found 10 gaps in its tests and the strengthening round was lost to a suite hang; a re-run is pending. |
+| Model and spend | OpenAI, through the owner's key; cap 2 US dollars, enforced in code. Spent so far: $0.42. |
 | Own tests | 74, all passing; 26 of them run real containers. |
 | Reviewer findings | Fed into the roles' instructions, never into a task (an edit to a task would be a manual edit). The reviewers' wrong implementations for the django-oscar task are kept in `workspace/audit-oscar-prefdefaults/` as material for the wrong-version grid. |
 | Version control | Git repository since 21 Nov, pushed to a **private** GitHub repository (`nexkrit-coding-task-factory`). It must be made public before the submission. Generated tasks under `output/` are committed; working copies, transcripts and logs are not. |
@@ -156,7 +156,7 @@ Model `gpt-6.1-terra` for every role. "Caught" counts wrong versions the tests c
 
 | Repository | Task | Three states | Wrong versions caught | Model cost | Notes |
 |---|---|---|---|---|---|
-| Express | Strict JSONP callback names | 7 fail-to-pass, 1,282 keep passing | 12 of 13 (11 before strengthening) | $0.08 | Accepted at the first attempt. No gap hunter yet. The one survivor is a change with no effect in JavaScript |
+| Express | Strict JSONP callback names | 7 fail-to-pass at first, 1,282 keep passing | 22 of 23; the hunter's 10 went from 0 caught to 10 | $0.08 to generate, $0.05 for the full grid | Accepted at the first attempt, then re-checked with the gap hunter on GitHub Actions (22 Nov). The one survivor is a change with no effect in JavaScript |
 | Spring PetClinic | Prevent duplicate visit bookings | 5 fail-to-pass, 77 keep passing | 12 of 12; 3 more could not be run | $0.11 | Accepted at the first attempt. No gap hunter yet. The 3 failed the project's formatting check, now switched off for test runs |
 | Flask app | Post body character limit (from §6 below) | 16 fail-to-pass, 24 keep passing | 32 of 32; the hunter's 10 went from 0 caught to 10 | $0.05 for the grid | Tests grew from 11 to 25 in one strengthening round |
 | django-oscar | Preferred default shipping methods (from below) | 44 fail-to-pass, 1,797 keep passing | 27 of 37; the hunter's 10 all got past | $0.03 for the grid | **Rejected for now.** The test writer wrote tests for the 10 gaps, but the re-check timed out in a suite hang and the tests were dropped. Re-run pending |
