@@ -13,7 +13,7 @@ language = "javascript"
 framework = "node"
 
 [tests]
-feature_command = "ln -sfn /opt/deps/node_modules node_modules && node_modules/.bin/mocha --require test/support/env --reporter mocha-junit-reporter --reporter-options mochaFile=.tf/junit.xml --check-leaks test/res.jsonp.strict.js test/res.jsonp.strict.regression.js"
+feature_command = "ln -sfn /opt/deps/node_modules node_modules && node_modules/.bin/mocha --require test/support/env --reporter mocha-junit-reporter --reporter-options mochaFile=.tf/junit.xml --check-leaks test/res.jsonp.strict.additional.js test/res.jsonp.strict.js test/res.jsonp.strict.regression.js"
 regression_command = "ln -sfn /opt/deps/node_modules node_modules && node_modules/.bin/mocha --require test/support/env --reporter mocha-junit-reporter --reporter-options mochaFile=.tf/junit.xml --check-leaks test/ test/acceptance/"
 must_pass = "every test run by feature_command, and every test of regression_command that passed before the change"
 
@@ -31,3 +31,6 @@ manual_edits = 0
 model_cost_usd = 0.079543
 model_seconds = 116.72
 container_seconds = 16.89
+hardening_attempt = "h-5b8a1768"
+hardening_model_cost_usd = 0.049985
+test_strengthening_model = "gpt-6.1-terra"
