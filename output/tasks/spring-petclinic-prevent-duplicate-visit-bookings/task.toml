@@ -13,8 +13,8 @@ language = "java"
 framework = "maven"
 
 [tests]
-feature_command = "mvn -o test -Dtest=DuplicateVisitBookingTests,TomorrowDuplicateVisitTests -Dsurefire.failIfNoSpecifiedTests=false"
-regression_command = "mvn -o test"
+feature_command = "mvn -o -Dspring-javaformat.skip=true -Dcheckstyle.skip=true test -Dtest=DuplicateVisitAdditionalCasesTests,DuplicateVisitBookingTests,TomorrowDuplicateVisitTests -Dsurefire.failIfNoSpecifiedTests=false"
+regression_command = "mvn -o -Dspring-javaformat.skip=true -Dcheckstyle.skip=true test"
 must_pass = "every test run by feature_command, and every test of regression_command that passed before the change"
 
 [generation]
@@ -31,3 +31,6 @@ manual_edits = 0
 model_cost_usd = 0.112255
 model_seconds = 198.26
 container_seconds = 271.49
+hardening_attempt = "h-14e8924a"
+hardening_model_cost_usd = 0.037835
+test_strengthening_model = "gpt-6.1-terra"

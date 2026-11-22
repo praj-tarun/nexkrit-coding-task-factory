@@ -1,3 +1,105 @@
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/DuplicateVisitAdditionalCasesTests.java b/src/test/java/org/springframework/samples/petclinic/owner/DuplicateVisitAdditionalCasesTests.java
+new file mode 100644
+index 0000000..9cbaa8c
+--- /dev/null
++++ b/src/test/java/org/springframework/samples/petclinic/owner/DuplicateVisitAdditionalCasesTests.java
+@@ -0,0 +1,96 @@
++package org.springframework.samples.petclinic.owner;
++
++import java.time.LocalDate;
++
++import org.junit.jupiter.api.Test;
++import org.springframework.test.web.servlet.MvcResult;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++
++class DuplicateVisitAdditionalCasesTests extends DuplicateVisitBookingTests {
++
++	private void conflict(Integer id, LocalDate date, String savedDescription, String submittedDescription)
++			throws Exception {
++		visit(pet, id, date, savedDescription);
++		MvcResult result = submit(date.toString(), submittedDescription);
++		duplicate(result);
++		assertThat(pet.getVisits().stream().filter(v -> v.getId() != null)).singleElement().satisfies(v -> {
++			assertThat(v.getId()).isEqualTo(id);
++			assertThat(v.getDate()).isEqualTo(date);
++			assertThat(v.getDescription()).isEqualTo(savedDescription);
++		});
++	}
++
++	@Test
++	void sameMonthAndDayInDifferentYearDoesNotConflict() throws Exception {
++		LocalDate date = LocalDate.now().plusMonths(2).withDayOfMonth(1);
++		LocalDate otherYear = date.plusYears(1);
++		visit(pet, 8, otherYear, "saved");
++		success(submit(date.toString(), "new booking"), date, "new booking");
++		assertThat(pet.getVisits()).anySatisfy(v -> {
++			assertThat(v.getId()).isEqualTo(8);
++			assertThat(v.getDate()).isEqualTo(otherYear);
++		});
++	}
++
++	@Test
++	void nonNullZeroIdMeansSavedVisitConflicts() throws Exception {
++		conflict(0, future, "saved", "new booking");
++	}
++
++	@Test
++	void nonNullNegativeIdMeansSavedVisitConflicts() throws Exception {
++		conflict(-1, future, "saved", "new booking");
++	}
++
++	@Test
++	void duplicateTwoDaysFromTodayConflicts() throws Exception {
++		conflict(8, LocalDate.now().plusDays(2), "saved", "new booking");
++	}
++
++	@Test
++	void duplicateThirtyDaysFromTodayConflicts() throws Exception {
++		conflict(8, LocalDate.now().plusDays(30), "saved", "new booking");
++	}
++
++	@Test
++	void duplicateMoreThanOneYearFromTodayConflicts() throws Exception {
++		conflict(8, LocalDate.now().plusYears(2), "saved", "new booking");
++	}
++
++	@Test
++	void duplicateForPetWithIdThreeConflicts() throws Exception {
++		pet.setId(3);
++		visit(pet, 8, future, "saved");
++		MvcResult result = mvc.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", 1, 3)
++			.param("date", future.toString()).param("description", "new booking")).andReturn();
++		duplicate(result);
++		assertThat(pet.getVisits().stream().filter(v -> v.getId() != null)).singleElement().satisfies(v -> {
++			assertThat(v.getId()).isEqualTo(8);
++			assertThat(v.getDate()).isEqualTo(future);
++			assertThat(v.getDescription()).isEqualTo("saved");
++		});
++	}
++
++	@Test
++	void savedDescriptionCheckupDoesNotPreventConflict() throws Exception {
++		conflict(8, future, "checkup", "new booking");
++	}
++
++	@Test
++	void submittedDescriptionCheckupDoesNotPreventConflict() throws Exception {
++		conflict(8, future, "saved", "checkup");
++	}
++
++	@Test
++	void savedVisitWithIdOneHundredConflicts() throws Exception {
++		conflict(100, future, "saved", "new booking");
++	}
++
++	@Test
++	void savedVisitWithNullDescriptionConflicts() throws Exception {
++		conflict(8, future, null, "new booking");
++	}
++
++}
 diff --git a/src/test/java/org/springframework/samples/petclinic/owner/DuplicateVisitBookingTests.java b/src/test/java/org/springframework/samples/petclinic/owner/DuplicateVisitBookingTests.java
 new file mode 100644
 index 0000000..128c05d
