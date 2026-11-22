@@ -1,0 +1,161 @@
+# The plan as data. `task-factory dashboard` turns this, the task folders and the ledger into DASHBOARD.md.
+# Milestone states: done, in_progress, todo, blocked.
+
+[project]
+name = "Coding Task Factory"
+deadline = "2026-12-06"
+budget_usd = 2.00
+target_tasks = 8
+
+[[milestone]]
+due = "21 Nov"
+name = "Repositories trialled in containers"
+state = "done"
+note = "django-oscar, Spring PetClinic, Flask tutorial app; Express added later"
+
+[[milestone]]
+due = "21 Nov"
+name = "Checker: three states in containers, graded per test"
+state = "done"
+
+[[milestone]]
+due = "23 Nov"
+name = "Generation on a real model: proposer, implementer, test writer"
+state = "done"
+note = "finished 21 Nov"
+
+[[milestone]]
+due = "24 Nov"
+name = "One invented feature accepted with no manual edit"
+state = "done"
+note = "met 21 Nov under the three-state check"
+
+[[milestone]]
+due = "26 Nov"
+name = "Wrong-version grid as the acceptance gate, with a gap hunter and a strengthening round"
+state = "done"
+note = "finished 21 Nov; it replaces plain mutants"
+
+[[milestone]]
+due = "3 Dec"
+name = "The same pipeline on a second and a third stack"
+state = "done"
+note = "Java and JavaScript, finished 21 Nov"
+
+[[milestone]]
+due = "22 Nov"
+name = "Runs on GitHub's servers; own tests on every push"
+state = "done"
+
+[[milestone]]
+due = "26 Nov"
+name = "Three tasks accepted under the full gate"
+state = "done"
+note = "Flask app, Express, PetClinic (22 Nov)"
+
+[[milestone]]
+due = "24 Nov"
+name = "A task on django-oscar, the main repository, accepted under the full gate"
+state = "in_progress"
+note = "its strengthened tests fail inside the whole suite; cause being looked for"
+
+[[milestone]]
+due = "28 Nov"
+name = "Six to eight accepted tasks across the repositories"
+state = "in_progress"
+note = "the count is at the top of this page"
+
+[[milestone]]
+due = "26 Nov"
+name = "Stub control, and reruns of the tests-only state"
+state = "todo"
+
+[[milestone]]
+due = "28 Nov"
+name = "Evidence card per task, and a task gallery"
+state = "todo"
+
+[[milestone]]
+due = "29 Nov"
+name = "Interface section with a requirement-to-test map in each task"
+state = "todo"
+
+[[milestone]]
+due = "30 Nov"
+name = "Reviewer panel inside the pipeline, on a different model family"
+state = "todo"
+note = "needs a key for a second model vendor"
+
+[[milestone]]
+due = "1 Dec"
+name = "Funnel report: candidates, rejections by reason, cost per accepted task"
+state = "todo"
+
+[[milestone]]
+due = "2 Dec"
+name = "Author review of every task that ships"
+state = "todo"
+note = "the owner's part"
+
+[[milestone]]
+due = "2 Dec"
+name = "Demo mode, and the choice of model per role"
+state = "todo"
+
+[[milestone]]
+due = "3 Dec"
+name = "Code freeze"
+state = "todo"
+
+[[milestone]]
+due = "4 Dec"
+name = "Deck on the official template, and the demo video"
+state = "todo"
+
+[[milestone]]
+due = "5 Dec"
+name = "Clean-clone test, repository made public, submission"
+state = "todo"
+note = "one day before the deadline"
+
+[[owner_item]]
+item = "Policy on hand-fixed tasks: ship only unedited ones, or allow edited ones marked on their cards"
+due = "27 Nov"
+state = "open"
+
+[[owner_item]]
+item = "Look over the accepted tasks and say which may ship"
+due = "27 Nov"
+state = "open"
+
+[[owner_item]]
+item = "Decide whether to raise the spending cap: what is left covers roughly ten more candidates"
+due = "26 Nov"
+state = "open"
+
+[[owner_item]]
+item = "Check the Actions minutes left this month (Settings, Billing); a django-oscar run uses about 30"
+due = "25 Nov"
+state = "open"
+
+[[owner_item]]
+item = "Team leader name for slide 1"
+due = "4 Dec"
+state = "open"
+
+[[owner_item]]
+item = "Say when the repository may be made public"
+due = "5 Dec"
+state = "open"
+
+[[problem]]
+text = "django-oscar has no accepted task: the tests written to close the hunter's ten gaps pass alone but not inside the whole suite, and two existing tests stop passing."
+
+[[problem]]
+text = "django-oscar's suite sometimes hangs until the 15-minute limit; a killed check is repeated once."
+
+[[problem]]
+text = "The gate is only as sharp as its wrong versions. Mechanical changes and versions written without sight of the tests were all caught even by tests known to be weak; only the gap hunter exposed them."
+
+[[problem]]
+text = "Yield figures rest on a handful of candidates per repository."

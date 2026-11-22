@@ -1,6 +1,8 @@
 # Express, the Node.js web framework (MIT). JavaScript with the mocha test runner: a third stack next to
 # Python/pytest and Java/Maven.
 name = "express"
+stack = "JavaScript, Node.js, mocha"
+role = "third stack"
 source = "https://github.com/expressjs/express"
 commit = "43fca52d28a422c8be48fd489cbd4f2d6152bab6"
 image = "node:22-slim"

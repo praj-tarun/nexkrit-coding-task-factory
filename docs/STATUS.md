@@ -2,7 +2,8 @@
 
 **Updated:** 2026-11-22. **Deadline:** 6 Dec 2026 (15 days). **Team:** one person.
 
-This page is the entry point: where each part of the planning is written down, what state the project is in,
+For the numbers and the roadmap at a glance see [DASHBOARD.md](../DASHBOARD.md), which is generated; the
+plan behind it is [roadmap.toml](roadmap.toml). This page is the entry point for the detail: where each part of the planning is written down, what state the project is in,
 and what happens next.
 
 ## 1. Where everything is saved

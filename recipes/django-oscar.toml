@@ -1,5 +1,7 @@
 # django-oscar: e-commerce framework for Django (BSD-3-Clause).
 name = "django-oscar"
+stack = "Python, Django, pytest"
+role = "main"
 source = "https://github.com/django-oscar/django-oscar"
 commit = "a5ed3c9c17d4cf6ee18aa9795b493172416ab68b"
 image = "python:3.12-slim"

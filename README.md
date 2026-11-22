@@ -3,6 +3,7 @@
 Innodata AI Hackathon, **Track 1**. A reusable pipeline that turns a real software repository into
 **validated, testable coding tasks** for evaluating AI coding systems.
 
+> **Progress at a glance:** [DASHBOARD.md](DASHBOARD.md), rebuilt after every factory run.
 > **Start here:** [status and next steps](docs/STATUS.md) · [decisions](docs/DECISIONS.md) · [deck plan](docs/DECK.md)
 > Hackathon brief, dates and judging criteria: [docs/HACKATHON.md](docs/HACKATHON.md)
 > Architecture & roadmap: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -100,6 +101,7 @@ src/task_factory/
 ├── config.py              # TOML config loader, .env reader
 ├── models.py              # RepoProfile, TaskSpec, TaskPackage, ValidationReport
 ├── ledger.py              # cost and time log, and the spending cap
+├── dashboard.py           # builds DASHBOARD.md from output/, the ledger and docs/roadmap.toml
 ├── repo/                  # git helpers, fetch/clone, language + test-command detection
 ├── sandbox/               # recipes (how to build and test a repository) and the container runner
 ├── results/               # JUnit report parsing: one outcome per test

@@ -1,0 +1,94 @@
+# Coding Task Factory: progress
+
+*Generated 2026-11-22 17:20 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+
+## At a glance
+
+| | |
+|---|---|
+| Days to the deadline (6 Dec) | **14** |
+| Accepted tasks | **3** of 8 wanted |
+| Repositories with an accepted task | 3 of 4: express, flaskr, spring-petclinic. **None yet on the main repository (django-oscar)** |
+| Candidates so far | 7: 3 accepted, 4 rejected |
+| Model spend | **$0.50** of $2.00 (25%) |
+| Container time | 1.5 hours |
+
+## Accepted tasks
+
+A task is accepted when the three states hold (the new tests pass with the reference, fail without the feature, and nothing that passed before breaks) and its tests catch at least 80% of deliberately wrong versions of the reference. "Hunter" counts the wrong versions written by a model that had read the tests: caught at first → caught after the test writer's strengthening round.
+
+| Task | Repository | Fail without the feature | Still passing | Wrong versions caught | Hunter | Cost |
+|---|---|---|---|---|---|---|
+| [Strict JSONP callback names](output/tasks/express-strict-jsonp-callback-names/instruction.md) | express | 11 | 1282 | 22 of 23 | 0 → 10 of 10 | $0.13 |
+| [Post body character limit](output/tasks/flaskr-post-body-character-limit/instruction.md) | flaskr | 16 | 24 | 32 of 32 | 0 → 10 of 10 | $0.05 |
+| [Prevent duplicate visit bookings](output/tasks/spring-petclinic-prevent-duplicate-visit-bookings/instruction.md) | spring-petclinic | 17 | 77 | 25 of 25 | 0 → 10 of 10 | $0.15 |
+
+## Rejected candidates
+
+| Candidate | Repository | Stopped at | Why |
+|---|---|---|---|
+| Preferred default shipping methods | django-oscar | wrong versions | the tests let 10 of 37 wrong versions through (caught rate 0.73, required 0.8; targeted versions: 0.0) |
+| Stable search ordering | django-oscar | validate | no new test fails without the feature; 2 new test(s) do not pass with the reference solution (repair rounds changed nothing) |
+| Add a personal post archive | flaskr | validate | 1 existing test(s) stop passing (repair rounds changed nothing) |
+| Sort posts by date or title | flaskr | validate | 11 new test(s) do not pass with the reference solution (the repair round changed nothing) |
+
+## By repository
+
+| Repository | Stack | Role | Candidates | Accepted | Model cost |
+|---|---|---|---|---|---|
+| django-oscar | Python, Django, pytest | main | 2 | 0 | $0.10 |
+| express | JavaScript, Node.js, mocha | third stack | 1 | 1 | $0.13 |
+| flaskr | Python, Flask, pytest | fast fixture | 3 | 1 | $0.06 |
+| spring-petclinic | Java, Spring Boot, Maven | second stack | 1 | 1 | $0.15 |
+
+Spend by model: `gpt-6.1-terra` $0.46; `gpt-6-luna` $0.04.
+
+## Roadmap
+
+8 of 20 milestones done.
+
+| By | Milestone | State | Note |
+|---|---|---|---|
+| 21 Nov | Repositories trialled in containers | ✅ done | django-oscar, Spring PetClinic, Flask tutorial app; Express added later |
+| 21 Nov | Checker: three states in containers, graded per test | ✅ done |  |
+| 23 Nov | Generation on a real model: proposer, implementer, test writer | ✅ done | finished 21 Nov |
+| 24 Nov | One invented feature accepted with no manual edit | ✅ done | met 21 Nov under the three-state check |
+| 26 Nov | Wrong-version grid as the acceptance gate, with a gap hunter and a strengthening round | ✅ done | finished 21 Nov; it replaces plain mutants |
+| 3 Dec | The same pipeline on a second and a third stack | ✅ done | Java and JavaScript, finished 21 Nov |
+| 22 Nov | Runs on GitHub's servers; own tests on every push | ✅ done |  |
+| 26 Nov | Three tasks accepted under the full gate | ✅ done | Flask app, Express, PetClinic (22 Nov) |
+| 24 Nov | A task on django-oscar, the main repository, accepted under the full gate | 🔄 in progress | its strengthened tests fail inside the whole suite; cause being looked for |
+| 28 Nov | Six to eight accepted tasks across the repositories | 🔄 in progress | the count is at the top of this page |
+| 26 Nov | Stub control, and reruns of the tests-only state | ⬜ to do |  |
+| 28 Nov | Evidence card per task, and a task gallery | ⬜ to do |  |
+| 29 Nov | Interface section with a requirement-to-test map in each task | ⬜ to do |  |
+| 30 Nov | Reviewer panel inside the pipeline, on a different model family | ⬜ to do | needs a key for a second model vendor |
+| 1 Dec | Funnel report: candidates, rejections by reason, cost per accepted task | ⬜ to do |  |
+| 2 Dec | Author review of every task that ships | ⬜ to do | the owner's part |
+| 2 Dec | Demo mode, and the choice of model per role | ⬜ to do |  |
+| 3 Dec | Code freeze | ⬜ to do |  |
+| 4 Dec | Deck on the official template, and the demo video | ⬜ to do |  |
+| 5 Dec | Clean-clone test, repository made public, submission | ⬜ to do | one day before the deadline |
+
+## Waiting on the owner
+
+- **Policy on hand-fixed tasks: ship only unedited ones, or allow edited ones marked on their cards** (by 27 Nov)
+- **Look over the accepted tasks and say which may ship** (by 27 Nov)
+- **Decide whether to raise the spending cap: what is left covers roughly ten more candidates** (by 26 Nov)
+- **Check the Actions minutes left this month (Settings, Billing); a django-oscar run uses about 30** (by 25 Nov)
+- **Team leader name for slide 1** (by 4 Dec)
+- **Say when the repository may be made public** (by 5 Dec)
+
+## Open problems
+
+- django-oscar has no accepted task: the tests written to close the hunter's ten gaps pass alone but not inside the whole suite, and two existing tests stop passing.
+- django-oscar's suite sometimes hangs until the 15-minute limit; a killed check is repeated once.
+- The gate is only as sharp as its wrong versions. Mechanical changes and versions written without sight of the tests were all caught even by tests known to be weak; only the gap hunter exposed them.
+- Yield figures rest on a handful of candidates per repository.
+
+## Where to look
+
+- Detail and reasoning: [docs/STATUS.md](docs/STATUS.md) · decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
+- Each task's evidence: `output/tasks/<id>/validation/evidence.json`
+- Every model call and its cost: [ledger/ledger.jsonl](ledger/ledger.jsonl)
+- To start a run: the repository's **Actions** tab → **Task factory** → **Run workflow**

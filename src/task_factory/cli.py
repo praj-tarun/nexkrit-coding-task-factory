@@ -6,6 +6,7 @@
     task-factory validate <package_dir>... --repo <repo>
     task-factory validate <package_dir>... --recipe recipes/<name>.toml   (in containers, per test)
     task-factory env      recipes/<name>.toml [--source PATH] [--runs N]
+    task-factory dashboard                                                 (rebuild DASHBOARD.md)
 """
 
 from __future__ import annotations
@@ -162,6 +163,13 @@ def cmd_validate(args, cfg: FactoryConfig) -> int:
     return 0 if all(r.valid for r in reports) else 1
 
 
+def cmd_dashboard(args, cfg: FactoryConfig) -> int:
+    from .dashboard import write
+
+    print(f"wrote {write(Path('.'), Path(args.out))}")
+    return 0
+
+
 def _validate_in_containers(args, cfg: FactoryConfig) -> int:
     recipe = load_recipe(args.recipe)
     sandbox, base, image, _ = _environment(recipe, args.source, cfg)
@@ -230,10 +238,13 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--rebuild", action="store_true", help="build the image again")
     e.add_argument("--refresh", action="store_true", help="run the baseline again")
 
+    d = sub.add_parser("dashboard", help="rebuild the progress page from output/, the ledger and docs/roadmap.toml")
+    d.add_argument("--out", default="DASHBOARD.md")
+
     args = p.parse_args(argv)
     cfg = FactoryConfig.load(args.config)
     handlers = {"analyze": cmd_analyze, "generate": cmd_generate, "harden": cmd_harden, "validate": cmd_validate,
-                "env": cmd_env}
+                "env": cmd_env, "dashboard": cmd_dashboard}
     return handlers[args.command](args, cfg)
 
 
