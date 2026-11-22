@@ -1,0 +1,269 @@
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/PetNameControlFormTests.java b/src/test/java/org/springframework/samples/petclinic/owner/PetNameControlFormTests.java
+new file mode 100644
+index 0000000..8549f5a
+--- /dev/null
++++ b/src/test/java/org/springframework/samples/petclinic/owner/PetNameControlFormTests.java
+@@ -0,0 +1,127 @@
++package org.springframework.samples.petclinic.owner;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Optional;
++
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
++import org.springframework.context.annotation.ComponentScan;
++import org.springframework.context.annotation.FilterType;
++import org.springframework.test.context.bean.override.mockito.MockitoBean;
++import org.springframework.test.web.servlet.MockMvc;
++import org.springframework.test.web.servlet.MvcResult;
++import org.springframework.validation.BindingResult;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.BDDMockito.given;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
++
++@WebMvcTest(value = PetController.class,
++    includeFilters = @ComponentScan.Filter(value = PetTypeFormatter.class, type = FilterType.ASSIGNABLE_TYPE))
++class PetNameControlFormTests {
++    @Autowired MockMvc mvc;
++    @MockitoBean OwnerRepository owners;
++    @MockitoBean PetTypeRepository types;
++    private List<String> stored;
++
++    @BeforeEach
++    void setup() {
++        stored = new ArrayList<>(List.of("Original", "Du\tp"));
++        PetType type = new PetType();
++        type.setId(3);
++        type.setName("hamster");
++        given(types.findPetTypes()).willReturn(List.of(type));
++        given(owners.findById(1)).willAnswer(invocation -> {
++            Owner owner = new Owner();
++            for (int i = 0; i < stored.size(); i++) {
++                Pet pet = new Pet();
++                pet.setId(i + 1);
++                pet.setName(stored.get(i));
++                owner.addPet(pet);
++            }
++            return Optional.of(owner);
++        });
++        given(owners.saveAndFlush(any(Owner.class))).willAnswer(invocation -> {
++            Owner owner = invocation.getArgument(0);
++            stored = new ArrayList<>(owner.getPets().stream().map(Pet::getName).toList());
++            return owner;
++        });
++    }
++
++    private MvcResult submit(boolean edit, String name, String type, String date) throws Exception {
++        String url = edit ? "/owners/1/pets/1/edit" : "/owners/1/pets/new";
++        return mvc.perform(post(url).param("name", name).param("type", type).param("birthDate", date)).andReturn();
++    }
++
++    private BindingResult errors(MvcResult result) {
++        return (BindingResult) result.getModelAndView().getModel().get(BindingResult.MODEL_KEY_PREFIX + "pet");
++    }
++
++    @Test
++    void creationAndEditingRejectControlsWithoutSaving() throws Exception {
++        for (boolean edit : new boolean[] { false, true }) {
++            MvcResult result = submit(edit, " \tFido\u0085 ", "hamster", "2000-01-01");
++            assertThat(result.getResponse().getStatus()).isEqualTo(200);
++            assertThat(result.getModelAndView().getViewName()).isEqualTo("pets/createOrUpdatePetForm");
++            assertThat(errors(result).getFieldErrors("name")).hasSize(1);
++            assertThat(errors(result).getFieldError("name").getCode()).isEqualTo("petNameControl");
++            assertThat(errors(result).getFieldError("name").getDefaultMessage()).isEqualTo("Pet name must not contain control characters");
++            assertThat(stored).containsExactly("Original", "Du\tp");
++        }
++    }
++
++    @Test
++    void duplicateAndControlErrorsAppearInOrderForBothForms() throws Exception {
++        for (boolean edit : new boolean[] { false, true }) {
++            MvcResult result = submit(edit, "du\tP", "hamster", "2000-01-01");
++            assertThat(result.getResponse().getStatus()).isEqualTo(200);
++            assertThat(result.getModelAndView().getViewName()).isEqualTo("pets/createOrUpdatePetForm");
++            assertThat(errors(result).getFieldErrors("name")).extracting("code").containsExactly("petNameControl", "duplicate");
++            assertThat(stored).containsExactly("Original", "Du\tp");
++        }
++    }
++
++    @Test
++    void otherFieldErrorsRemainWithControlErrorOnBothForms() throws Exception {
++        for (boolean edit : new boolean[] { false, true }) {
++            MvcResult result = submit(edit, "A\tB", "", "not-a-date");
++            assertThat(result.getResponse().getStatus()).isEqualTo(200);
++            assertThat(errors(result).getFieldErrors("name")).extracting("code").containsExactly("petNameControl");
++            assertThat(errors(result).hasFieldErrors("birthDate")).isTrue();
++            if (!edit) assertThat(errors(result).hasFieldErrors("type")).isTrue();
++            assertThat(stored).containsExactly("Original", "Du\tp");
++        }
++    }
++
++    @Test
++    void blankAndOverlongNamesKeepExistingErrorsAndAreNotSavedOnBothForms() throws Exception {
++        for (boolean edit : new boolean[] { false, true }) {
++            for (String name : new String[] { "", " \t\n", "a".repeat(30) + "\t", "a".repeat(100) + "\t" }) {
++                MvcResult result = submit(edit, name, "hamster", "2000-01-01");
++                assertThat(result.getResponse().getStatus()).isEqualTo(200);
++                assertThat(result.getModelAndView().getViewName()).isEqualTo("pets/createOrUpdatePetForm");
++                assertThat(errors(result).getFieldErrors("name")).extracting("code")
++                    .containsExactly(name.length() > 30 ? "size" : "required");
++                assertThat(stored).containsExactly("Original", "Du\tp");
++            }
++        }
++    }
++
++    @Test
++    void validNamesAreSavedUnchangedOnBothForms() throws Exception {
++        String name = "  Éclair, 😀!  ";
++        MvcResult created = submit(false, name, "hamster", "2000-01-01");
++        assertThat(created.getResponse().getStatus()).isBetween(300, 399);
++        assertThat(stored).contains(name);
++        String editedName = "  Zoë! 😀  ";
++        MvcResult edited = submit(true, editedName, "hamster", "2000-01-01");
++        assertThat(edited.getResponse().getStatus()).isBetween(300, 399);
++        assertThat(stored.get(0)).isEqualTo(editedName);
++    }
++}
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/PetNameControlLengthTests.java b/src/test/java/org/springframework/samples/petclinic/owner/PetNameControlLengthTests.java
+new file mode 100644
+index 0000000..0b85035
+--- /dev/null
++++ b/src/test/java/org/springframework/samples/petclinic/owner/PetNameControlLengthTests.java
+@@ -0,0 +1,37 @@
++package org.springframework.samples.petclinic.owner;
++
++import java.time.LocalDate;
++import java.util.HashMap;
++import java.util.stream.IntStream;
++import java.util.stream.Stream;
++
++import org.junit.jupiter.api.DynamicTest;
++import org.junit.jupiter.api.TestFactory;
++import org.springframework.validation.Errors;
++import org.springframework.validation.MapBindingResult;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.junit.jupiter.api.DynamicTest.dynamicTest;
++
++class PetNameControlLengthTests {
++
++    @TestFactory
++    Stream<DynamicTest> nonblankNamesWithControlsAreRejectedAtEveryPermittedLength() {
++        return IntStream.rangeClosed(2, 30).mapToObj(length ->
++            dynamicTest(length + " UTF-16 units", () -> {
++                String name = "A\t" + "b".repeat(length - 2);
++                Pet pet = new Pet();
++                pet.setName(name);
++                pet.setType(new PetType());
++                pet.setBirthDate(LocalDate.of(2000, 1, 1));
++                Errors errors = new MapBindingResult(new HashMap<>(), "pet");
++
++                new PetValidator().validate(pet, errors);
++
++                assertThat(errors.getFieldErrors("name")).hasSize(1);
++                assertThat(errors.getFieldError("name").getCode()).isEqualTo("petNameControl");
++                assertThat(errors.getFieldError("name").getDefaultMessage())
++                    .isEqualTo("Pet name must not contain control characters");
++            }));
++    }
++}
+diff --git a/src/test/java/org/springframework/samples/petclinic/owner/PetNameControlValidatorTests.java b/src/test/java/org/springframework/samples/petclinic/owner/PetNameControlValidatorTests.java
+new file mode 100644
+index 0000000..a716934
+--- /dev/null
++++ b/src/test/java/org/springframework/samples/petclinic/owner/PetNameControlValidatorTests.java
+@@ -0,0 +1,87 @@
++package org.springframework.samples.petclinic.owner;
++
++import java.time.LocalDate;
++import java.util.HashMap;
++import java.util.stream.IntStream;
++import java.util.stream.Stream;
++
++import org.junit.jupiter.api.DynamicTest;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.TestFactory;
++import org.springframework.validation.Errors;
++import org.springframework.validation.MapBindingResult;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.junit.jupiter.api.DynamicTest.dynamicTest;
++
++class PetNameControlValidatorTests {
++
++    private Errors validate(String name) {
++        Pet pet = new Pet();
++        pet.setName(name);
++        pet.setType(new PetType());
++        pet.setBirthDate(LocalDate.of(2000, 1, 1));
++        Errors errors = new MapBindingResult(new HashMap<>(), "pet");
++        new PetValidator().validate(pet, errors);
++        return errors;
++    }
++
++    @TestFactory
++    Stream<DynamicTest> everyC0AndC1ControlIsRejectedAtEveryPosition() {
++        return IntStream.concat(IntStream.rangeClosed(0, 31), IntStream.rangeClosed(127, 159))
++            .boxed().flatMap(c -> Stream.of((char)(int)c + "A", "A" + (char)(int)c + "B", "A" + (char)(int)c)
++                .map(name -> dynamicTest("U+" + Integer.toHexString(c) + " position " + name.indexOf((char)(int)c), () -> {
++                    Errors errors = validate(name);
++                    assertThat(errors.getFieldErrors("name")).hasSize(1);
++                    assertThat(errors.getFieldError("name").getCode()).isEqualTo("petNameControl");
++                    assertThat(errors.getFieldError("name").getDefaultMessage()).isEqualTo("Pet name must not contain control characters");
++                })));
++    }
++
++    @Test
++    void severalControlsProduceOneNameErrorForPetSubclasses() {
++        Pet pet = new Pet() { };
++        pet.setName("A\t\n\u0085B");
++        pet.setType(new PetType());
++        pet.setBirthDate(LocalDate.of(2000, 1, 1));
++        Errors errors = new MapBindingResult(new HashMap<>(), "pet");
++        new PetValidator().validate(pet, errors);
++        assertThat(errors.getFieldErrors("name")).hasSize(1);
++        assertThat(errors.getFieldError("name").getCode()).isEqualTo("petNameControl");
++        assertThat(errors.getFieldError("name").getDefaultMessage()).isEqualTo("Pet name must not contain control characters");
++    }
++
++    @Test
++    void blankNamesUseRequiredInsteadOfControl() {
++        for (String name : new String[] { null, "", " ", "\t \n", "\r" }) {
++            assertThat(validate(name).getFieldErrors("name")).extracting("code").containsExactly("required");
++        }
++    }
++
++    @Test
++    void overThirtyUtf16UnitsUsesSizeBeforeControl() {
++        for (String name : new String[] { "a".repeat(30) + "\t", "a".repeat(100) + "\t", "😀".repeat(15) + "\t", "a".repeat(31) }) {
++            assertThat(validate(name).getFieldErrors("name")).extracting("code").containsExactly("size");
++        }
++        assertThat(validate("a".repeat(29) + "\t").getFieldErrors("name")).extracting("code").containsExactly("petNameControl");
++        assertThat(validate("😀".repeat(15)).getFieldErrors("name")).isEmpty();
++    }
++
++    @Test
++    void charactersOutsideTheControlRangesRemainEligible() {
++        for (String name : new String[] { "  Éclair, 😀!  ", "A\u0020B", "A\u007eB", "A\u00a0B", "a".repeat(30) }) {
++            assertThat(validate(name).getFieldErrors("name")).isEmpty();
++        }
++    }
++
++    @Test
++    void otherFieldErrorsRemainAlongsideControlError() {
++        Pet pet = new Pet();
++        pet.setName("A\tB");
++        Errors errors = new MapBindingResult(new HashMap<>(), "pet");
++        new PetValidator().validate(pet, errors);
++        assertThat(errors.getFieldErrors("name")).extracting("code").containsExactly("petNameControl");
++        assertThat(errors.getFieldErrors("type")).extracting("code").containsExactly("required");
++        assertThat(errors.getFieldErrors("birthDate")).extracting("code").containsExactly("required");
++    }
++}

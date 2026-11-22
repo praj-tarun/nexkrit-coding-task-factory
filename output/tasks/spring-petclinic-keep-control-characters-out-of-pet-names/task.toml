@@ -1,0 +1,33 @@
+[task]
+id = "spring-petclinic-keep-control-characters-out-of-pet-names"
+title = "Keep control characters out of pet names"
+type = "new_feature"
+difficulty = "easy"
+tags = ["generated", "spring-petclinic"]
+created_at = "2026-11-22T18:36:37+00:00"
+
+[repository]
+source = "https://github.com/spring-projects/spring-petclinic"
+base_commit = "500158f732419217507c7656904b8e6aa1bcc0d6"
+language = "java"
+framework = "maven"
+
+[tests]
+feature_command = "mvn -o -Dspring-javaformat.skip=true -Dcheckstyle.skip=true test -Dtest=PetNameControlFormTests,PetNameControlLengthTests,PetNameControlValidatorTests -Dsurefire.failIfNoSpecifiedTests=false"
+regression_command = "mvn -o -Dspring-javaformat.skip=true -Dcheckstyle.skip=true test"
+must_pass = "every test run by feature_command, and every test of regression_command that passed before the change"
+
+[generation]
+proposer_model = "gpt-6.1-terra"
+implementer_model = "gpt-6.1-terra"
+test_writer_model = "gpt-6.1-terra"
+wrong_version_writer_model = "gpt-6.1-terra"
+attempt = "a-83a4fbeb"
+repair_rounds = 0
+test_repair_rounds = 0
+tests_removed_in_repair = 0
+strengthening_rounds = 1
+manual_edits = 0
+model_cost_usd = 0.116888
+model_seconds = 137.74
+container_seconds = 1202.14

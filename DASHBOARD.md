@@ -1,17 +1,17 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-22 18:08 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-11-22 18:36 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
 | | |
 |---|---|
 | Days to the deadline (6 Dec) | **14** |
-| Accepted tasks | **6** of 8 wanted |
+| Accepted tasks | **7** of 8 wanted |
 | Repositories with an accepted task | 4 of 4: django-oscar, express, flaskr, spring-petclinic |
-| Candidates so far | 9: 6 accepted, 3 rejected |
-| Model spend | **$0.76** of $2.00 (38%) |
-| Container time | 1.7 hours |
+| Candidates so far | 10: 7 accepted, 3 rejected |
+| Model spend | **$0.88** of $2.00 (44%) |
+| Container time | 2.0 hours |
 
 ## Accepted tasks
 
@@ -24,6 +24,7 @@ A task is accepted when the three states hold (the new tests pass with the refer
 | [Opt-in JSON hijacking prefix](output/tasks/express-opt-in-json-hijacking-prefix/instruction.md) | express | 18 | 1282 | 23 of 23 | 0 → 10 of 10 | $0.12 |
 | [Strict JSONP callback names](output/tasks/express-strict-jsonp-callback-names/instruction.md) | express | 11 | 1282 | 22 of 23 | 0 → 10 of 10 | $0.13 |
 | [Post body character limit](output/tasks/flaskr-post-body-character-limit/instruction.md) | flaskr | 16 | 24 | 32 of 32 | 0 → 10 of 10 | $0.05 |
+| [Keep control characters out of pet names](output/tasks/spring-petclinic-keep-control-characters-out-of-pet-names/instruction.md) | spring-petclinic | 230 | 77 | 24 of 24 | 0 → 10 of 10 | $0.12 |
 | [Prevent duplicate visit bookings](output/tasks/spring-petclinic-prevent-duplicate-visit-bookings/instruction.md) | spring-petclinic | 17 | 77 | 25 of 25 | 0 → 10 of 10 | $0.15 |
 
 ## Rejected candidates
@@ -41,9 +42,9 @@ A task is accepted when the three states hold (the new tests pass with the refer
 | django-oscar | Python, Django, pytest | main | 2 | 1 | $0.10 |
 | express | JavaScript, Node.js, mocha | third stack | 3 | 3 | $0.36 |
 | flaskr | Python, Flask, pytest | fast fixture | 3 | 1 | $0.06 |
-| spring-petclinic | Java, Spring Boot, Maven | second stack | 1 | 1 | $0.15 |
+| spring-petclinic | Java, Spring Boot, Maven | second stack | 2 | 2 | $0.27 |
 
-Spend by model: `gpt-6.1-terra` $0.72; `gpt-6-luna` $0.04.
+Spend by model: `gpt-6.1-terra` $0.84; `gpt-6-luna` $0.04.
 
 ## Roadmap
 

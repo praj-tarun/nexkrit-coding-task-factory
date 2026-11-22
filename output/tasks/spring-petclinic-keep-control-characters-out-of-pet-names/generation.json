@@ -1,0 +1,28 @@
+{
+  "attempt": "a-83a4fbeb",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 24 of 24 wrong versions",
+  "task_id": "spring-petclinic-keep-control-characters-out-of-pet-names",
+  "title": "Keep control characters out of pet names",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "24/24 caught",
+  "notes": [],
+  "cost_usd": 0.116888,
+  "model_seconds": 137.74,
+  "container_seconds": 1202.14,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/spring-petclinic-keep-control-characters-out-of-pet-names",
+  "recipe": "spring-petclinic",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": []
+}
