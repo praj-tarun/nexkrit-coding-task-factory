@@ -9,7 +9,9 @@ image = "python:3.12-slim"
 setup = ["pip install --no-cache-dir -e '.[test]' pytest-xdist pytest-timeout"]
 # --sqlite is the project's own switch for an in-memory database (tests/conftest.py).
 # "python -m pytest" puts the repository root on the import path, which the test settings need.
-test_command = "python -m pytest --sqlite -n 4 --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml"
+# One test worker per CPU the run may use (TF_CPUS is set by the factory). A fixed four on a two-CPU CI
+# runner lost a block of tests in one whole-suite run on 22 Nov, most likely a worker that died.
+test_command = "python -m pytest --sqlite -n ${TF_CPUS:-4} --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml"
 targeted_command = "python -m pytest --sqlite --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml {targets}"
 junit = [".tf/junit.xml"]
 timeout_s = 900

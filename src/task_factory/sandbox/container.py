@@ -116,7 +116,10 @@ class Sandbox:
 
     def _base_args(self, name: str, workdir: Path, env: dict[str, str]) -> list[str]:
         cfg = self.config
+        # TF_CPUS tells the commands inside how many CPUs they may use, so a recipe can size its parallel
+        # test workers to the machine it runs on (four on a laptop, two on a small CI runner).
         args = ["--name", name, "--cpus", self.cpus(), "--memory", cfg.memory, "--pids-limit", str(cfg.pids),
+                "-e", f"TF_CPUS={max(1, int(float(self.cpus())))}",
                 "-v", f"{workdir.resolve()}:{REPO_DIR}", "-w", REPO_DIR,
                 # The mounted copy belongs to another user as far as git inside the container can tell.
                 "-e", "GIT_CONFIG_COUNT=1", "-e", "GIT_CONFIG_KEY_0=safe.directory", "-e", "GIT_CONFIG_VALUE_0=*"]

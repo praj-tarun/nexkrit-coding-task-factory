@@ -1,6 +1,6 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-23 16:19 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-11-23 17:39 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
@@ -85,7 +85,7 @@ Spend by model: `gpt-6.1-terra` $0.84; `gpt-6-luna` $0.04.
 
 ## Open problems
 
-- On GitHub's two-core runners a django-oscar re-check lost tests inside the whole suite, although the same tests pass on a four-core machine. django-oscar is checked locally until that is understood; the full report is now kept whenever it happens.
+- On a two-core GitHub runner a django-oscar re-check lost a block of tests inside the whole suite (22 Nov), most likely a test worker that died: the recipe started four on two CPUs. It now starts one per CPU; the first cloud run on django-oscar since then will show whether that was the cause, and the full report is kept if not.
 - django-oscar's suite sometimes hangs until the 15-minute limit; a killed check is repeated once.
 - The gate is only as sharp as its wrong versions. Mechanical changes and versions written without sight of the tests were all caught even by tests known to be weak; only the gap hunter exposed them.
 - Yield figures rest on a handful of candidates per repository.

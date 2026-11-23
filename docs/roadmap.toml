@@ -154,7 +154,7 @@ due = "5 Dec"
 state = "open"
 
 [[problem]]
-text = "On GitHub's two-core runners a django-oscar re-check lost tests inside the whole suite, although the same tests pass on a four-core machine. django-oscar is checked locally until that is understood; the full report is now kept whenever it happens."
+text = "On a two-core GitHub runner a django-oscar re-check lost a block of tests inside the whole suite (22 Nov), most likely a test worker that died: the recipe started four on two CPUs. It now starts one per CPU; the first cloud run on django-oscar since then will show whether that was the cause, and the full report is kept if not."
 
 [[problem]]
 text = "django-oscar's suite sometimes hangs until the 15-minute limit; a killed check is repeated once."

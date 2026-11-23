@@ -63,6 +63,11 @@ class ContainerValidation(unittest.TestCase):
     def check(self, pkg, recipe=RECIPE):
         return validate_in_container(pkg, recipe, self.sandbox, RECIPE.image_tag, BASE, self.workspace, 1)
 
+    def test_commands_are_told_how_many_cpus_they_may_use(self):
+        work = fresh_copy(BASE, RECIPE.commit, self.workspace, "cpus")
+        out = self.sandbox.run(RECIPE.image_tag, work, "echo cpus=$TF_CPUS", 60).output.strip()
+        self.assertEqual(out, f"cpus={int(float(self.sandbox.cpus()))}")
+
     def test_handwritten_task_is_valid(self):
         report = self.check(self.pkg)
         self.assertTrue(report.valid, report.to_dict())
