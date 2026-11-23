@@ -1,12 +1,12 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-22 18:36 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-11-23 16:19 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
 | | |
 |---|---|
-| Days to the deadline (6 Dec) | **14** |
+| Days to the deadline (6 Dec) | **13** |
 | Accepted tasks | **7** of 8 wanted |
 | Repositories with an accepted task | 4 of 4: django-oscar, express, flaskr, spring-petclinic |
 | Candidates so far | 10: 7 accepted, 3 rejected |
