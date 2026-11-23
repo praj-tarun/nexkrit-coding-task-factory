@@ -1,0 +1,33 @@
+[task]
+id = "django-oscar-accept-labelled-voucher-codes"
+title = "Accept labelled voucher codes"
+type = "new_feature"
+difficulty = "medium"
+tags = ["generated", "django-oscar"]
+created_at = "2026-11-23T18:04:36+00:00"
+
+[repository]
+source = "https://github.com/django-oscar/django-oscar"
+base_commit = "a5ed3c9c17d4cf6ee18aa9795b493172416ab68b"
+language = "python"
+framework = "pytest"
+
+[tests]
+feature_command = "python -m pytest --sqlite --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml tests/integration/basket/test_labelled_voucher_edge_cases.py tests/integration/basket/test_labelled_vouchers.py"
+regression_command = "python -m pytest --sqlite -n ${TF_CPUS:-4} --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml"
+must_pass = "every test run by feature_command, and every test of regression_command that passed before the change"
+
+[generation]
+proposer_model = "gpt-6.1-terra"
+implementer_model = "gpt-6.1-terra"
+test_writer_model = "gpt-6.1-terra"
+wrong_version_writer_model = "gpt-6.1-terra"
+attempt = "a-1db1f21c"
+repair_rounds = 0
+test_repair_rounds = 0
+tests_removed_in_repair = 0
+strengthening_rounds = 1
+manual_edits = 0
+model_cost_usd = 0.132974
+model_seconds = 178.4
+container_seconds = 781.48

@@ -1,0 +1,28 @@
+{
+  "attempt": "a-1db1f21c",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 22 of 23 wrong versions",
+  "task_id": "django-oscar-accept-labelled-voucher-codes",
+  "title": "Accept labelled voucher codes",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "22/23 caught",
+  "notes": [],
+  "cost_usd": 0.132974,
+  "model_seconds": 178.4,
+  "container_seconds": 781.48,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/django-oscar-accept-labelled-voucher-codes",
+  "recipe": "django-oscar",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": []
+}

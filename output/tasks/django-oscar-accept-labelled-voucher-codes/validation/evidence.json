@@ -1,0 +1,553 @@
+{
+  "task_id": "django-oscar-accept-labelled-voucher-codes",
+  "base_commit": "a5ed3c9c17d4cf6ee18aa9795b493172416ab68b",
+  "valid": true,
+  "states": [
+    {
+      "name": "baseline",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 1,
+      "duration_s": 433.9,
+      "log_tail": "4 run(s) of the untouched suite, recorded 2026-11-23T17:41:00Z for this image; stored result reused. 1802 tests pass in every run and form the regression set; 1 pass in some runs only and 9 in none (both left out). Exit code and counts are those of the last run.",
+      "counts": {
+        "passed": 1803,
+        "failed": 7,
+        "error": 0,
+        "skipped": 2,
+        "total": 1812
+      },
+      "ok": true
+    },
+    {
+      "name": "reference_applied",
+      "expected": "pass",
+      "actual": "pass",
+      "exit_code": 1,
+      "duration_s": 117.67,
+      "log_tail": "on/offer/test_range.py:193: RemovedInTreebeard8Warning: Using Category.add_child() is deprecated. Use Category.objects.add_child(target) instead.\n    grand_child_category = child_category.add_child(name=\"grand-child\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_product_duplicated_in_all_products\n  /repo/tests/integration/offer/test_range.py:216: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category1 = catalogue_models.Category.add_root(name=\"cat1\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_product_duplicated_in_all_products\n  /repo/tests/integration/offer/test_range.py:217: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category2 = catalogue_models.Category.add_root(name=\"cat2\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_product_remove_from_range\n  /repo/tests/integration/offer/test_range.py:235: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category = catalogue_models.Category.add_root(name=\"root\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_range_is_reordable\n  /repo/tests/integration/offer/test_range.py:263: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category = catalogue_models.Category.add_root(name=\"root\")\n\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category_materialized\n  /repo/tests/integration/offer/test_range.py:344: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    parent_category = catalogue_models.Category.add_root(name=\"parent\")\n\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category_materialized\n  /repo/tests/integration/offer/test_range.py:345: RemovedInTreebeard8Warning: Using Category.add_child() is deprecated. Use Category.objects.add_child(target) instead.\n    child_category = parent_category.add_child(name=\"child\")\n\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category_materialized\n  /repo/tests/integration/offer/test_range.py:346: RemovedInTreebeard8Warning: Using Category.add_child() is deprecated. Use Category.objects.add_child(target) instead.\n    grand_child_category = child_category.add_child(name=\"grand-child\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/integration/catalogue/test_category.py::TestCategoryFactory::test_updating_subtree_slugs_when_moving_category_to_new_parent\nFAILED tests/integration/catalogue/test_category.py::TestCategoryFactory::test_updating_subtree_when_moving_category_to_new_sibling\nFAILED tests/integration/checkout/test_views.py::ThankYouViewTestCase::test_analytics_event_triggered_only_on_first_view\nFAILED tests/integration/checkout/test_views.py::ThankYouViewTestCase::test_missing_order_id_in_the_session\nFAILED tests/integration/checkout/test_views.py::ThankYouViewTestCase::test_order_id_in_the_session_is_for_a_non_existent_order\nFAILED tests/integration/order/test_creator.py::TestConcurrentOrderPlacement::test_single_usage\nFAILED tests/integration/order/test_creator.py::TestConcurrentOrderPlacement::test_voucher_single_usage\n7 failed, 1824 passed, 2 skipped, 3720 warnings, 122 subtests passed in 103.62s (0:01:43)\n/repo/src/oscar/apps/analytics/reports.py:93: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n  queryset = UserRecord._default_manager.select_related().all()\n",
+      "counts": {
+        "passed": 1824,
+        "failed": 7,
+        "error": 0,
+        "skipped": 2,
+        "total": 1833
+      },
+      "ok": true
+    },
+    {
+      "name": "feature_removed",
+      "expected": "fail",
+      "actual": "fail",
+      "exit_code": 1,
+      "duration_s": 12.61,
+      "log_tail": "her: save\", product=product)\n        self.assertTrue(direct.vouchers.filter(pk=target.pk).exists())\n>       self.assertEqual(messages, direct_messages)\nE       AssertionError: Lists differ: [\"No voucher found with code 'VOUCHER: SAVE'\"] != [\"Voucher 'SAVE' added to basket\"]\nE       \nE       First differing element 0:\nE       \"No voucher found with code 'VOUCHER: SAVE'\"\nE       \"Voucher 'SAVE' added to basket\"\nE       \nE       - [\"No voucher found with code 'VOUCHER: SAVE'\"]\nE       + [\"Voucher 'SAVE' added to basket\"]\n\ntests/integration/basket/test_labelled_vouchers.py:78: AssertionError\n_ TestLabelledVoucherSubmission.test_second_prefix_can_be_part_of_the_resolved_code _\n\nself = <tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission testMethod=test_second_prefix_can_be_part_of_the_resolved_code>\n\n    def test_second_prefix_can_be_part_of_the_resolved_code(self):\n        target = voucher(\"VOUCHER:SAVE\")\n        basket, _, messages = submit(\"voucher: voucher:save\", existing=[target])\n>       self.assertEqual(messages, [\"You have already added the 'VOUCHER:SAVE' voucher to your basket\"])\nE       AssertionError: Lists differ: [\"No voucher found with code 'VOUCHER: VOUCHER:SAVE'\"] != [\"You have already added the 'VOUCHER:SAVE' voucher to your basket\"]\nE       \nE       First differing element 0:\nE       \"No voucher found with code 'VOUCHER: VOUCHER:SAVE'\"\nE       \"You have already added the 'VOUCHER:SAVE' voucher to your basket\"\nE       \nE       - [\"No voucher found with code 'VOUCHER: VOUCHER:SAVE'\"]\nE       + [\"You have already added the 'VOUCHER:SAVE' voucher to your basket\"]\n\ntests/integration/basket/test_labelled_vouchers.py:68: AssertionError\n=============================== warnings summary ===============================\n../usr/local/lib/python3.12/site-packages/webob/compat.py:5\n  /usr/local/lib/python3.12/site-packages/webob/compat.py:5: DeprecationWarning: 'cgi' is deprecated and slated for removal in Python 3.13\n    from cgi import parse_header\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/integration/basket/test_labelled_voucher_edge_cases.py::TestLabelledVoucherEdgeCases::test_already_added_resolved_21_character_code_is_reported\nSUBFAILED(space=\"'\\\\xa0'\") tests/integration/basket/test_labelled_voucher_edge_cases.py::TestLabelledVoucherEdgeCases::test_remainder_strips_nonbreaking_spaces_and_vertical_tabs\nSUBFAILED(space=\"'\\\\x0b'\") tests/integration/basket/test_labelled_voucher_edge_cases.py::TestLabelledVoucherEdgeCases::test_remainder_strips_nonbreaking_spaces_and_vertical_tabs\nFAILED tests/integration/basket/test_labelled_voucher_edge_cases.py::TestLabelledVoucherEdgeCases::test_remainder_strips_trailing_spaces\nFAILED tests/integration/basket/test_labelled_vouchers.py::TestLabelledVoucherSubmission::test_complete_trimmed_submission_at_limit_is_valid\nFAILED tests/integration/basket/test_labelled_vouchers.py::TestLabelledVoucherSubmission::test_label_is_case_insensitive_and_strips_python_whitespace\nFAILED tests/integration/basket/test_labelled_vouchers.py::TestLabelledVoucherSubmission::test_labelled_expired_voucher_has_direct_submission_result\nFAILED tests/integration/basket/test_labelled_vouchers.py::TestLabelledVoucherSubmission::test_labelled_nonqualifying_voucher_has_direct_submission_result\nFAILED tests/integration/basket/test_labelled_vouchers.py::TestLabelledVoucherSubmission::test_labelled_qualifying_voucher_is_stored_like_direct_submission\nFAILED tests/integration/basket/test_labelled_vouchers.py::TestLabelledVoucherSubmission::test_second_prefix_can_be_part_of_the_resolved_code\n10 failed, 13 passed, 1 warning, 16 subtests passed in 8.40s\n/repo/src/oscar/apps/analytics/reports.py:93: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n  queryset = UserRecord._default_manager.select_related().all()\n",
+      "counts": {
+        "passed": 12,
+        "failed": 9,
+        "error": 0,
+        "skipped": 0,
+        "total": 21
+      },
+      "ok": true
+    }
+  ],
+  "grading": {
+    "fail_to_pass": [
+      "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_already_added_resolved_21_character_code_is_reported",
+      "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_nonbreaking_spaces_and_vertical_tabs",
+      "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_trailing_spaces",
+      "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_complete_trimmed_submission_at_limit_is_valid",
+      "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_label_is_case_insensitive_and_strips_python_whitespace",
+      "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_labelled_expired_voucher_has_direct_submission_result",
+      "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_labelled_nonqualifying_voucher_has_direct_submission_result",
+      "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_labelled_qualifying_voucher_is_stored_like_direct_submission",
+      "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_second_prefix_can_be_part_of_the_resolved_code"
+    ],
+    "fail_kinds": {
+      "failed": 9
+    },
+    "new_passing_without_feature": [
+      "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_full_code_lookup_is_case_sensitive",
+      "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_long_remainder_lookup_is_case_sensitive",
+      "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_preserves_internal_tabs_newlines_and_hyphens",
+      "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_unknown_long_remainder_reports_complete_submission",
+      "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_unsaved_basket_does_not_lookup_21_character_code",
+      "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_exact_full_code_already_present_never_falls_back",
+      "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_exact_full_code_wins_even_when_expired",
+      "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_invalid_input_precedes_lookup_and_limit_applies_to_complete_trimmed_text",
+      "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_missing_codes_report_the_complete_normalized_submission",
+      "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_only_exact_remainder_matches_stored_code",
+      "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_second_prefix_is_not_removed",
+      "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_valid_submission_to_unsaved_basket_redirects_without_message"
+    ],
+    "new_skipped_without_feature": [],
+    "new_not_passing": [],
+    "new_skipped_with_reference": [],
+    "new_not_passing_in_suite": [],
+    "pass_to_pass": 1802,
+    "regressions": [],
+    "regressions_solution_only": null,
+    "regressions_not_confirmed": [],
+    "baseline_not_passing": [
+      "tests.integration.catalogue.test_category.TestCategoryFactory::test_updating_subtree_slugs_when_moving_category_to_new_parent",
+      "tests.integration.catalogue.test_category.TestCategoryFactory::test_updating_subtree_when_moving_category_to_new_sibling",
+      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_analytics_event_triggered_only_on_first_view",
+      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_missing_order_id_in_the_session",
+      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_order_id_in_the_session_is_for_a_non_existent_order",
+      "tests.integration.order.test_creator.TestConcurrentOrderPlacement::test_single_usage",
+      "tests.integration.order.test_creator.TestConcurrentOrderPlacement::test_voucher_single_usage"
+    ],
+    "baseline_flaky": [
+      "tests.functional.catalogue.test_catalogue.TestProductListView::test_is_public_off"
+    ],
+    "ok": true,
+    "problems": [],
+    "warnings": [
+      "only 9 of 21 new tests depend on the feature"
+    ]
+  },
+  "environment": {
+    "image": "tf-env-django-oscar:a5ed3c9c17d4-bafadcf9",
+    "image_id": "sha256:4067303515a7c533338f0712bfd44d2aadbf530d10c8fd13ebfc2621576c075e",
+    "base_image": "python:3.12-slim",
+    "network": "none",
+    "suite_command": "python -m pytest --sqlite -n ${TF_CPUS:-4} --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml",
+    "new_tests_command": "python -m pytest --sqlite --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml tests/integration/basket/test_labelled_voucher_edge_cases.py tests/integration/basket/test_labelled_vouchers.py",
+    "baseline_reused": true,
+    "solution_only_suite_run": false,
+    "tests_diff_changes_beyond_new_tests": [],
+    "suite_rerun_to_confirm_regressions": false
+  },
+  "wrong_versions": {
+    "versions": [
+      {
+        "id": "op-01",
+        "kind": "operator",
+        "change": "src/oscar/apps/basket/views.py:473: `if self.request.basket.contains_voucher(voucher.code):` -> `if not (self.request.basket.contains_voucher(voucher.code)):`",
+        "description": "",
+        "requirement": "",
+        "operator": "condition",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_already_added_resolved_21_character_code_is_reported",
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_nonbreaking_spaces_and_vertical_tabs",
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_trailing_spaces",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_complete_trimmed_submission_at_limit_is_valid",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_exact_full_code_already_present_never_falls_back"
+        ],
+        "note": "8 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-02",
+        "kind": "operator",
+        "change": "src/oscar/apps/basket/views.py:461: `if not code.startswith(\"VOUCHER:\"):` -> `if code.startswith(\"VOUCHER:\"):`",
+        "description": "",
+        "requirement": "",
+        "operator": "negation",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_already_added_resolved_21_character_code_is_reported",
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_nonbreaking_spaces_and_vertical_tabs",
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_trailing_spaces",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_complete_trimmed_submission_at_limit_is_valid",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_label_is_case_insensitive_and_strips_python_whitespace"
+        ],
+        "note": "9 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "op-03",
+        "kind": "operator",
+        "change": "src/oscar/apps/basket/views.py:464: `if not remainder:` -> `if remainder:`",
+        "description": "",
+        "requirement": "",
+        "operator": "negation",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_already_added_resolved_21_character_code_is_reported",
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_nonbreaking_spaces_and_vertical_tabs",
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_trailing_spaces",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_complete_trimmed_submission_at_limit_is_valid",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_label_is_case_insensitive_and_strips_python_whitespace"
+        ],
+        "note": "9 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-01",
+        "kind": "model",
+        "change": "src/oscar/apps/basket/views.py: `voucher = self.voucher_model._default_manager.get(code=code)` -> `voucher = None\n                if code.startswith(\"VOUCHER:\"):\n                 `",
+        "description": "When both a labelled code and its unlabelled remainder exist, the remainder voucher is used instead of the entire code.",
+        "requirement": "1",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_exact_full_code_already_present_never_falls_back"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-02",
+        "kind": "model",
+        "change": "src/oscar/apps/basket/views.py: `remainder = code[len(\"VOUCHER:\") :].strip()` -> `remainder = code[len(\"VOUCHER:\") :].lstrip()`",
+        "description": "A labelled code with trailing whitespace in its remainder fails to resolve to the stored voucher.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "survived",
+        "caught_by": [],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-03",
+        "kind": "model",
+        "change": "src/oscar/apps/basket/views.py: `remainder = code[len(\"VOUCHER:\") :].strip()` -> `remainder = code[len(\"VOUCHER:\") :].rstrip()`",
+        "description": "A labelled code with leading whitespace in its remainder fails to resolve to the stored voucher.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_nonbreaking_spaces_and_vertical_tabs",
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_trailing_spaces",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_label_is_case_insensitive_and_strips_python_whitespace",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_labelled_expired_voucher_has_direct_submission_result",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_labelled_nonqualifying_voucher_has_direct_submission_result"
+        ],
+        "note": "7 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-04",
+        "kind": "model",
+        "change": "src/oscar/apps/basket/views.py: `remainder = code[len(\"VOUCHER:\") :].strip()` -> `remainder = code[len(\"VOUCHER:\") :].strip().replace(\" \", \"\")`",
+        "description": "A labelled code containing internal spaces can resolve to a voucher whose code omits those spaces.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_missing_codes_report_the_complete_normalized_submission"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-05",
+        "kind": "model",
+        "change": "src/oscar/apps/basket/views.py: `voucher = self.voucher_model._default_manager.get(code=remainder)` -> `try:\n                    voucher = self.voucher_model._default_manager.get(code=`",
+        "description": "A submission with two consecutive labels can resolve to the voucher after both labels are removed.",
+        "requirement": "2",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_second_prefix_is_not_removed"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-06",
+        "kind": "model",
+        "change": "src/oscar/apps/basket/views.py: `if self.request.basket.contains_voucher(voucher.code):` -> `if self.request.basket.contains_voucher(code):`",
+        "description": "Submitting a label for a voucher already in the basket does not show the required duplicate-voucher message.",
+        "requirement": "3",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_already_added_resolved_21_character_code_is_reported",
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_nonbreaking_spaces_and_vertical_tabs",
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_trailing_spaces",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_complete_trimmed_submission_at_limit_is_valid",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_label_is_case_insensitive_and_strips_python_whitespace"
+        ],
+        "note": "6 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-07",
+        "kind": "model",
+        "change": "src/oscar/apps/basket/views.py: `% {\"code\": voucher.code},\n                )\n            else:\n                se` -> `% {\"code\": code},\n                )\n            else:\n                self.apply`",
+        "description": "Submitting a labelled voucher already in the basket reports the labelled submission rather than the resolved stored code.",
+        "requirement": "3",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_already_added_resolved_21_character_code_is_reported",
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_nonbreaking_spaces_and_vertical_tabs",
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_trailing_spaces",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_complete_trimmed_submission_at_limit_is_valid",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_label_is_case_insensitive_and_strips_python_whitespace"
+        ],
+        "note": "6 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-08",
+        "kind": "model",
+        "change": "src/oscar/apps/basket/views.py: `_(\"No voucher found with code '%(code)s'\") % {\"code\": code},` -> `_(\"No voucher found with code '%(code)s'\") % {\n                    \"code\": code[`",
+        "description": "An unknown labelled code is reported without its label in the no-voucher-found message.",
+        "requirement": "4",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_long_remainder_lookup_is_case_sensitive",
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_preserves_internal_tabs_newlines_and_hyphens",
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_unknown_long_remainder_reports_complete_submission",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_missing_codes_report_the_complete_normalized_submission",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_only_exact_remainder_matches_stored_code"
+        ],
+        "note": "6 test(s) fail",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-09",
+        "kind": "model",
+        "change": "src/oscar/apps/basket/views.py: `code = form.cleaned_data[\"code\"]\n        if not self.request.basket.id:` -> `code = form.cleaned_data[\"code\"]\n        if len(code) == 128:\n            return`",
+        "description": "A trimmed submission of exactly 128 characters is rejected with the invalid-input message.",
+        "requirement": "5",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_complete_trimmed_submission_at_limit_is_valid"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "model-10",
+        "kind": "model",
+        "change": "src/oscar/apps/basket/views.py: `if not self.request.basket.id:\n            return redirect_to_referrer(self.requ` -> `if not self.request.basket.id:\n            if not self.voucher_model._default_ma`",
+        "description": "An unknown valid code submitted to an unsaved basket shows a no-voucher-found message instead of simply redirecting.",
+        "requirement": "6",
+        "operator": "model",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_unsaved_basket_does_not_lookup_21_character_code",
+          "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_valid_submission_to_unsaved_basket_redirects_without_message"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-01",
+        "kind": "targeted",
+        "change": "src/oscar/apps/basket/views.py: `voucher = self.voucher_model._default_manager.get(code=code)` -> `voucher = self.voucher_model._default_manager.get(code__iexact=code)`",
+        "description": "A submission matching a stored mixed-case full code only after case folding incorrectly uses that voucher.",
+        "requirement": "1",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_full_code_lookup_is_case_sensitive"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-02",
+        "kind": "targeted",
+        "change": "src/oscar/apps/basket/views.py: `remainder = code[len(\"VOUCHER:\") :].strip()` -> `remainder = code[len(\"VOUCHER:\") :].strip(\" \\t\\n\\r\\v\\f\\u2003\")`",
+        "description": "A labelled code surrounded by non-breaking spaces is not resolved to its stored voucher.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_nonbreaking_spaces_and_vertical_tabs"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-03",
+        "kind": "targeted",
+        "change": "src/oscar/apps/basket/views.py: `remainder = code[len(\"VOUCHER:\") :].strip()` -> `remainder = code[len(\"VOUCHER:\") :].strip(\" \\t\\n\\r\\f\\u2003\\u00a0\")`",
+        "description": "A labelled code surrounded by vertical tabs is not resolved to its stored voucher.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_nonbreaking_spaces_and_vertical_tabs"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-04",
+        "kind": "targeted",
+        "change": "src/oscar/apps/basket/views.py: `remainder = code[len(\"VOUCHER:\") :].strip()` -> `remainder = code[len(\"VOUCHER:\") :].strip().replace(\"\\t\", \"\")`",
+        "description": "A labelled code with an internal tab incorrectly resolves to a stored code without that tab.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_preserves_internal_tabs_newlines_and_hyphens"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-05",
+        "kind": "targeted",
+        "change": "src/oscar/apps/basket/views.py: `remainder = code[len(\"VOUCHER:\") :].strip()` -> `remainder = code[len(\"VOUCHER:\") :].strip().replace(\"\\n\", \"\")`",
+        "description": "A labelled code with an internal newline incorrectly resolves to a stored code without that newline.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_preserves_internal_tabs_newlines_and_hyphens"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-06",
+        "kind": "targeted",
+        "change": "src/oscar/apps/basket/views.py: `remainder = code[len(\"VOUCHER:\") :].strip()` -> `remainder = code[len(\"VOUCHER:\") :].strip().rstrip(\"-\")`",
+        "description": "A labelled code ending in a hyphen incorrectly resolves to the stored code without the hyphen.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_preserves_internal_tabs_newlines_and_hyphens"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-07",
+        "kind": "targeted",
+        "change": "src/oscar/apps/basket/views.py: `voucher = self.voucher_model._default_manager.get(code=remainder)` -> `if len(remainder) > 10:\n                    voucher = self.voucher_model._defaul`",
+        "description": "A labelled code with a remainder longer than ten characters incorrectly matches a mixed-case stored voucher.",
+        "requirement": "2",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_long_remainder_lookup_is_case_sensitive"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-08",
+        "kind": "targeted",
+        "change": "src/oscar/apps/basket/views.py: `if self.request.basket.contains_voucher(voucher.code):` -> `if len(voucher.code) != 21 and self.request.basket.contains_voucher(voucher.code`",
+        "description": "An already-added resolved voucher with a 21-character code is not reported as already added.",
+        "requirement": "3",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_already_added_resolved_21_character_code_is_reported"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-09",
+        "kind": "targeted",
+        "change": "src/oscar/apps/basket/views.py: `_(\"No voucher found with code '%(code)s'\") % {\"code\": code},` -> `_(\"No voucher found with code '%(code)s'\") % {\"code\": code[8:].strip() if code.s`",
+        "description": "An unknown labelled submission with a remainder longer than 20 characters reports only the remainder instead of the complete submission.",
+        "requirement": "4",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_unknown_long_remainder_reports_complete_submission"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      },
+      {
+        "id": "targeted-10",
+        "kind": "targeted",
+        "change": "src/oscar/apps/basket/views.py: `if not self.request.basket.id:\n            return redirect_to_referrer(self.requ` -> `if not self.request.basket.id and len(code) != 21:\n            return redirect_t`",
+        "description": "A valid submission to an unsaved basket with a 21-character code is looked up instead of redirecting without a lookup.",
+        "requirement": "6",
+        "operator": "targeted",
+        "outcome": "caught",
+        "caught_by": [
+          "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_unsaved_basket_does_not_lookup_21_character_code"
+        ],
+        "note": "",
+        "judged_unobservable": false
+      }
+    ],
+    "caught": 22,
+    "survived": 1,
+    "discarded": 0,
+    "survivors_judged_unobservable": 0,
+    "caught_rate_raw": 0.957,
+    "caught_rate": 0.957,
+    "by_kind": {
+      "model": {
+        "versions": 10,
+        "caught": 9,
+        "survived": 1,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 0.9,
+        "caught_rate": 0.9
+      },
+      "operator": {
+        "versions": 3,
+        "caught": 3,
+        "survived": 0,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      },
+      "targeted": {
+        "versions": 10,
+        "caught": 10,
+        "survived": 0,
+        "discarded": 0,
+        "survivors_judged_unobservable": 0,
+        "caught_rate_raw": 1.0,
+        "caught_rate": 1.0
+      }
+    },
+    "existing_suite_run_against_survivors": false,
+    "required_caught_rate": 0.8,
+    "passed": true,
+    "strengthening_rounds": 1,
+    "before_strengthening": {
+      "versions": 23,
+      "caught": 12,
+      "survived": 11,
+      "discarded": 0,
+      "survivors_judged_unobservable": 0,
+      "caught_rate_raw": 0.522,
+      "caught_rate": 0.522,
+      "by_kind": {
+        "model": {
+          "versions": 10,
+          "caught": 9,
+          "survived": 1,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 0.9,
+          "caught_rate": 0.9
+        },
+        "operator": {
+          "versions": 3,
+          "caught": 3,
+          "survived": 0,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 1.0,
+          "caught_rate": 1.0
+        },
+        "targeted": {
+          "versions": 10,
+          "caught": 0,
+          "survived": 10,
+          "discarded": 0,
+          "survivors_judged_unobservable": 0,
+          "caught_rate_raw": 0.0,
+          "caught_rate": 0.0
+        }
+      },
+      "existing_suite_run_against_survivors": false
+    }
+  }
+}

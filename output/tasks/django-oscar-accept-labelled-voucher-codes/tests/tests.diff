@@ -1,0 +1,210 @@
+diff --git a/tests/integration/basket/test_labelled_voucher_edge_cases.py b/tests/integration/basket/test_labelled_voucher_edge_cases.py
+new file mode 100644
+index 000000000..b121c2f83
+--- /dev/null
++++ b/tests/integration/basket/test_labelled_voucher_edge_cases.py
+@@ -0,0 +1,67 @@
++from django.db import connection
++from django.test import TestCase
++from django.test.utils import CaptureQueriesContext
++from django.urls import reverse
++
++from tests.integration.basket.test_labelled_vouchers import submit, voucher
++
++
++class TestLabelledVoucherEdgeCases(TestCase):
++    def test_remainder_strips_trailing_spaces(self):
++        target = voucher("SAVE")
++        basket, _, messages = submit("voucher: save   ", existing=[target])
++        self.assertEqual(messages, ["You have already added the 'SAVE' voucher to your basket"])
++        self.assertEqual(list(basket.vouchers.values_list("pk", flat=True)), [target.pk])
++
++    def test_full_code_lookup_is_case_sensitive(self):
++        target = voucher("MIXEDFULL")
++        target.__class__.objects.filter(pk=target.pk).update(code="MixedFull")
++        basket, _, messages = submit("mixedfull", existing=[target])
++        self.assertEqual(messages, ["No voucher found with code 'MIXEDFULL'"])
++        self.assertEqual(list(basket.vouchers.values_list("pk", flat=True)), [target.pk])
++
++    def test_remainder_strips_nonbreaking_spaces_and_vertical_tabs(self):
++        target = voucher("SAVE")
++        for space in ("\u00a0", "\v"):
++            with self.subTest(space=repr(space)):
++                basket, _, messages = submit(f"voucher:{space}save{space}", existing=[target])
++                self.assertEqual(messages, ["You have already added the 'SAVE' voucher to your basket"])
++                self.assertEqual(list(basket.vouchers.values_list("pk", flat=True)), [target.pk])
++
++    def test_remainder_preserves_internal_tabs_newlines_and_hyphens(self):
++        target = voucher("SAVE")
++        for text in ("voucher:sa\tve", "voucher:sa\nve", "voucher:save-"):
++            with self.subTest(text=repr(text)):
++                basket, _, messages = submit(text, existing=[target])
++                self.assertEqual(messages, [f"No voucher found with code '{text.strip().upper()}'"])
++                self.assertEqual(list(basket.vouchers.values_list("pk", flat=True)), [target.pk])
++
++    def test_long_remainder_lookup_is_case_sensitive(self):
++        target = voucher("LONGMIXEDCODE")
++        target.__class__.objects.filter(pk=target.pk).update(code="LongMixedCode")
++        basket, _, messages = submit("voucher:longmixedcode", existing=[target])
++        self.assertEqual(messages, ["No voucher found with code 'VOUCHER:LONGMIXEDCODE'"])
++        self.assertEqual(list(basket.vouchers.values_list("pk", flat=True)), [target.pk])
++
++    def test_already_added_resolved_21_character_code_is_reported(self):
++        code = "A" * 21
++        target = voucher(code)
++        basket, _, messages = submit("voucher:" + code.lower(), existing=[target])
++        self.assertEqual(messages, [f"You have already added the '{code}' voucher to your basket"])
++        self.assertEqual(list(basket.vouchers.values_list("pk", flat=True)), [target.pk])
++
++    def test_unknown_long_remainder_reports_complete_submission(self):
++        text = "voucher:" + "x" * 21
++        basket, _, messages = submit(text)
++        self.assertEqual(messages, [f"No voucher found with code '{text.upper()}'"])
++        self.assertFalse(basket.vouchers.exists())
++
++    def test_unsaved_basket_does_not_lookup_21_character_code(self):
++        code = "A" * 21
++        target = voucher(code)
++        with CaptureQueriesContext(connection) as queries:
++            basket, response, messages = submit(code, saved=False)
++        self.assertIsNone(basket.pk)
++        self.assertEqual(response.url, reverse("basket:summary"))
++        self.assertEqual(messages, [])
++        self.assertFalse(any(target._meta.db_table.lower() in q["sql"].lower() for q in queries))
+diff --git a/tests/integration/basket/test_labelled_vouchers.py b/tests/integration/basket/test_labelled_vouchers.py
+new file mode 100644
+index 000000000..e59fc73d8
+--- /dev/null
++++ b/tests/integration/basket/test_labelled_vouchers.py
+@@ -0,0 +1,131 @@
++from datetime import datetime, timezone
++
++from django.contrib.messages import get_messages
++from django.test import TestCase
++from django.urls import reverse
++
++from oscar.apps.basket.views import VoucherAddView
++from oscar.test import factories
++from tests.fixtures import RequestFactory
++
++
++START = datetime(2000, 1, 1, tzinfo=timezone.utc)
++END = datetime(2100, 1, 1, tzinfo=timezone.utc)
++PAST = datetime(2001, 1, 1, tzinfo=timezone.utc)
++
++
++def voucher(code, **kwargs):
++    return factories.VoucherFactory(name=code, code=code, start_datetime=START,
++                                    end_datetime=kwargs.pop("end_datetime", END), **kwargs)
++
++
++def submit(code, saved=True, existing=(), product=None):
++    request = RequestFactory().post(reverse("basket:vouchers-add"), data={"code": code})
++    if saved:
++        request.basket.save()
++        request.basket.vouchers.add(*existing)
++        if product is not None:
++            request.basket.add_product(product)
++    response = VoucherAddView.as_view()(request)
++    messages = [str(m) for m in get_messages(request)]
++    return request.basket, response, messages
++
++
++class TestLabelledVoucherSubmission(TestCase):
++    def test_exact_full_code_wins_even_when_expired(self):
++        full = voucher("VOUCHER:SAVE", end_datetime=PAST)
++        short = voucher("SAVE")
++        basket, response, messages = submit(" voucher:save ")
++        direct_basket, _, direct_messages = submit(full.code)
++        self.assertEqual(response.status_code, 302)
++        self.assertEqual(messages, direct_messages)
++        self.assertEqual(list(basket.vouchers.all()), list(direct_basket.vouchers.all()))
++        self.assertFalse(basket.vouchers.filter(pk=short.pk).exists())
++
++    def test_exact_full_code_already_present_never_falls_back(self):
++        full = voucher("VOUCHER:SAVE")
++        short = voucher("SAVE")
++        basket, _, messages = submit("voucher:save", existing=[full])
++        self.assertEqual(messages, ["You have already added the 'VOUCHER:SAVE' voucher to your basket"])
++        self.assertEqual(set(basket.vouchers.values_list("pk", flat=True)), {full.pk})
++        self.assertFalse(basket.vouchers.filter(pk=short.pk).exists())
++
++    def test_label_is_case_insensitive_and_strips_python_whitespace(self):
++        target = voucher("SAVE")
++        basket, _, messages = submit("  VoUcHeR:\t\u2003save\n ", existing=[target])
++        self.assertEqual(messages, ["You have already added the 'SAVE' voucher to your basket"])
++        self.assertEqual(list(basket.vouchers.values_list("pk", flat=True)), [target.pk])
++
++    def test_second_prefix_is_not_removed(self):
++        target = voucher("SAVE")
++        basket, _, messages = submit("voucher:voucher:save", existing=[target])
++        self.assertEqual(messages, ["No voucher found with code 'VOUCHER:VOUCHER:SAVE'"])
++        self.assertEqual(list(basket.vouchers.values_list("pk", flat=True)), [target.pk])
++
++    def test_second_prefix_can_be_part_of_the_resolved_code(self):
++        target = voucher("VOUCHER:SAVE")
++        basket, _, messages = submit("voucher: voucher:save", existing=[target])
++        self.assertEqual(messages, ["You have already added the 'VOUCHER:SAVE' voucher to your basket"])
++        self.assertEqual(list(basket.vouchers.values_list("pk", flat=True)), [target.pk])
++
++    def test_labelled_qualifying_voucher_is_stored_like_direct_submission(self):
++        target = voucher("SAVE")
++        target.offers.add(factories.create_offer(offer_type="Voucher", start=START, end=END))
++        product = factories.create_product(num_in_stock=10)
++        direct, _, direct_messages = submit(target.code, product=product)
++        labelled, _, messages = submit("voucher: save", product=product)
++        self.assertTrue(direct.vouchers.filter(pk=target.pk).exists())
++        self.assertEqual(messages, direct_messages)
++        self.assertEqual(list(labelled.vouchers.values_list("pk", flat=True)), [target.pk])
++
++    def test_labelled_expired_voucher_has_direct_submission_result(self):
++        target = voucher("SAVE", end_datetime=PAST)
++        direct, _, direct_messages = submit(target.code)
++        labelled, _, messages = submit("voucher: save")
++        self.assertEqual(messages, direct_messages)
++        self.assertEqual(list(labelled.vouchers.all()), list(direct.vouchers.all()))
++
++    def test_labelled_nonqualifying_voucher_has_direct_submission_result(self):
++        target = voucher("SAVE")
++        direct, _, direct_messages = submit(target.code)
++        labelled, _, messages = submit("voucher: save")
++        self.assertEqual(messages, direct_messages)
++        self.assertEqual(list(labelled.vouchers.all()), list(direct.vouchers.all()))
++
++    def test_missing_codes_report_the_complete_normalized_submission(self):
++        voucher("SAVE")
++        mixed = voucher("MIXED")
++        mixed.__class__.objects.filter(pk=mixed.pk).update(code="MiXeD")
++        for text in ["voucher:", "voucher:  ", "voucher:missing", "missing", "xvoucher:save", "voucher:sa ve", "voucher:mixed"]:
++            with self.subTest(text=text):
++                basket, _, messages = submit(text)
++                self.assertEqual(messages, [f"No voucher found with code '{text.strip().upper()}'"])
++                self.assertFalse(basket.vouchers.exists())
++
++    def test_only_exact_remainder_matches_stored_code(self):
++        target = voucher(" SAVE ")
++        basket, _, messages = submit("voucher: save", existing=[target])
++        self.assertEqual(messages, ["No voucher found with code 'VOUCHER: SAVE'"])
++        self.assertEqual(list(basket.vouchers.values_list("pk", flat=True)), [target.pk])
++
++    def test_invalid_input_precedes_lookup_and_limit_applies_to_complete_trimmed_text(self):
++        target = voucher("A" * 120)
++        for text in ["", " \t ", "VOUCHER:" + "A" * 121, "VOUCHER:" + "A" * 500, "A" * 129, "A" * 500]:
++            with self.subTest(text=text):
++                basket, response, messages = submit(text, existing=[target])
++                self.assertEqual(messages, ["Please enter a voucher code"])
++                self.assertEqual(response.url, reverse("basket:summary") + "#voucher")
++                self.assertEqual(list(basket.vouchers.values_list("pk", flat=True)), [target.pk])
++
++    def test_complete_trimmed_submission_at_limit_is_valid(self):
++        target = voucher("A" * 120)
++        basket, _, messages = submit("  voucher:" + "a" * 120 + "  ", existing=[target])
++        self.assertEqual(messages, [f"You have already added the '{target.code}' voucher to your basket"])
++        self.assertEqual(list(basket.vouchers.values_list("pk", flat=True)), [target.pk])
++
++    def test_valid_submission_to_unsaved_basket_redirects_without_message(self):
++        voucher("SAVE")
++        basket, response, messages = submit("voucher:save", saved=False)
++        self.assertIsNone(basket.pk)
++        self.assertEqual(response.url, reverse("basket:summary"))
++        self.assertEqual(messages, [])

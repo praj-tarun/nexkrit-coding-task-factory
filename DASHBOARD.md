@@ -1,17 +1,17 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-23 17:39 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-11-23 18:04 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
 | | |
 |---|---|
 | Days to the deadline (6 Dec) | **13** |
-| Accepted tasks | **7** of 8 wanted |
+| Accepted tasks | **8** of 8 wanted |
 | Repositories with an accepted task | 4 of 4: django-oscar, express, flaskr, spring-petclinic |
-| Candidates so far | 10: 7 accepted, 3 rejected |
-| Model spend | **$0.88** of $2.00 (44%) |
-| Container time | 2.0 hours |
+| Candidates so far | 11: 8 accepted, 3 rejected |
+| Model spend | **$1.01** of $2.00 (50%) |
+| Container time | 2.3 hours |
 
 ## Accepted tasks
 
@@ -19,6 +19,7 @@ A task is accepted when the three states hold (the new tests pass with the refer
 
 | Task | Repository | Fail without the feature | Still passing | Wrong versions caught | Hunter | Cost |
 |---|---|---|---|---|---|---|
+| [Accept labelled voucher codes](output/tasks/django-oscar-accept-labelled-voucher-codes/instruction.md) | django-oscar | 9 | 1802 | 22 of 23 | 0 → 10 of 10 | $0.13 |
 | [Preferred default shipping methods](output/tasks/django-oscar-preferred-default-shipping-methods/instruction.md) | django-oscar | 53 | 1797 | 37 of 37 | 0 → 10 of 10 | $0.09 |
 | [Minimal responses for write requests](output/tasks/express-minimal-responses-for-write-requests/instruction.md) | express | 30 | 1282 | 34 of 34 | 0 → 10 of 10 | $0.11 |
 | [Opt-in JSON hijacking prefix](output/tasks/express-opt-in-json-hijacking-prefix/instruction.md) | express | 18 | 1282 | 23 of 23 | 0 → 10 of 10 | $0.12 |
@@ -39,12 +40,12 @@ A task is accepted when the three states hold (the new tests pass with the refer
 
 | Repository | Stack | Role | Candidates | Accepted | Model cost |
 |---|---|---|---|---|---|
-| django-oscar | Python, Django, pytest | main | 2 | 1 | $0.10 |
+| django-oscar | Python, Django, pytest | main | 3 | 2 | $0.23 |
 | express | JavaScript, Node.js, mocha | third stack | 3 | 3 | $0.36 |
 | flaskr | Python, Flask, pytest | fast fixture | 3 | 1 | $0.06 |
 | spring-petclinic | Java, Spring Boot, Maven | second stack | 2 | 2 | $0.27 |
 
-Spend by model: `gpt-6.1-terra` $0.84; `gpt-6-luna` $0.04.
+Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
 
 ## Roadmap
 

@@ -1,0 +1,39 @@
+diff --git a/src/oscar/apps/basket/views.py b/src/oscar/apps/basket/views.py
+index d02a5992b..83807b765 100644
+--- a/src/oscar/apps/basket/views.py
++++ b/src/oscar/apps/basket/views.py
+@@ -454,19 +454,27 @@ class VoucherAddView(FormView):
+         code = form.cleaned_data["code"]
+         if not self.request.basket.id:
+             return redirect_to_referrer(self.request, "basket:summary")
+-        if self.request.basket.contains_voucher(code):
++        try:
++            try:
++                voucher = self.voucher_model._default_manager.get(code=code)
++            except self.voucher_model.DoesNotExist:
++                if not code.startswith("VOUCHER:"):
++                    raise
++                remainder = code[len("VOUCHER:") :].strip()
++                if not remainder:
++                    raise
++                voucher = self.voucher_model._default_manager.get(code=remainder)
++        except self.voucher_model.DoesNotExist:
+             messages.error(
+                 self.request,
+-                _("You have already added the '%(code)s' voucher to your basket")
+-                % {"code": code},
++                _("No voucher found with code '%(code)s'") % {"code": code},
+             )
+         else:
+-            try:
+-                voucher = self.voucher_model._default_manager.get(code=code)
+-            except self.voucher_model.DoesNotExist:
++            if self.request.basket.contains_voucher(voucher.code):
+                 messages.error(
+                     self.request,
+-                    _("No voucher found with code '%(code)s'") % {"code": code},
++                    _("You have already added the '%(code)s' voucher to your basket")
++                    % {"code": voucher.code},
+                 )
+             else:
+                 self.apply_voucher_to_basket(voucher)
