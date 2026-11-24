@@ -85,7 +85,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           task-factory dashboard || true
-          git add -A output ledger DASHBOARD.md
+          git add -A output ledger DASHBOARD.md GALLERY.md
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
           git commit -q -m "Factory run: $COMMAND on $RECIPE with $MODEL (run $GITHUB_RUN_NUMBER)"
           git pull -q --rebase origin "$GITHUB_REF_NAME"

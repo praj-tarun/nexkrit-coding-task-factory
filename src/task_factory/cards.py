@@ -1,0 +1,318 @@
+"""Evidence cards and the task gallery, generated from what is on disk.
+
+    output/tasks/<id>/CARD.md   one page per accepted task: the ticket in brief, what the reference changes,
+                                the three states, the wrong-version grid, cost and time, and how to re-run it
+    GALLERY.md                  every accepted task in one table, the funnel (how many candidates, where the
+                                rest stopped and why), and cost per accepted task
+
+Every figure comes from the package files or the cost ledger. Nothing is typed by hand, and the factory
+workflow rebuilds both after each run.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import statistics
+import tomllib
+from pathlib import Path
+
+KIND_LABEL = {
+    "partial": "Reference with one part of the change left out",
+    "operator": "Reference with one small change to an added line",
+    "model": "Written by a model that had not seen the tests",
+    "targeted": "Written by a model that had read the tests (gap hunter)",
+    "reviewer": "Written by a reviewer",
+}
+STAGE_LABEL = {"propose": "ticket", "implement": "reference", "write_tests": "tests", "validate": "three-state check",
+               "wrong_versions": "wrong-version grid", "accepted": "accepted"}
+
+
+def _json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text())
+    except (FileNotFoundError, ValueError):
+        return {}
+
+
+def _toml(path: Path) -> dict:
+    try:
+        return tomllib.loads(path.read_text())
+    except (FileNotFoundError, tomllib.TOMLDecodeError):
+        return {}
+
+
+def _cell(text: object) -> str:
+    return " ".join(str(text).split()).replace("|", "\\|")
+
+
+def _short(text: str, limit: int) -> str:
+    text = " ".join(str(text).split())
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def _minutes(seconds: float) -> str:
+    return f"{seconds / 60:.1f} min" if seconds >= 60 else f"{seconds:.0f} s"
+
+
+def _test_name(test_id: str) -> str:
+    return test_id.rsplit("::", 1)[-1]
+
+
+def recipes(root: Path) -> dict[str, dict]:
+    return {data["name"]: data for path in sorted((root / "recipes").glob("*.toml"))
+            if (data := _toml(path)).get("name")}
+
+
+def recipe_of(task_id: str, known: dict[str, dict]) -> str:
+    matches = [name for name in known if task_id.startswith(name + "-")]
+    return max(matches, key=len) if matches else "?"
+
+
+def ledger_events(root: Path) -> list[dict]:
+    path = root / "ledger" / "ledger.jsonl"
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def task_totals(events: list[dict]) -> dict[str, dict]:
+    """Model cost and time per task folder, over every run that worked on it (generation and each re-check)."""
+    owner = {e["task_id"]: e["generated_task"] for e in events
+             if e.get("kind") in ("attempt", "harden") and e.get("generated_task")}
+    totals: dict[str, dict] = {}
+    for e in events:
+        task = owner.get(e.get("task_id", ""))
+        if not task:
+            continue
+        t = totals.setdefault(task, {"cost_usd": 0.0, "model_seconds": 0.0, "container_seconds": 0.0, "runs": set()})
+        t["runs"].add(e["task_id"])
+        if e["kind"] in ("model_call", "model_failure"):
+            t["cost_usd"] += e.get("cost_usd", 0.0)
+            t["model_seconds"] += e.get("seconds", 0.0)
+        elif e["kind"] == "container_run":
+            t["container_seconds"] += e.get("seconds", 0.0)
+    return totals
+
+
+def summary_of(instruction: str) -> str:
+    """The first sentence of the ticket's opening paragraph."""
+    for block in instruction.split("\n\n"):
+        block = block.strip()
+        if block and not block.startswith("#"):
+            first = re.split(r"(?<=[.!?])\s+", " ".join(block.split()), maxsplit=1)[0]
+            return first
+    return ""
+
+
+def requirement_count(instruction: str) -> int:
+    part = instruction.split("## Requirements", 1)[-1].split("\n## ", 1)[0]
+    return len(re.findall(r"^\s*\d+\.\s", part, re.MULTILINE))
+
+
+def diff_size(diff: str) -> tuple[list[str], int, int]:
+    files = sorted(set(re.findall(r"^\+\+\+ b/(.+?)\s*$", diff, re.MULTILINE)))
+    added = sum(1 for line in diff.splitlines() if line.startswith("+") and not line.startswith("+++"))
+    removed = sum(1 for line in diff.splitlines() if line.startswith("-") and not line.startswith("---"))
+    return files, added, removed
+
+
+def load_task(folder: Path, known: dict[str, dict], totals: dict[str, dict]) -> dict:
+    meta = _toml(folder / "task.toml")
+    evidence = _json(folder / "validation" / "evidence.json")
+    record = _json(folder / "generation.json") or _json(folder / "rejection.json")
+    instruction = (folder / "instruction.md").read_text() if (folder / "instruction.md").exists() else ""
+    solution = (folder / "solution" / "solution.diff").read_text() if (folder / "solution" / "solution.diff").exists() else ""
+    tests = (folder / "tests" / "tests.diff").read_text() if (folder / "tests" / "tests.diff").exists() else ""
+    name = recipe_of(folder.name, known)
+    return {"id": folder.name, "folder": folder, "meta": meta, "evidence": evidence, "record": record,
+            "hardening": _json(folder / "hardening.json"), "instruction": instruction, "solution": solution,
+            "tests": tests, "recipe": name, "recipe_data": known.get(name, {}),
+            "title": (meta.get("task") or {}).get("title") or record.get("title") or folder.name,
+            "totals": totals.get(folder.name, {"cost_usd": float(record.get("cost_usd") or 0), "model_seconds": 0.0,
+                                               "container_seconds": 0.0, "runs": set()})}
+
+
+# -- the card ----------------------------------------------------------------------------------------
+
+def card(task: dict) -> str:
+    meta, ev, rec = task["meta"], task["evidence"], task["record"]
+    gen = meta.get("generation") or {}
+    repo = meta.get("repository") or {}
+    grading, env, grid = ev.get("grading") or {}, ev.get("environment") or {}, ev.get("wrong_versions") or {}
+    r = task["recipe_data"]
+    source, commit = repo.get("source", r.get("source", "")), repo.get("base_commit", "")
+    sol_files, sol_add, sol_del = diff_size(task["solution"])
+    test_files, test_add, _ = diff_size(task["tests"])
+    new_tests = (len(grading.get("fail_to_pass") or []) + len(grading.get("new_passing_without_feature") or [])
+                 + len(grading.get("new_skipped_without_feature") or []))
+    models = sorted({v for k, v in gen.items() if k.endswith("_model")})
+    t = task["totals"]
+
+    lines = [f"# {task['title']}", "",
+             f"*Evidence card for `{task['id']}`, generated from the files in this folder and the cost ledger. "
+             "Do not edit: it is rebuilt after every factory run.*", "",
+             "| | |", "|---|---|",
+             f"| Repository | [{source.rstrip('/').split('github.com/')[-1]}]({source.rstrip('/')}/tree/{commit}) at "
+             f"`{commit[:12]}` ({_cell(r.get('stack', repo.get('language', '')))}) |",
+             f"| Verdict | **{'Accepted' if ev.get('valid') and grid.get('passed', True) else 'Not accepted'}** |",
+             f"| Made by | {', '.join(f'`{m}`' for m in models) or 'unknown'}; manual edits: "
+             f"**{gen.get('manual_edits', 'not recorded')}** |",
+             f"| Rounds | reference repaired {gen.get('repair_rounds', 0)}×, tests repaired {gen.get('test_repair_rounds', 0)}×, "
+             f"tests strengthened after the grid {grid.get('strengthening_rounds', gen.get('strengthening_rounds', 0))}× |",
+             f"| Model cost | **${t['cost_usd']:.3f}** over {max(1, len(t['runs']))} run(s), "
+             f"{_minutes(t['model_seconds'])} of model time |",
+             f"| Container time | {_minutes(t['container_seconds'])} |", ""]
+
+    lines += ["## The task", "", f"> {summary_of(task['instruction'])}", "",
+              f"{requirement_count(task['instruction'])} numbered requirements. Full ticket: [instruction.md](instruction.md).", "",
+              "## What the reference solution changes", "",
+              f"{len(sol_files)} file(s), {sol_add} lines added and {sol_del} removed "
+              f"([solution.diff](solution/solution.diff)), in existing code:", ""]
+    lines += [f"- `{f}`" for f in sol_files]
+
+    lines += ["", "## The tests", "",
+              f"{new_tests} new tests in {len(test_files)} new file(s) ([tests.diff](tests/tests.diff)):", ""]
+    lines += [f"- `{f}`" for f in test_files]
+    kinds = ", ".join(f"{n} {k}" for k, n in sorted((grading.get("fail_kinds") or {}).items()))
+    lines += ["", "| | |", "|---|---|",
+              f"| Fail without the feature, pass with it | **{len(grading.get('fail_to_pass') or [])}** ({kinds or 'none'}) |",
+              f"| Pass either way (guard tests: they pin down behaviour that must not change) | "
+              f"{len(grading.get('new_passing_without_feature') or [])} |",
+              f"| Existing tests that keep passing | **{grading.get('pass_to_pass', '?')}** |",
+              f"| Existing tests that stop passing | **{len(grading.get('regressions') or [])}** |",
+              f"| Existing tests left out of the check because they were unstable or always failed before the change | "
+              f"{len(grading.get('baseline_flaky') or [])} unstable, {len(grading.get('baseline_not_passing') or [])} always failing |", ""]
+
+    lines += ["## The three-state check", "",
+              "Each state ran in a fresh container with the network switched off.", "",
+              "| State | What runs | Expected | Result | Time |", "|---|---|---|---|---|"]
+    what = {"baseline": "the existing suite, untouched", "reference_applied": "new tests and the whole suite, with the reference",
+            "feature_removed": "the new tests, without the reference"}
+    for s in ev.get("states") or []:
+        mark = "✅" if s.get("expected") == s.get("actual") else "❌"
+        lines.append(f"| {s['name'].replace('_', ' ')} | {what.get(s['name'], '')} | {s['expected']} | {mark} {s['actual']} | "
+                     f"{_minutes(s.get('duration_s', 0))} |")
+    if grading.get("warnings"):
+        lines += ["", "Warnings recorded by the check:", ""] + [f"- {_cell(w)}" for w in grading["warnings"]]
+
+    if grid:
+        judged = grid["caught"] + grid["survived"] - grid.get("survivors_judged_unobservable", 0)
+        lines += ["", "## Wrong versions: do the tests tell a correct solution from a wrong one?", "",
+                  f"The tests catch **{grid['caught']} of {judged}** wrong versions of the reference "
+                  f"(required: {grid.get('required_caught_rate', 0.8):.0%} overall and per kind). "
+                  f"{grid.get('discarded', 0)} more could not be run and do not count.", "",
+                  "| Kind | Caught | Got past the tests | Could not be run |", "|---|---|---|---|"]
+        before = (grid.get("before_strengthening") or {}).get("by_kind") or {}
+        for kind, k in sorted((grid.get("by_kind") or {}).items()):
+            was = before.get(kind)
+            first = (f" (before strengthening: {was.get('caught', 0)})"
+                     if was and was.get("caught", 0) != k.get("caught", 0) else "")
+            lines.append(f"| {KIND_LABEL.get(kind, kind)} | {k.get('caught', 0)}{first} | {k.get('survived', 0)} | "
+                         f"{k.get('discarded', 0)} |")
+        written = [v for v in grid.get("versions") or [] if v.get("description")]
+        if written:
+            lines += ["", "The wrong behaviours the models wrote, in the ticket's words:", "",
+                      "| Wrong behaviour | Requirement | Result |", "|---|---|---|"]
+            for v in written:
+                result = ("caught by `" + _short(_test_name(v["caught_by"][0]), 70) + "`" if v["outcome"] == "caught" and v.get("caught_by")
+                          else {"survived": "**got past the tests**", "discarded": "could not be run"}.get(v["outcome"], v["outcome"]))
+                if v["outcome"] == "survived" and v.get("judged_unobservable"):
+                    result += " (judged unobservable)"
+                lines.append(f"| {_cell(v['description'])} | {_cell(v.get('requirement') or '-')} | {result} |")
+        survivors = [v for v in grid.get("versions") or [] if v["outcome"] == "survived" and not v.get("description")]
+        if survivors:
+            lines += ["", "Mechanical changes that got past the tests:", ""]
+            lines += [f"- `{_short(v['change'], 160)}`" for v in survivors]
+
+    notes = rec.get("notes") or []
+    if notes:
+        lines += ["", "## Statements by the model roles", "",
+                  "Recorded as the roles wrote them; not verified.", ""] + [f"- {_cell(n)}" for n in notes]
+    if (task["folder"] / "review" / "panel.md").exists():
+        lines += ["", "## Reviewer brief", "",
+                  "A panel of reviewer agents looked at an earlier state of this task: [review/panel.md](review/panel.md). "
+                  "It predates the wrong-version grid and the strengthened tests."]
+
+    name = task["recipe"]
+    lines += ["", "## Re-run the evidence", "",
+              "No model key is needed to repeat the three-state check:", "", "```bash",
+              f"task-factory env recipes/{name}.toml",
+              f"task-factory validate output/tasks/{task['id']} --recipe recipes/{name}.toml", "```", "",
+              "Environment: image built from "
+              f"`{env.get('base_image', r.get('image', '?'))}`, network `{env.get('network', 'none')}`. "
+              f"New tests: `{_short(env.get('new_tests_command', ''), 160)}`. Whole suite: `{env.get('suite_command', '')}`.", ""]
+    return "\n".join(lines)
+
+
+# -- the gallery --------------------------------------------------------------------------------------
+
+def gallery(root: Path, accepted: list[dict], rejected: list[dict], events: list[dict]) -> str:
+    known = recipes(root)
+    paid = [e for e in events if e.get("kind") in ("model_call", "model_failure")]
+    spent = sum(e.get("cost_usd", 0.0) for e in paid)
+    gen_minutes = [e["seconds"] / 60 for e in events if e.get("kind") == "attempt" and e.get("seconds")]
+    lines = ["# Task gallery", "",
+             "*Generated by `task-factory dashboard` from `output/` and the cost ledger. Each task links to its evidence "
+             "card. Do not edit.*", "",
+             "## Accepted tasks", "",
+             "| Task | Repository | What it asks for | Reference | New tests | Wrong versions caught | Cost |",
+             "|---|---|---|---|---|---|---|"]
+    for t in accepted:
+        files, added, removed = diff_size(t["solution"])
+        g, w = t["evidence"].get("grading") or {}, t["evidence"].get("wrong_versions") or {}
+        new = len(g.get("fail_to_pass") or []) + len(g.get("new_passing_without_feature") or [])
+        judged = (w.get("caught", 0) + w.get("survived", 0) - w.get("survivors_judged_unobservable", 0)) if w else 0
+        lines.append(f"| [{_cell(t['title'])}](output/tasks/{t['id']}/CARD.md) | {t['recipe']} | "
+                     f"{_cell(_short(summary_of(t['instruction']), 140))} | {len(files)} file(s), +{added} −{removed} | {new} | "
+                     f"{w['caught']} of {judged} | ${t['totals']['cost_usd']:.2f} |" if w else
+                     f"| [{_cell(t['title'])}](output/tasks/{t['id']}/CARD.md) | {t['recipe']} | "
+                     f"{_cell(_short(summary_of(t['instruction']), 140))} | {len(files)} file(s), +{added} −{removed} | {new} | not run | "
+                     f"${t['totals']['cost_usd']:.2f} |")
+
+    total = len(accepted) + len(rejected)
+    stops: dict[str, list[dict]] = {}
+    for t in rejected:
+        stops.setdefault(STAGE_LABEL.get(t["record"].get("stage", ""), t["record"].get("stage", "?")), []).append(t)
+    lines += ["", "## Funnel", "",
+              f"{total} candidates generated, **{len(accepted)} accepted** ({len(accepted) / total:.0%})." if total else "No candidates yet.", ""]
+    if total:
+        lines += ["| Stopped at | Candidates |", "|---|---|"]
+        lines += [f"| {stage} | {len(items)} |" for stage, items in sorted(stops.items())]
+        lines.append(f"| accepted | {len(accepted)} |")
+        lines += ["", "| Repository | Candidates | Accepted |", "|---|---|---|"]
+        for name in known:
+            mine = [t for t in accepted + rejected if t["recipe"] == name]
+            lines.append(f"| {name} | {len(mine)} | {sum(t in accepted for t in mine)} |")
+        lines += ["", f"- All model spend so far, smoke tests, rejected candidates and re-checks included: **${spent:.2f}**"
+                  + (f", or **${spent / len(accepted):.2f} per accepted task**." if accepted else ".")]
+        if gen_minutes:
+            lines.append(f"- Median time to generate and check one candidate: {statistics.median(gen_minutes):.0f} minutes "
+                         f"(range {min(gen_minutes):.0f} to {max(gen_minutes):.0f}); a re-check with the grid adds more.")
+    if rejected:
+        lines += ["", "## Rejected candidates", "", "| Candidate | Repository | Stopped at | Why |", "|---|---|---|---|"]
+        for t in rejected:
+            stage = STAGE_LABEL.get(t["record"].get("stage", ""), t["record"].get("stage", "?"))
+            lines.append(f"| [{_cell(t['title'])}](output/rejected/{t['id']}/) | {t['recipe']} | {stage} | "
+                         f"{_cell(_short(t['record'].get('reason', ''), 170))} |")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def write_all(root: Path) -> list[Path]:
+    """Write every card and the gallery. Returns the files written."""
+    known, events = recipes(root), ledger_events(root)
+    totals = task_totals(events)
+    accepted = [load_task(f, known, totals) for f in sorted((root / "output" / "tasks").glob("*")) if f.is_dir()]
+    rejected = [load_task(f, known, totals) for f in sorted((root / "output" / "rejected").glob("*")) if f.is_dir()]
+    written = []
+    for t in accepted:
+        path = t["folder"] / "CARD.md"
+        path.write_text(card(t))
+        written.append(path)
+    for t in rejected:  # a card belongs to an accepted task; one left behind by a task that moved is removed
+        (t["folder"] / "CARD.md").unlink(missing_ok=True)
+    path = root / "GALLERY.md"
+    path.write_text(gallery(root, accepted, rejected, events))
+    written.append(path)
+    return written

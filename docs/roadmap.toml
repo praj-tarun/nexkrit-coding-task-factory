@@ -78,7 +78,8 @@ state = "todo"
 [[milestone]]
 due = "28 Nov"
 name = "Evidence card per task, and a task gallery"
-state = "todo"
+state = "done"
+note = "24 Nov: CARD.md in each task folder, GALLERY.md at the top"
 
 [[milestone]]
 due = "29 Nov"
@@ -94,7 +95,8 @@ note = "needs a key for a second model vendor"
 [[milestone]]
 due = "1 Dec"
 name = "Funnel report: candidates, rejections by reason, cost per accepted task"
-state = "todo"
+state = "done"
+note = "24 Nov: in GALLERY.md"
 
 [[milestone]]
 due = "2 Dec"

@@ -6,7 +6,7 @@
     task-factory validate <package_dir>... --repo <repo>
     task-factory validate <package_dir>... --recipe recipes/<name>.toml   (in containers, per test)
     task-factory env      recipes/<name>.toml [--source PATH] [--runs N]
-    task-factory dashboard                                                 (rebuild DASHBOARD.md)
+    task-factory dashboard                          (rebuild DASHBOARD.md, GALLERY.md and every task's CARD.md)
 """
 
 from __future__ import annotations
@@ -238,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--rebuild", action="store_true", help="build the image again")
     e.add_argument("--refresh", action="store_true", help="run the baseline again")
 
-    d = sub.add_parser("dashboard", help="rebuild the progress page from output/, the ledger and docs/roadmap.toml")
+    d = sub.add_parser("dashboard", help="rebuild DASHBOARD.md, GALLERY.md and the evidence cards")
     d.add_argument("--out", default="DASHBOARD.md")
 
     args = p.parse_args(argv)

@@ -54,7 +54,7 @@ class DashboardTests(unittest.TestCase):
             "| Candidates so far | 2: 1 accepted, 1 rejected |",
             "| Model spend | **$0.50** of $2.00 (25%) |",
             "| Container time | 0.5 hours |",
-            "| [Search \\| posts](output/tasks/blog-search/instruction.md) | blog | 2 | 40 | 22 of 23 | 0 → 10 of 10 | $0.13 |",
+            "| [Search \\| posts](output/tasks/blog-search/CARD.md) | blog | 2 | 40 | 22 of 23 | 0 → 10 of 10 | $0.13 |",
             "| Voucher limits | shop | wrong versions | the tests let 10 of 37 wrong versions through |",
             "| shop | Python, pytest | main | 1 | 0 | $0.10 |",
             "Spend by model: `m1` $0.40; `m2` $0.10.",
@@ -80,6 +80,82 @@ class DashboardTests(unittest.TestCase):
         plan = tomllib.loads((ROOT / "docs" / "roadmap.toml").read_text())
         self.assertTrue(all(m["state"] in ("done", "in_progress", "todo", "blocked") for m in plan["milestone"]))
         self.assertTrue(all(i["state"] in ("open", "done") for i in plan["owner_item"]))
+
+
+class CardAndGalleryTests(unittest.TestCase):
+    def setUp(self):
+        DashboardTests.setUp(self)
+        extra = {
+            "output/tasks/blog-search/instruction.md": "# Search posts\n\nReaders want to find posts. Add a search box.\n\n"
+                                                       "## Requirements\n1. One.\n2. Two.\n3. Three.\n\n## Interface\nGET /?q=\n",
+            "output/tasks/blog-search/solution/solution.diff": "--- a/blog.js\n+++ b/blog.js\n@@ -1 +1,2 @@\n-a\n+b\n+c\n",
+            "output/tasks/blog-search/tests/tests.diff": "--- /dev/null\n+++ b/test/search.js\n@@ -0,0 +1 @@\n+it()\n",
+            "output/tasks/blog-search/task.toml": '[task]\nid = "blog-search"\ntitle = "Search posts"\n'
+                                              '[repository]\nsource = "https://github.com/acme/blog"\nbase_commit = "0123456789abcdef"\n'
+                                              '[generation]\nproposer_model = "m1"\nimplementer_model = "m1"\nmanual_edits = 0\n',
+            "ledger/ledger.jsonl": "\n".join(json.dumps(e) for e in [
+                {"kind": "model_call", "task_id": "a-1", "model": "m1", "cost_usd": 0.08, "seconds": 60},
+                {"kind": "container_run", "task_id": "a-1", "seconds": 30},
+                {"kind": "attempt", "task_id": "a-1", "generated_task": "blog-search", "seconds": 600},
+                {"kind": "model_call", "task_id": "h-1", "model": "m1", "cost_usd": 0.05, "seconds": 20},
+                {"kind": "harden", "task_id": "h-1", "generated_task": "blog-search", "seconds": 300},
+                {"kind": "model_call", "task_id": "a-2", "model": "m1", "cost_usd": 0.10, "seconds": 50},
+                {"kind": "attempt", "task_id": "a-2", "generated_task": "shop-vouchers", "seconds": 1200}]) + "\n",
+        }
+        for path, text in extra.items():
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text)
+        evidence = json.loads((self.root / "output/tasks/blog-search/validation/evidence.json").read_text())
+        evidence["states"] = [{"name": "baseline", "expected": "pass", "actual": "pass", "duration_s": 2},
+                              {"name": "reference_applied", "expected": "pass", "actual": "pass", "duration_s": 3},
+                              {"name": "feature_removed", "expected": "fail", "actual": "fail", "duration_s": 1}]
+        evidence["grading"].update({"fail_kinds": {"failed": 2}, "new_passing_without_feature": ["c"], "regressions": []})
+        evidence["wrong_versions"].update({"required_caught_rate": 0.8, "passed": True, "versions": [
+            {"kind": "targeted", "outcome": "caught", "description": "An empty search shows nothing.", "requirement": "2",
+             "caught_by": ["test.search::shows all posts for an empty search"], "change": "x"},
+            {"kind": "model", "outcome": "survived", "description": "A search ignores the body.", "requirement": "1",
+             "caught_by": [], "change": "y"},
+            {"kind": "operator", "outcome": "survived", "description": "", "change": "blog.js:2: `>` -> `>=`"}]})
+        (self.root / "output/tasks/blog-search/validation/evidence.json").write_text(json.dumps(evidence))
+
+    def test_card_and_gallery(self):
+        from task_factory.cards import write_all
+
+        written = write_all(self.root)
+        card = (self.root / "output/tasks/blog-search/CARD.md").read_text()
+        for expected in [
+            "# Search posts",
+            "| Repository | [acme/blog](https://github.com/acme/blog/tree/0123456789abcdef) at `0123456789ab` (JavaScript, mocha) |",
+            "| Verdict | **Accepted** |",
+            "manual edits: **0**",
+            "| Model cost | **$0.130** over 2 run(s), 1.3 min of model time |",
+            "> Readers want to find posts.",
+            "3 numbered requirements.",
+            "1 file(s), 2 lines added and 1 removed",
+            "- `test/search.js`",
+            "| Fail without the feature, pass with it | **2** (2 failed) |",
+            "| feature removed | the new tests, without the reference | fail | ✅ fail | 1 s |",
+            "The tests catch **22 of 23** wrong versions",
+            "| Written by a model that had read the tests (gap hunter) | 10 (before strengthening: 0) | 0 | 0 |",
+            "| An empty search shows nothing. | 2 | caught by `shows all posts for an empty search` |",
+            "| A search ignores the body. | 1 | **got past the tests** |",
+            "- `blog.js:2: `>` -> `>=``",
+            "task-factory validate output/tasks/blog-search --recipe recipes/blog.toml",
+        ]:
+            self.assertIn(expected, card)
+        page = (self.root / "GALLERY.md").read_text()
+        for expected in [
+            "| [Search posts](output/tasks/blog-search/CARD.md) | blog | Readers want to find posts. | 1 file(s), +2 −1 | 3 | 22 of 23 | $0.13 |",
+            "2 candidates generated, **1 accepted** (50%).",
+            "| wrong-version grid | 1 |",
+            "| shop | 1 | 0 |",
+            "**$0.23**, or **$0.23 per accepted task**.",  # 0.08 + 0.05 + 0.10 in this ledger
+            "Median time to generate and check one candidate: 15 minutes (range 10 to 20)",
+            "| [Voucher limits](output/rejected/shop-vouchers/) | shop | wrong-version grid |",
+        ]:
+            self.assertIn(expected, page)
+        self.assertEqual(len(written), 2)
+        self.assertFalse((self.root / "output/rejected/shop-vouchers/CARD.md").exists())
 
 
 if __name__ == "__main__":

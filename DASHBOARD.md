@@ -1,6 +1,6 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-24 02:17 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-11-24 02:49 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
@@ -15,18 +15,18 @@
 
 ## Accepted tasks
 
-A task is accepted when the three states hold (the new tests pass with the reference, fail without the feature, and nothing that passed before breaks) and its tests catch at least 80% of deliberately wrong versions of the reference. "Hunter" counts the wrong versions written by a model that had read the tests: caught at first → caught after the test writer's strengthening round.
+Each title opens the task's evidence card; [GALLERY.md](GALLERY.md) has all of them with the funnel. A task is accepted when the three states hold (the new tests pass with the reference, fail without the feature, and nothing that passed before breaks) and its tests catch at least 80% of deliberately wrong versions of the reference. "Hunter" counts the wrong versions written by a model that had read the tests: caught at first → caught after the test writer's strengthening round.
 
 | Task | Repository | Fail without the feature | Still passing | Wrong versions caught | Hunter | Cost |
 |---|---|---|---|---|---|---|
-| [Accept labelled voucher codes](output/tasks/django-oscar-accept-labelled-voucher-codes/instruction.md) | django-oscar | 9 | 1802 | 22 of 23 | 0 → 10 of 10 | $0.13 |
-| [Preferred default shipping methods](output/tasks/django-oscar-preferred-default-shipping-methods/instruction.md) | django-oscar | 53 | 1797 | 37 of 37 | 0 → 10 of 10 | $0.09 |
-| [Minimal responses for write requests](output/tasks/express-minimal-responses-for-write-requests/instruction.md) | express | 30 | 1282 | 34 of 34 | 0 → 10 of 10 | $0.11 |
-| [Opt-in JSON hijacking prefix](output/tasks/express-opt-in-json-hijacking-prefix/instruction.md) | express | 18 | 1282 | 23 of 23 | 0 → 10 of 10 | $0.12 |
-| [Strict JSONP callback names](output/tasks/express-strict-jsonp-callback-names/instruction.md) | express | 11 | 1282 | 22 of 23 | 0 → 10 of 10 | $0.13 |
-| [Post body character limit](output/tasks/flaskr-post-body-character-limit/instruction.md) | flaskr | 16 | 24 | 32 of 32 | 0 → 10 of 10 | $0.05 |
-| [Keep control characters out of pet names](output/tasks/spring-petclinic-keep-control-characters-out-of-pet-names/instruction.md) | spring-petclinic | 230 | 77 | 24 of 24 | 0 → 10 of 10 | $0.12 |
-| [Prevent duplicate visit bookings](output/tasks/spring-petclinic-prevent-duplicate-visit-bookings/instruction.md) | spring-petclinic | 17 | 77 | 25 of 25 | 0 → 10 of 10 | $0.15 |
+| [Accept labelled voucher codes](output/tasks/django-oscar-accept-labelled-voucher-codes/CARD.md) | django-oscar | 9 | 1802 | 22 of 23 | 0 → 10 of 10 | $0.13 |
+| [Preferred default shipping methods](output/tasks/django-oscar-preferred-default-shipping-methods/CARD.md) | django-oscar | 53 | 1797 | 37 of 37 | 0 → 10 of 10 | $0.16 |
+| [Minimal responses for write requests](output/tasks/express-minimal-responses-for-write-requests/CARD.md) | express | 30 | 1282 | 34 of 34 | 0 → 10 of 10 | $0.11 |
+| [Opt-in JSON hijacking prefix](output/tasks/express-opt-in-json-hijacking-prefix/CARD.md) | express | 18 | 1282 | 23 of 23 | 0 → 10 of 10 | $0.12 |
+| [Strict JSONP callback names](output/tasks/express-strict-jsonp-callback-names/CARD.md) | express | 11 | 1282 | 22 of 23 | 0 → 10 of 10 | $0.13 |
+| [Post body character limit](output/tasks/flaskr-post-body-character-limit/CARD.md) | flaskr | 16 | 24 | 32 of 32 | 0 → 10 of 10 | $0.06 |
+| [Keep control characters out of pet names](output/tasks/spring-petclinic-keep-control-characters-out-of-pet-names/CARD.md) | spring-petclinic | 230 | 77 | 24 of 24 | 0 → 10 of 10 | $0.12 |
+| [Prevent duplicate visit bookings](output/tasks/spring-petclinic-prevent-duplicate-visit-bookings/CARD.md) | spring-petclinic | 17 | 77 | 25 of 25 | 0 → 10 of 10 | $0.15 |
 
 ## Rejected candidates
 
@@ -40,16 +40,16 @@ A task is accepted when the three states hold (the new tests pass with the refer
 
 | Repository | Stack | Role | Candidates | Accepted | Model cost |
 |---|---|---|---|---|---|
-| django-oscar | Python, Django, pytest | main | 3 | 2 | $0.23 |
+| django-oscar | Python, Django, pytest | main | 3 | 2 | $0.30 |
 | express | JavaScript, Node.js, mocha | third stack | 3 | 3 | $0.36 |
-| flaskr | Python, Flask, pytest | fast fixture | 3 | 1 | $0.06 |
+| flaskr | Python, Flask, pytest | fast fixture | 3 | 1 | $0.07 |
 | spring-petclinic | Java, Spring Boot, Maven | second stack | 2 | 2 | $0.27 |
 
 Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
 
 ## Roadmap
 
-11 of 21 milestones done.
+13 of 21 milestones done.
 
 | By | Milestone | State | Note |
 |---|---|---|---|
@@ -65,10 +65,10 @@ Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
 | 22 Nov | Progress dashboard, rebuilt after every run | ✅ done |  |
 | 28 Nov | Six to eight accepted tasks across the repositories | ✅ done | eight on 23 Nov, on all four repositories |
 | 26 Nov | Stub control, and reruns of the tests-only state | ⬜ to do |  |
-| 28 Nov | Evidence card per task, and a task gallery | ⬜ to do |  |
+| 28 Nov | Evidence card per task, and a task gallery | ✅ done | 24 Nov: CARD.md in each task folder, GALLERY.md at the top |
 | 29 Nov | Interface section with a requirement-to-test map in each task | ⬜ to do |  |
 | 30 Nov | Reviewer panel inside the pipeline, on a different model family | ⬜ to do | needs a key for a second model vendor |
-| 1 Dec | Funnel report: candidates, rejections by reason, cost per accepted task | ⬜ to do |  |
+| 1 Dec | Funnel report: candidates, rejections by reason, cost per accepted task | ✅ done | 24 Nov: in GALLERY.md |
 | 2 Dec | Author review of every task that ships | ⬜ to do | the owner's part |
 | 2 Dec | Demo mode, and the choice of model per role | ⬜ to do |  |
 | 3 Dec | Code freeze | ⬜ to do |  |
@@ -95,6 +95,7 @@ Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
 
 ## Where to look
 
+- Every accepted task with its evidence card, and the funnel: [GALLERY.md](GALLERY.md)
 - Detail and reasoning: [docs/STATUS.md](docs/STATUS.md) · decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
 - Each task's evidence: `output/tasks/<id>/validation/evidence.json`
 - Every model call and its cost: [ledger/ledger.jsonl](ledger/ledger.jsonl)

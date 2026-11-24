@@ -3,7 +3,7 @@
 Innodata AI Hackathon, **Track 1**. A reusable pipeline that turns a real software repository into
 **validated, testable coding tasks** for evaluating AI coding systems.
 
-> **Progress at a glance:** [DASHBOARD.md](DASHBOARD.md), rebuilt after every factory run.
+> **Progress at a glance:** [DASHBOARD.md](DASHBOARD.md) · **every task with its evidence card:** [GALLERY.md](GALLERY.md). Both are rebuilt after every factory run.
 > **Start here:** [status and next steps](docs/STATUS.md) · [decisions](docs/DECISIONS.md) · [deck plan](docs/DECK.md)
 > Hackathon brief, dates and judging criteria: [docs/HACKATHON.md](docs/HACKATHON.md)
 > Architecture & roadmap: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
