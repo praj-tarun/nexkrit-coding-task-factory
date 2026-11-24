@@ -67,8 +67,8 @@ state = "done"
 [[milestone]]
 due = "28 Nov"
 name = "Six to eight accepted tasks across the repositories"
-state = "in_progress"
-note = "the count is at the top of this page"
+state = "done"
+note = "eight on 23 Nov, on all four repositories"
 
 [[milestone]]
 due = "26 Nov"
@@ -134,7 +134,7 @@ due = "27 Nov"
 state = "open"
 
 [[owner_item]]
-item = "Decide whether to raise the spending cap: what is left covers roughly eight more candidates"
+item = "Decide whether to raise the spending cap: about $1 is left, roughly seven more candidates"
 due = "26 Nov"
 state = "open"
 
@@ -154,7 +154,7 @@ due = "5 Dec"
 state = "open"
 
 [[problem]]
-text = "On a two-core GitHub runner a django-oscar re-check lost a block of tests inside the whole suite (22 Nov), most likely a test worker that died: the recipe started four on two CPUs. It now starts one per CPU; the first cloud run on django-oscar since then will show whether that was the cause, and the full report is kept if not."
+text = "On a two-core GitHub runner a django-oscar re-check lost a block of tests inside the whole suite (22 Nov). After the suite was set to one test worker per CPU, the next cloud run on django-oscar passed every whole-suite check (23 Nov). One clean run makes the worker count the likely cause, not a proven one."
 
 [[problem]]
 text = "django-oscar's suite sometimes hangs until the 15-minute limit; a killed check is repeated once."
@@ -166,7 +166,7 @@ text = "The gate is only as sharp as its wrong versions. Mechanical changes and 
 text = "Yield figures rest on a handful of candidates per repository."
 
 [[problem]]
-text = "Only one accepted task is on the main repository; most are on Express, where a run is quick and cheap."
+text = "Tasks are spread unevenly: three on Express, two each on django-oscar and PetClinic, one on the Flask fixture."
 
 [[problem]]
 text = "A cloud run can fail while building an environment, before any model call (seen once on PetClinic, when a test failed during the dependency download; the build now tolerates that)."

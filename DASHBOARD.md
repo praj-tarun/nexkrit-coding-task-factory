@@ -1,12 +1,12 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-23 18:04 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-11-24 02:17 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
 | | |
 |---|---|
-| Days to the deadline (6 Dec) | **13** |
+| Days to the deadline (6 Dec) | **12** |
 | Accepted tasks | **8** of 8 wanted |
 | Repositories with an accepted task | 4 of 4: django-oscar, express, flaskr, spring-petclinic |
 | Candidates so far | 11: 8 accepted, 3 rejected |
@@ -49,7 +49,7 @@ Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
 
 ## Roadmap
 
-10 of 21 milestones done.
+11 of 21 milestones done.
 
 | By | Milestone | State | Note |
 |---|---|---|---|
@@ -63,7 +63,7 @@ Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
 | 26 Nov | Three tasks accepted under the full gate | ✅ done | Flask app, Express, PetClinic (22 Nov) |
 | 24 Nov | A task on django-oscar, the main repository, accepted under the full gate | ✅ done | 22 Nov: 37 of 37 wrong versions caught after one strengthening round |
 | 22 Nov | Progress dashboard, rebuilt after every run | ✅ done |  |
-| 28 Nov | Six to eight accepted tasks across the repositories | 🔄 in progress | the count is at the top of this page |
+| 28 Nov | Six to eight accepted tasks across the repositories | ✅ done | eight on 23 Nov, on all four repositories |
 | 26 Nov | Stub control, and reruns of the tests-only state | ⬜ to do |  |
 | 28 Nov | Evidence card per task, and a task gallery | ⬜ to do |  |
 | 29 Nov | Interface section with a requirement-to-test map in each task | ⬜ to do |  |
@@ -79,18 +79,18 @@ Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
 
 - **Policy on hand-fixed tasks: ship only unedited ones, or allow edited ones marked on their cards** (by 27 Nov)
 - **Look over the accepted tasks and say which may ship** (by 27 Nov)
-- **Decide whether to raise the spending cap: what is left covers roughly eight more candidates** (by 26 Nov)
+- **Decide whether to raise the spending cap: about $1 is left, roughly seven more candidates** (by 26 Nov)
 - **Check the Actions minutes left this month (Settings, Billing); a django-oscar run uses about 30** (by 25 Nov)
 - **Team leader name for slide 1** (by 4 Dec)
 - **Say when the repository may be made public** (by 5 Dec)
 
 ## Open problems
 
-- On a two-core GitHub runner a django-oscar re-check lost a block of tests inside the whole suite (22 Nov), most likely a test worker that died: the recipe started four on two CPUs. It now starts one per CPU; the first cloud run on django-oscar since then will show whether that was the cause, and the full report is kept if not.
+- On a two-core GitHub runner a django-oscar re-check lost a block of tests inside the whole suite (22 Nov). After the suite was set to one test worker per CPU, the next cloud run on django-oscar passed every whole-suite check (23 Nov). One clean run makes the worker count the likely cause, not a proven one.
 - django-oscar's suite sometimes hangs until the 15-minute limit; a killed check is repeated once.
 - The gate is only as sharp as its wrong versions. Mechanical changes and versions written without sight of the tests were all caught even by tests known to be weak; only the gap hunter exposed them.
 - Yield figures rest on a handful of candidates per repository.
-- Only one accepted task is on the main repository; most are on Express, where a run is quick and cheap.
+- Tasks are spread unevenly: three on Express, two each on django-oscar and PetClinic, one on the Flask fixture.
 - A cloud run can fail while building an environment, before any model call (seen once on PetClinic, when a test failed during the dependency download; the build now tolerates that).
 
 ## Where to look
