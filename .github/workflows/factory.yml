@@ -1,15 +1,15 @@
-# Generates tasks, runs the wrong-version grid on existing ones, or re-checks existing ones, on GitHub's servers.
-# Start it from the Actions tab ("Run workflow"). generate and harden need the repository secret OPENAI_API_KEY;
-# validate makes no model call and needs no key.
+# Generates tasks, runs the wrong-version grid on existing ones, re-checks existing ones, or records the demo, on
+# GitHub's servers. Start it from the Actions tab ("Run workflow"). generate, harden and demo need the repository
+# secret OPENAI_API_KEY; validate makes no model call and needs no key.
 # Results (output/ and the cost ledger) are committed back to the branch it ran on.
 name: Task factory
 on:
   workflow_dispatch:
     inputs:
       command:
-        description: "generate new candidates, harden (wrong-version grid) existing packages, or validate them again (no model, no key)"
+        description: "generate new candidates, harden (wrong-version grid) existing packages, validate them again (no model, no key), or record the demo (one candidate; its replies are saved to demo/<repository>/ for `task-factory demo --replay`)"
         type: choice
-        options: [generate, harden, validate]
+        options: [generate, harden, validate, demo]
         default: generate
       recipe:
         description: "repository"
@@ -69,7 +69,11 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p workspace/logs
-          if [ "$COMMAND" = generate ]; then
+          if [ "$COMMAND" = demo ]; then
+            # The package goes to workspace/demo/output, never to output/; the recording and the spend are kept.
+            task-factory demo --recipe "recipes/$RECIPE.toml" --model "$MODEL" --record \
+              | tee workspace/logs/run.log || echo "::warning::the recorded candidate was not accepted; record again for a demo that ships a task"
+          elif [ "$COMMAND" = generate ]; then
             task-factory generate --recipe "recipes/$RECIPE.toml" --model "$MODEL" -n "$COUNT" --runs "$BASELINE_RUNS" \
               | tee workspace/logs/run.log || echo "::warning::no candidate was accepted, or the run stopped early; see the log"
           else
@@ -93,7 +97,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           task-factory dashboard || true
-          git add -A output ledger DASHBOARD.md GALLERY.md
+          git add -A output ledger demo DASHBOARD.md GALLERY.md
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
           used="with $MODEL"; [ "$COMMAND" = validate ] && used="(no model)"
           git commit -q -m "Factory run: $COMMAND on $RECIPE $used (run $GITHUB_RUN_NUMBER)"
