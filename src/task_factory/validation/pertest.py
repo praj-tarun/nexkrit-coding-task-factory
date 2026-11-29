@@ -4,12 +4,14 @@
 |---|-------------------|------------------|------------------------|-------------------------------------------|
 | 1 | baseline          | nothing          | whole suite, N times   | which existing tests pass reliably        |
 | 2 | reference_applied | solution + tests | new tests, whole suite | new tests pass, existing ones still pass  |
-| 3 | feature_removed   | tests only       | new tests              | new tests fail without the feature        |
+| 3 | feature_removed   | tests only       | new tests, N times     | new tests fail without the feature        |
+| 4 | stub_applied      | tests + stub     | new tests              | they fail on behaviour, not missing names |
 
 A test is identified as "classname::name". The verdict is built from these result sets:
 
-- fail-to-pass: new tests that pass in state 2 and fail or raise in state 3. A test that is
-  skipped in state 3 does not count: it could never fail.
+- fail-to-pass: new tests that pass in state 2, fail or raise in every run of state 3, and do not
+  pass against the stub (state 4, see stub.py). A test that is skipped in state 3 does not count: it
+  could never fail. One that passes in some runs of state 3 is unstable and does not count either.
 - regressions: tests that passed in every baseline run and do not pass in state 2.
 - when the tests diff changes anything other than brand-new test files, the suite also runs
   with the solution alone, so that an edited test or fixture cannot hide a regression.
@@ -35,6 +37,7 @@ from ..repo.loader import fresh_copy
 from ..results.junit import failure_messages, TestOutcome, parse_junit_files, summarise
 from ..sandbox.container import ENV_ERROR_CODES, Sandbox
 from ..sandbox.recipe import Recipe
+from .stub import stub_files
 
 LOG_TAIL_CHARS = 4000
 Results = dict[str, TestOutcome]
@@ -63,12 +66,20 @@ class Grading:
     regressions_not_confirmed: list[str] = field(default_factory=list)
     baseline_not_passing: list[str] = field(default_factory=list)
     baseline_flaky: list[str] = field(default_factory=list)
+    # New tests that failed in some runs without the feature and passed in others: not fail-to-pass.
+    new_flaky_without_feature: list[str] = field(default_factory=list)
+    removed_runs: int = 1
+    # Tests that fail without the feature but pass against a stub that only defines the new names: they
+    # check that the names exist, not what they do. Not fail-to-pass. None: the stub control did not run.
+    passes_against_stub: list[str] | None = None
 
     @property
     def problems(self) -> list[str]:
         out = []
         if not self.fail_to_pass:
-            out.append("no new test fails without the feature")
+            out.append("no new test fails on behaviour without the feature: every one that fails passes against "
+                       "a stub that only defines the new names" if self.passes_against_stub
+                       else "no new test fails without the feature")
         if self.new_skipped_without_feature:
             out.append(f"{len(self.new_skipped_without_feature)} new test(s) are skipped without the feature, "
                        "so they can never fail")
@@ -90,11 +101,18 @@ class Grading:
     def warnings(self) -> list[str]:
         """Weaknesses that do not reject the task on their own but belong on its record."""
         out = []
-        if self.fail_to_pass and not self.fail_kinds.get("failed"):
+        if self.fail_to_pass and not self.fail_kinds.get("failed") and self.passes_against_stub is None:
             out.append("no fail-to-pass test fails on an assertion; a stub that only defines the missing names "
                        "might pass them (needs the stub check)")
+        if self.fail_to_pass and self.passes_against_stub:
+            out.append(f"{len(self.passes_against_stub)} new test(s) pass against a stub that only defines the new "
+                       "names; they are not counted as fail-to-pass")
+        if self.new_flaky_without_feature:
+            out.append(f"{len(self.new_flaky_without_feature)} new test(s) passed in some runs without the feature "
+                       "and failed in others; they are not counted as fail-to-pass")
         new_total = (len(self.fail_to_pass) + len(self.new_passing_without_feature)
-                     + len(self.new_skipped_without_feature))
+                     + len(self.new_skipped_without_feature) + len(self.new_flaky_without_feature)
+                     + len(self.passes_against_stub or []))
         if self.fail_to_pass and len(self.fail_to_pass) * 2 < new_total:
             out.append(f"only {len(self.fail_to_pass)} of {new_total} new tests depend on the feature")
         return out
@@ -113,13 +131,17 @@ def _passed(results: Results) -> set[str]:
 
 def grade(baseline_runs: list[Results], reference_full: Results, reference_new: Results,
           removed_new: Results, solution_only: Results | None = None, absent_kind: str = "missing",
-          reference_rerun: Results | None = None) -> Grading:
+          reference_rerun: Results | None = None, removed_reruns: list[Results] | None = None,
+          stub_new: Results | None = None) -> Grading:
     """Compare the result sets of the three states. Pure: no I/O.
 
     `absent_kind` names why a new test has no result without the feature: "missing" (not
     collected) or "build" (the tests did not compile).
     `reference_rerun` is a second whole-suite run with the reference. An existing test counts as
     a regression only if it fails in both; a new test must pass in both.
+    `removed_reruns` are further runs of the new tests without the feature: a fail-to-pass test must
+    fail in every one. `stub_new` is the run of the new tests against the stub: a fail-to-pass test that
+    passes there checks only that the new names exist.
     """
     if not baseline_runs:
         raise ValueError("at least one baseline run is required")
@@ -127,7 +149,7 @@ def grade(baseline_runs: list[Results], reference_full: Results, reference_new: 
     ever_passed = set.union(*[_passed(r) for r in baseline_runs])
     seen = set().union(*[set(r) for r in baseline_runs])
 
-    g = Grading()
+    g = Grading(removed_runs=1 + len(removed_reruns or []), passes_against_stub=[] if stub_new is not None else None)
     g.baseline_flaky = sorted(ever_passed - stable)
     g.baseline_not_passing = sorted(
         t for t in seen - ever_passed if any(r.get(t) in (TestOutcome.FAILED, TestOutcome.ERROR) for r in baseline_runs))
@@ -145,10 +167,15 @@ def grade(baseline_runs: list[Results], reference_full: Results, reference_new: 
         if test not in every_time:
             g.new_not_passing_in_suite.append(test)
         without = removed_new.get(test)
-        if without is TestOutcome.PASSED:
+        later = [r.get(test) for r in removed_reruns or []]
+        if without is TestOutcome.PASSED and all(o is TestOutcome.PASSED for o in later):
             g.new_passing_without_feature.append(test)
         elif without is TestOutcome.SKIPPED:
             g.new_skipped_without_feature.append(test)
+        elif TestOutcome.PASSED in [without, *later]:
+            g.new_flaky_without_feature.append(test)
+        elif stub_new is not None and stub_new.get(test) is TestOutcome.PASSED:
+            g.passes_against_stub.append(test)
         else:
             g.fail_to_pass.append(test)
             kind = without.value if without else absent_kind
@@ -300,9 +327,36 @@ def _state(name: str, expected: StateOutcome, actual: StateOutcome, runs: list[R
                        summarise(merged) if merged else None)
 
 
+def _stub_run(pkg: TaskPackage, recipe: Recipe, sandbox: Sandbox, image: str, command: str,
+              prepare) -> tuple[Run | None, str]:
+    """Run the new tests against the stub (stub.py). (run, "") or (None, why it did not run)."""
+    work, bad = prepare("stub", [pkg.tests_diff])
+    if bad is not None:
+        return None, "the tests diff did not apply for the stub"
+    paths = files_in_diff(pkg.solution_diff)
+    read = lambda: {p: (work / p).read_text() if (work / p).is_file() else None for p in paths}
+    before = read()
+    if apply_diff(work, pkg.solution_diff).exit_code != 0:
+        return None, "the solution diff did not apply for the stub"
+    files, why = stub_files(before, read())
+    if why:
+        return None, why
+    for path, text in files.items():
+        target = work / path
+        if text is None:
+            target.unlink(missing_ok=True)
+        else:
+            target.write_text(text)
+    return run_tests(sandbox, recipe, image, work, command), ""
+
+
 def validate_in_container(pkg: TaskPackage, recipe: Recipe, sandbox: Sandbox, image: str, base: Path,
-                          workspace: Path, baseline_runs: int = 2, keep_workdirs: bool = False) -> ValidationReport:
-    """Run the three states for one package and grade them per test."""
+                          workspace: Path, baseline_runs: int = 2, keep_workdirs: bool = False,
+                          removed_runs: int = 3, stub_control: bool = True) -> ValidationReport:
+    """Run the states for one package and grade them per test.
+
+    `removed_runs`: how many times the new tests run without the feature. `stub_control`: run them against
+    the stub as well, where one can be built (Python)."""
     commit, task = pkg.repo.commit, pkg.spec.task_id
     env = {"image": image, "image_id": sandbox.image_id(image), "base_image": recipe.image, "network": "none",
            "suite_command": recipe.test_command}
@@ -389,11 +443,28 @@ def validate_in_container(pkg: TaskPackage, recipe: Recipe, sandbox: Sandbox, im
             if pattern and re.search(pattern, removed.result.output):
                 absent_kind = "build"  # the new tests do not compile without the feature
         removed_error = removed.errored or (removed.tests is None and absent_kind != "build")
+        removed_all = [removed]
+        if not removed_error and absent_kind != "build":  # a compile failure is the same every time
+            for _ in range(removed_runs - 1):
+                again = run_tests(sandbox, recipe, image, work, new_command)
+                removed_all.append(again)
+                if again.errored or again.tests is None:
+                    removed_error = True
+                    break
+        env["feature_removed_runs"] = len(removed_all)
+
+        # State 4: the tests against a stub that defines the new names and does nothing.
+        stub_run: Run | None = None
+        env["stub_control"] = "off"
+        if stub_control and not removed_error:
+            stub_run, why = _stub_run(pkg, recipe, sandbox, image, new_command, prepare)
+            env["stub_control"] = why or "ran"
 
         def graded(rerun: Run | None = None) -> Grading:
             return grade(base_runs, ref_full.tests, ref_new.tests, removed.tests or {},
                          solution_only.tests if solution_only else None, absent_kind,
-                         rerun.tests if rerun else None)
+                         rerun.tests if rerun else None, [r.tests or {} for r in removed_all[1:]],
+                         (stub_run.tests or {}) if stub_run and not stub_run.errored else None)
 
         g = graded()
         env["suite_rerun_to_confirm_regressions"] = False
@@ -409,10 +480,15 @@ def validate_in_container(pkg: TaskPackage, recipe: Recipe, sandbox: Sandbox, im
         ref_ok = not (g.new_not_passing or g.new_not_passing_in_suite or g.regressions or g.regressions_solution_only)
         report.states.append(_state("reference_applied", P, P if ref_ok else F, ref_runs))
         if removed_error:
-            report.states.append(_state("feature_removed", F, E, [removed], "[no test results without the feature]"))
+            report.states.append(_state("feature_removed", F, E, removed_all, "[no test results without the feature]"))
             return report  # no grading: an unreadable run proves nothing
-        removed_ok = bool(g.fail_to_pass) and not g.new_skipped_without_feature
-        report.states.append(_state("feature_removed", F, F if removed_ok else P, [removed]))
+        removed_ok = bool(g.fail_to_pass or g.passes_against_stub) and not g.new_skipped_without_feature
+        report.states.append(_state("feature_removed", F, F if removed_ok else P, removed_all))
+        if stub_run is not None:
+            if stub_run.errored:
+                report.states.append(_state("stub_applied", F, E, [stub_run], "[the run against the stub said nothing]"))
+            else:
+                report.states.append(_state("stub_applied", F, F if g.fail_to_pass else P, [stub_run]))
         report.grading = g.to_dict()
         return report
     finally:

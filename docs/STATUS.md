@@ -151,7 +151,7 @@ Still open:
 | django-oscar's suite sometimes hangs until the 900 s limit; a killed check is now repeated once, which costs up to 15 minutes. | Find the hanging test or run that suite with fewer workers |
 | A repair or strengthening round cannot remove a test without it showing: removed tests are recorded, and strengthened tests that remove any are dropped. In a repair round removal is still allowed. | Revisit with yield figures |
 | One fail-to-pass test is enough for acceptance. | Raise the bar once yield figures exist |
-| New tests that fail only because a name is missing (import or compile error) could be satisfied by an empty stub. Reported as a warning today. | Stub control, 26 Nov |
+| New tests that fail only because a name is missing (import or compile error) could be satisfied by an empty stub. Closed for Python on 29 Nov by the stub control; Java and JavaScript tasks still get only the warning. | Stub control, 29 Nov |
 | A probing test could print reference source in its failure message (up to 300 characters reach the test writer in a repair round). | Not planned; stated as a limitation |
 | A package holds the solution next to the instruction. What a solver is given (instruction and repository only) is the harness's job. | Harbor export, with the interface work |
 | The hand-written task leaves two of its own requirements untested. | Kept as material for the test-engineer reviewer |

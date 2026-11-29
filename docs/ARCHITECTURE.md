@@ -23,7 +23,7 @@
 | New tests must pass alone and inside the whole suite | ✅ |
 | Solution-only suite run when the tests diff changes existing files or fixtures | ✅ |
 | Stored baseline is tied to the image id it was recorded on | ✅ |
-| Stub control: tests that fail only on a missing name must also fail against an empty stub | ⬜ (warning only) |
+| Stub control: the new tests also run against a stub of the reference that keeps its names and wiring and empties its logic (new functions return None, changed ones get their base body back); a test that passes there is not counted as fail-to-pass, and a task whose every such test passes there is rejected | ✅ (Python; Java and JavaScript tasks keep the warning) |
 | Test runs have no network; CPU, memory, process and time limits apply | ✅ |
 | A package with no test that fails without the feature is rejected (state 3). New tests that already pass without it are allowed as guard tests and listed in the evidence; a warning is recorded when they outnumber the feature-dependent ones | ✅ |
 | Solution diff must not modify test files; tests diff must only touch test files | ✅ (per recipe `test_paths`) |
@@ -32,7 +32,7 @@
 | Ticket format check before anything is built (title, numbered requirements, interface section) | ✅ |
 | Reject trivial diffs (string/comment-only changes, too few lines changed) | ⬜ |
 | Dedupe or diversity check across proposed tasks | ⬜ |
-| Flakiness check: the baseline runs N times and unstable tests leave the regression set | ✅ (baseline only; reruns of the other states still to do) |
+| Flakiness check: the baseline runs N times and unstable tests leave the regression set | ✅ (baseline N times; the tests-only state 3 times, and a test that passes in any of them is not fail-to-pass; a suite run with a regression is repeated to confirm it) |
 | Instruction leakage check (instruction must not contain the solution code) | ⬜ |
 | Wrong-version grid: the reference with one hunk left out, small mechanical changes, and model-written wrong implementations must be caught by the tests (80% overall and per kind); survivors are listed in the evidence | ✅ |
 | Strengthening round: the test writer is told which wrong behaviours got past, in words only, and may add tests once | ✅ |
