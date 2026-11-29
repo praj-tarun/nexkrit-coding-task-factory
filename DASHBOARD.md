@@ -1,6 +1,6 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-29 18:40 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-11-29 19:37 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
@@ -20,7 +20,7 @@ Each title opens the task's evidence card; [GALLERY.md](GALLERY.md) has all of t
 | Task | Repository | Fail without the feature | Still passing | Wrong versions caught | Hunter | Cost |
 |---|---|---|---|---|---|---|
 | [Accept labelled voucher codes](output/tasks/django-oscar-accept-labelled-voucher-codes/CARD.md) | django-oscar | 9 | 1802 | 22 of 23 | 0 → 10 of 10 | $0.13 |
-| [Preferred default shipping methods](output/tasks/django-oscar-preferred-default-shipping-methods/CARD.md) | django-oscar | 53 | 1797 | 37 of 37 | 0 → 10 of 10 | $0.16 |
+| [Preferred default shipping methods](output/tasks/django-oscar-preferred-default-shipping-methods/CARD.md) | django-oscar | 0 | None | 37 of 37 | 0 → 10 of 10 | $0.16 |
 | [Minimal responses for write requests](output/tasks/express-minimal-responses-for-write-requests/CARD.md) | express | 30 | 1282 | 34 of 34 | 0 → 10 of 10 | $0.11 |
 | [Opt-in JSON hijacking prefix](output/tasks/express-opt-in-json-hijacking-prefix/CARD.md) | express | 18 | 1282 | 23 of 23 | 0 → 10 of 10 | $0.12 |
 | [Strict JSONP callback names](output/tasks/express-strict-jsonp-callback-names/CARD.md) | express | 11 | 1282 | 22 of 23 | 0 → 10 of 10 | $0.13 |

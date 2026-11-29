@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Repository | [django-oscar/django-oscar](https://github.com/django-oscar/django-oscar/tree/a5ed3c9c17d4cf6ee18aa9795b493172416ab68b) at `a5ed3c9c17d4` (Python, Django, pytest) |
-| Verdict | **Accepted** |
+| Verdict | **Not accepted** |
 | Made by | `gpt-6.1-terra`; manual edits: **0** |
 | Rounds | reference repaired 0×, tests repaired 0×, tests strengthened after the grid 1× |
 | Model cost | **$0.161** over 5 run(s), 4.4 min of model time |
@@ -25,19 +25,19 @@
 
 ## The tests
 
-64 new tests in 2 new file(s) ([tests.diff](tests/tests.diff)):
+0 new tests in 2 new file(s) ([tests.diff](tests/tests.diff)):
 
 - `tests/integration/shipping/test_preferred_default_regressions.py`
 - `tests/integration/shipping/test_preferred_defaults.py`
 
 | | |
 |---|---|
-| Fail without the feature, pass with it | **53** (53 failed) |
+| Fail without the feature, pass with it | **0** (none) |
 | Stub control | not run (checked before it existed) |
-| Pass either way (guard tests: they pin down behaviour that must not change) | 11 |
-| Existing tests that keep passing | **1797** |
+| Pass either way (guard tests: they pin down behaviour that must not change) | 0 |
+| Existing tests that keep passing | **?** |
 | Existing tests that stop passing | **0** |
-| Existing tests left out of the check because they were unstable or always failed before the change | 6 unstable, 7 always failing |
+| Existing tests left out of the check because they were unstable or always failed before the change | 0 unstable, 0 always failing |
 
 ## The three-state check
 
@@ -45,9 +45,8 @@ Each state ran in a fresh container with the network switched off.
 
 | State | What runs | Expected | Result | Time |
 |---|---|---|---|---|
-| baseline | the existing suite, untouched | pass | ✅ pass | 13.6 min |
-| reference applied | new tests and the whole suite, with the reference | pass | ✅ pass | 5.9 min |
-| feature removed | the new tests, without the reference | fail | ✅ fail | 2 s |
+| baseline | the existing suite, untouched | pass | ✅ pass | 7.9 min |
+| reference applied | new tests and the whole suite, with the reference | pass | ❌ error | 15.1 min |
 
 ## Wrong versions: do the tests tell a correct solution from a wrong one?
 
@@ -112,4 +111,4 @@ task-factory env recipes/django-oscar.toml
 task-factory validate output/tasks/django-oscar-preferred-default-shipping-methods --recipe recipes/django-oscar.toml
 ```
 
-Environment: image built from `python:3.12-slim`, network `none`. New tests: `python -m pytest --sqlite --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml tests/integration/shipping/test_preferred_default_regressions.py tests/…`. Whole suite: `python -m pytest --sqlite -n 4 --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml`.
+Environment: image built from `python:3.12-slim`, network `none`. New tests: `python -m pytest --sqlite --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml tests/integration/shipping/test_preferred_default_regressions.py tests/…`. Whole suite: `python -m pytest --sqlite -n ${TF_CPUS:-4} --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml`.
