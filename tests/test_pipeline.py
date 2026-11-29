@@ -17,6 +17,7 @@ from task_factory.generation.pipeline import (Factory, Roles, describe_run, exis
                                                    size_label)
 from task_factory.ledger import Ledger
 from task_factory.llm.client import Reply, ScriptedClient, ToolCall, Usage
+from task_factory.llm.recording import RecordingClient, ReplayClient
 from task_factory.repo.git import apply_diff
 from task_factory.repo.loader import fresh_copy
 from task_factory.sandbox.container import Sandbox
@@ -132,6 +133,36 @@ class PipelineOnFlaskr(unittest.TestCase):
         self.assertEqual(totals["model_calls"], 9)
         self.assertGreaterEqual(totals["container_runs"], 5)  # two by the agents, at least three by the check
         self.assertEqual(attempt.cost_usd, 0.009)
+
+    def test_a_recorded_run_replays_to_the_same_accepted_package_at_no_cost(self):
+        """What `task-factory demo --record` and `--replay` rest on: the checks run again, the model does not."""
+        test_file = next(iter(self.files["tests/tests.diff"]))
+        scripts = {"proposer": self.propose(),
+                   "implementer": [step(*self.writes("solution/solution.diff")), step(call("finish", summary="built"))],
+                   "tests": [step(*self.writes("tests/tests.diff")), step(call("run_tests", targets=[test_file])),
+                             step(call("finish", summary="tested"))]}
+        rec = self.workspace / "recording"
+
+        def run(clients, output):
+            roles = Roles(clients["proposer"], clients["implementer"], clients["tests"])
+            return Factory(RECIPE, Sandbox(), RECIPE.image_tag, BASE, self.workspace, output, roles,
+                           ledger=self.ledger, baseline_runs=1).generate()
+
+        live = run({r: RecordingClient(ScriptedClient(s, "m-live"), rec / f"{r}.jsonl") for r, s in scripts.items()},
+                   self.workspace / "live")
+        played = run({r: ReplayClient(rec / f"{r}.jsonl", "m-live (replay)") for r in scripts},
+                     self.workspace / "replayed")
+
+        self.assertTrue(live.accepted, live.reason)
+        self.assertTrue(played.accepted, played.reason)
+        self.assertEqual(played.task_id, live.task_id)
+        self.assertGreater(live.cost_usd, 0)
+        self.assertEqual(played.cost_usd, 0)
+        for name in ("instruction.md", "solution/solution.diff", "tests/tests.diff"):
+            self.assertEqual((played.package_dir / name).read_text(), (live.package_dir / name).read_text(), name)
+        evidence = json.loads((played.package_dir / "validation" / "evidence.json").read_text())
+        self.assertTrue(evidence["valid"])  # computed again in containers, not copied
+        self.assertEqual(len(evidence["grading"]["fail_to_pass"]), 11)
 
     def test_roles_cannot_write_outside_their_area(self):
         factory = self.factory(

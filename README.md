@@ -76,6 +76,24 @@ model key and `TASK_FACTORY_BUDGET_USD`. Every model call is priced from [prices
 and written to `ledger/ledger.jsonl`; a call is refused if it could take total spend past the cap. Checking a
 package (`validate`) needs no key.
 
+### Demo
+
+One candidate on the Flask app, generated and checked end to end (the three states, then the wrong-version
+grid), ending with its evidence card. Packages go to `workspace/demo/output`, never to `output/`.
+
+```bash
+# Live: needs the model key and the spending cap; --record also saves every role's replies to demo/flaskr/
+task-factory demo --model gpt-6.1-terra --record
+
+# Replay a saved recording: no key, no network, no model cost. The containers still run, so every check and
+# the evidence are computed again; only the model's replies come from the recording.
+task-factory demo --replay
+```
+
+A replay feeds the recorded replies back in the order they were made. If the code or the recipe changes after
+a recording, the replay runs out of replies or the agents' edits stop matching, and the candidate is rejected
+as a bad model reply would be; record it again.
+
 `examples/handwritten/flaskr-post-search` is a task written by hand to exercise the checker. It is not an
 output of the generator.
 
