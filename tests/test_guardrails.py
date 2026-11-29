@@ -63,10 +63,15 @@ class TrivialChangeTests(unittest.TestCase):
     def test_a_real_change_is_not_trivial(self):
         self.assertIsNone(trivial_change(SOLUTION))
 
-    def test_comments_strings_and_indentation_only_are_trivial(self):
-        only = diff("a.py", ["    x = 1", "# old note"], ["        x = 1", "# new note", '"just text"', ""])
-        self.assertEqual(trivial_change(only), "the reference changes only comments, blank lines, string text or "
-                                               "indentation")
+    def test_comments_and_indentation_only_are_trivial(self):
+        only = diff("a.py", ["    x = 1", "# old note"], ["        x = 1", "# new note", ""])
+        self.assertEqual(trivial_change(only), "the reference changes only comments, blank lines or indentation")
+
+    def test_lines_that_are_only_strings_count_as_code(self):
+        # A query written as string lines: changing it changes the rule.
+        sql = diff("a.py", ['    " ORDER BY created DESC"'],
+                   ['    " WHERE title LIKE ?"', '    " OR body LIKE ?"', '    " ORDER BY created DESC"', '    " LIMIT 10"'])
+        self.assertIsNone(trivial_change(sql))
 
     def test_too_few_lines_of_code_are_trivial(self):
         small = diff("a.py", ["LIMIT = 10"], ["LIMIT = 20"])

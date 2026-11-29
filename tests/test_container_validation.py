@@ -60,8 +60,9 @@ class ContainerValidation(unittest.TestCase):
         self.sandbox = Sandbox()
         self.pkg = read_package(PACKAGE)
 
-    def check(self, pkg, recipe=RECIPE):
-        return validate_in_container(pkg, recipe, self.sandbox, RECIPE.image_tag, BASE, self.workspace, 1)
+    def check(self, pkg, recipe=RECIPE, guardrails=True):
+        return validate_in_container(pkg, recipe, self.sandbox, RECIPE.image_tag, BASE, self.workspace, 1,
+                                     guardrails=guardrails)
 
     def test_commands_are_told_how_many_cpus_they_may_use(self):
         work = fresh_copy(BASE, RECIPE.commit, self.workspace, "cpus")
@@ -134,7 +135,8 @@ class ContainerValidation(unittest.TestCase):
         target = work / BLOG
         target.write_text(target.read_text().replace('" ORDER BY created DESC"', '" ORDER BY created DESC LIMIT 0"'))
         breaking = dataclasses.replace(self.pkg, solution_diff=diff_working_tree(work, [BLOG]))
-        report = self.check(breaking)
+        self.assertIn("2 line(s) of code", self.check(breaking).states[-1].log_tail)  # too small to be a task
+        report = self.check(breaking, guardrails=False)  # the checker's regression detection, on its own
         self.assertFalse(report.valid)
         self.assertIn("tests.test_blog::test_index", report.grading["regressions"])
         self.assertTrue(report.environment["suite_rerun_to_confirm_regressions"])
@@ -165,7 +167,7 @@ class ContainerValidation(unittest.TestCase):
         existing.write_text(text[:start] + "def test_index(client, auth):\n    assert client.get('/').status_code == 200\n\n\n" + text[end:])
         tests = diff_working_tree(work, ["examples/tutorial/tests/test_blog.py"]) + new_file_diff(
             "examples/tutorial/tests/test_extra.py", "def test_feature(client):\n    assert b'No posts' in client.get('/?q=zz').data\n")
-        report = self.check(dataclasses.replace(self.pkg, solution_diff=solution, tests_diff=tests))
+        report = self.check(dataclasses.replace(self.pkg, solution_diff=solution, tests_diff=tests), guardrails=False)
         self.assertTrue(report.environment["solution_only_suite_run"])
         self.assertFalse(report.valid)
         self.assertIn("tests.test_blog::test_index", report.grading["regressions_solution_only"])

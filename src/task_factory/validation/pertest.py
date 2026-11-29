@@ -353,11 +353,12 @@ def _stub_run(pkg: TaskPackage, recipe: Recipe, sandbox: Sandbox, image: str, co
 
 def validate_in_container(pkg: TaskPackage, recipe: Recipe, sandbox: Sandbox, image: str, base: Path,
                           workspace: Path, baseline_runs: int = 2, keep_workdirs: bool = False,
-                          removed_runs: int = 3, stub_control: bool = True) -> ValidationReport:
+                          removed_runs: int = 3, stub_control: bool = True, guardrails: bool = True) -> ValidationReport:
     """Run the states for one package and grade them per test.
 
     `removed_runs`: how many times the new tests run without the feature. `stub_control`: run them against
-    the stub as well, where one can be built (Python)."""
+    the stub as well, where one can be built (Python). `guardrails`: refuse a leaked or trivial reference
+    (guardrails.py); only the checker's own tests turn it off, to run deliberately tiny references."""
     commit, task = pkg.repo.commit, pkg.spec.task_id
     env = {"image": image, "image_id": sandbox.image_id(image), "base_image": recipe.image, "network": "none",
            "suite_command": recipe.test_command}
@@ -383,7 +384,7 @@ def validate_in_container(pkg: TaskPackage, recipe: Recipe, sandbox: Sandbox, im
         stray = [f for f in files_in_diff(pkg.tests_diff) if not recipe.is_test_path(f)]
         if stray:
             return stop("reference_applied", P, "the tests diff changes files outside the test folders: " + ", ".join(stray))
-    problems = package_problems(pkg.spec.instruction, pkg.solution_diff)
+    problems = package_problems(pkg.spec.instruction, pkg.solution_diff) if guardrails else []
     if problems:
         return stop("reference_applied", P, "; ".join(problems))
     targets = runnable_tests(recipe, pkg.tests_diff)

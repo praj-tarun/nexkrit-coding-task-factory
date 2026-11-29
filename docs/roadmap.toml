@@ -115,8 +115,8 @@ note = "29 Nov: `task-factory demo` built, with --record and --replay (no key, n
 [[milestone]]
 due = "2 Dec"
 name = "Cheap guardrails: instruction leakage check, git history stripped from the solver's copy, trivial diffs rejected"
-state = "todo"
-note = "the three unchecked rows in ARCHITECTURE.md's guardrail table; each with a test"
+state = "done"
+note = "29 Nov: all three, each with tests; none of the eight tasks trips them. Every working copy now holds the base commit alone (the Flask base clone carried 41 later upstream commits)"
 
 [[milestone]]
 due = "3 Dec"

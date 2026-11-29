@@ -30,7 +30,7 @@
 | Roles have separate working copies and write permissions: the test writer's copy never holds the reference, the implementer cannot write tests | ✅ |
 | Hard spending cap: every model call is priced beforehand and refused if it could pass the cap; failed calls count at their highest possible cost | ✅ |
 | Ticket format check before anything is built (title, numbered requirements, interface section) | ✅ |
-| Reject trivial diffs: a reference that changes only comments, strings or indentation, or fewer than 3 lines of code (`validation/guardrails.py`; checked after the implementer and again in the container check) | ✅ |
+| Reject trivial diffs: a reference that changes only comments, blank lines or indentation, or fewer than 3 lines of code (a line that is only a string counts: SQL is written that way) (`validation/guardrails.py`; checked after the implementer and again in the container check) | ✅ |
 | Dedupe or diversity check across proposed tasks | ⬜ |
 | Flakiness check: the baseline runs N times and unstable tests leave the regression set | ✅ (baseline N times; the tests-only state 3 times, and a test that passes in any of them is not fail-to-pass; a suite run with a regression is repeated to confirm it) |
 | Instruction leakage check: two or more lines of the reference's logic found word for word in the ticket reject it (signatures, imports and exact messages are allowed: the Interface section is meant to name them) | ✅ |

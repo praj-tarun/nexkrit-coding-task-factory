@@ -4,7 +4,8 @@
   Interface section is meant to name signatures, routes and exact messages, so declarations, imports,
   bare strings and short lines do not count; a line of logic does.
 - Trivial reference: a solution that changes fewer than MIN_CODE_LINES lines of code, or only comments,
-  blank lines and string text. Such a task tests nothing a solver has to work out.
+  blank lines and indentation. Such a task tests nothing a solver has to work out. A line that is only a
+  string counts as code here: SQL is often written that way, and a changed query is a changed rule.
 """
 
 from __future__ import annotations
@@ -31,9 +32,10 @@ def _changed_lines(diff: str, sign: str = "+") -> list[str]:
     return [line[1:] for line in diff.splitlines() if line.startswith(sign) and not line.startswith(head)]
 
 
-def _is_code(line: str) -> bool:
+def _is_code(line: str, strings: bool = False) -> bool:
+    """Not blank and not a comment; with strings=False, not a bare string either."""
     s = line.strip()
-    return bool(s) and not _COMMENT.match(s) and not _STRING_ONLY.match(s)
+    return bool(s) and not _COMMENT.match(s) and (strings or not _STRING_ONLY.match(s))
 
 
 def leaked_lines(instruction: str, solution_diff: str) -> list[str]:
@@ -51,12 +53,12 @@ def leaked_lines(instruction: str, solution_diff: str) -> list[str]:
 
 def trivial_change(solution_diff: str) -> str | None:
     """Why the reference is too small to be a task, or None."""
-    added = [_norm(line) for line in _changed_lines(solution_diff, "+") if _is_code(line)]
-    removed = [_norm(line) for line in _changed_lines(solution_diff, "-") if _is_code(line)]
+    added = [_norm(line) for line in _changed_lines(solution_diff, "+") if _is_code(line, strings=True)]
+    removed = [_norm(line) for line in _changed_lines(solution_diff, "-") if _is_code(line, strings=True)]
     # A line moved or only re-indented is no change; count what is new on each side.
     changed = len([s for s in added if s not in removed]) + len([s for s in removed if s not in added])
     if changed == 0:
-        return "the reference changes only comments, blank lines, string text or indentation"
+        return "the reference changes only comments, blank lines or indentation"
     if changed < MIN_CODE_LINES:
         return f"the reference changes only {changed} line(s) of code (at least {MIN_CODE_LINES} required)"
     return None
