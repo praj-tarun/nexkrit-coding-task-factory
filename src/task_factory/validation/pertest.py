@@ -278,11 +278,17 @@ def baseline(sandbox: Sandbox, recipe: Recipe, image: str, base: Path, workspace
     out = {"image": image, "image_id": image_id, "commit": recipe.commit, "command": recipe.test_command,
            "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "runs": []}
     for i in range(runs):
-        work, _ = _prepare(base, recipe.commit, workspace, f"{recipe.name}-baseline{i + 1}", [])
-        try:
-            run_ = run_tests(sandbox, recipe, image, work, recipe.test_command)
-        finally:
-            shutil.rmtree(work, ignore_errors=True)
+        # A run that was killed or timed out says nothing about the suite (django-oscar's hangs now and then):
+        # repeat it once, as the check does for the other states.
+        for tries_left in (1, 0):
+            work, _ = _prepare(base, recipe.commit, workspace, f"{recipe.name}-baseline{i + 1}", [])
+            try:
+                run_ = run_tests(sandbox, recipe, image, work, recipe.test_command)
+            finally:
+                shutil.rmtree(work, ignore_errors=True)
+            if not run_.errored or not tries_left:
+                break
+            out.setdefault("repeated_runs", []).append(i + 1)
         # An empty or all-failing baseline means the environment is broken, not that the suite is.
         if run_.errored or run_.tests is None or TestOutcome.PASSED not in run_.tests.values():
             raise RuntimeError(f"baseline run {i + 1} for {recipe.name} produced no passing test "
