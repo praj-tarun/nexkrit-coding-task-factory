@@ -49,7 +49,7 @@ Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
 
 ## Roadmap
 
-15 of 22 milestones done.
+16 of 22 milestones done.
 
 | By | Milestone | State | Note |
 |---|---|---|---|
@@ -71,7 +71,7 @@ Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
 | 1 Dec | Funnel report: candidates, rejections by reason, cost per accepted task | ✅ done | 24 Nov: in GALLERY.md |
 | 2 Dec | Author review of every task that ships | ⬜ to do | the owner's part |
 | 2 Dec | Demo mode, and the choice of model per role | 🔄 in progress | 29 Nov: `task-factory demo` built, with --record and --replay (no key, no network, no model cost); a first recording on the Flask app is still to make; model choice still to write up |
-| 2 Dec | Cheap guardrails: instruction leakage check, git history stripped from the solver's copy, trivial diffs rejected | ⬜ to do | the three unchecked rows in ARCHITECTURE.md's guardrail table; each with a test |
+| 2 Dec | Cheap guardrails: instruction leakage check, git history stripped from the solver's copy, trivial diffs rejected | ✅ done | 29 Nov: all three, each with tests; none of the eight tasks trips them. Every working copy now holds the base commit alone (the Flask base clone carried 41 later upstream commits) |
 | 3 Dec | Code freeze | ⬜ to do |  |
 | 4 Dec | Deck on the official template, and the demo video | ⬜ to do |  |
 | 5 Dec | Clean-clone test, repository made public, submission | ⬜ to do | one day before the deadline |

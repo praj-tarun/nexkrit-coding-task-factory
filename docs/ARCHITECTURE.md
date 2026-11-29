@@ -30,16 +30,16 @@
 | Roles have separate working copies and write permissions: the test writer's copy never holds the reference, the implementer cannot write tests | ✅ |
 | Hard spending cap: every model call is priced beforehand and refused if it could pass the cap; failed calls count at their highest possible cost | ✅ |
 | Ticket format check before anything is built (title, numbered requirements, interface section) | ✅ |
-| Reject trivial diffs (string/comment-only changes, too few lines changed) | ⬜ |
+| Reject trivial diffs: a reference that changes only comments, blank lines or indentation, or fewer than 3 lines of code (a line that is only a string counts: SQL is written that way) (`validation/guardrails.py`; checked after the implementer and again in the container check) | ✅ |
 | Dedupe or diversity check across proposed tasks | ⬜ |
 | Flakiness check: the baseline runs N times and unstable tests leave the regression set | ✅ (baseline N times; the tests-only state 3 times, and a test that passes in any of them is not fail-to-pass; a suite run with a regression is repeated to confirm it) |
-| Instruction leakage check (instruction must not contain the solution code) | ⬜ |
+| Instruction leakage check: two or more lines of the reference's logic found word for word in the ticket reject it (signatures, imports and exact messages are allowed: the Interface section is meant to name them) | ✅ |
 | Wrong-version grid: the reference with one hunk left out, small mechanical changes, and model-written wrong implementations must be caught by the tests (80% overall and per kind); survivors are listed in the evidence | ✅ |
 | Strengthening round: the test writer is told which wrong behaviours got past, in words only, and may add tests once | ✅ |
 | Wrong versions are staged once and copied into place inside the container, so no run can see the previous version's files | ✅ |
 | Docker-based execution environment: one image per repository and commit, built from a recipe | ✅ |
 | Per-test-ID grading: FAIL_TO_PASS / PASS_TO_PASS lists like SWE-bench (instead of the whole-command exit code) | ✅ |
-| Strip git history from the repo handed to solvers (SWE-bench #465 shortcut) | ⬜ |
+| Strip git history from the repo handed to solvers (SWE-bench #465 shortcut): every working copy holds the base commit alone, fetched with depth 1, so no upstream commit after it can be read, by a role or by a test it writes | ✅ |
 | LLM-judge rubric, SWE-bench Verified style (spec clarity 0–3, test fairness 0–3, reject ≥2) | ⬜ |
 | Export to Harbor format (`solve.sh` / `test.sh` / reward) for off-the-shelf harnesses | ⬜ |
 

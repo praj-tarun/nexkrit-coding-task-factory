@@ -1,40 +1,40 @@
 # Graph Report - nexkrit-coding-task-factory  (2026-11-29)
 
 ## Corpus Check
-- 126 files · ~166,406 words
+- 132 files · ~178,979 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 45 file(s) not represented in the graph (top: .diff 24, .toml 18, .example 1)
-- WARNING: 45 of 173 files seen (26%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 45 of 179 files seen (25%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 1127 nodes · 2525 edges · 78 communities (54 shown, 24 thin omitted)
-- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 264 edges (avg confidence: 0.89)
+- 1221 nodes · 2707 edges · 79 communities (55 shown, 24 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 227 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d8af43d4`
+- Built from commit: `a2ac43a8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Reviewer Agent Personas
 - Date and Card Utilities
-- JUnit Test Result Parsing
+- grade
 - Patch and Hunk Application
 - Stdlib Imports Cluster
 - Agent Run Results
 - Benchmark Checklists and Research
-- validate_in_container
+- pertest.py
 - Budgeted Agent Runs
 - Benchmark Quality Methods
 - CLI Commands
-- Task-Generation Strategies
+- python_stub
 - Agent Harnesses and CLIs
 - Agent Tool Sandbox
-- Test Run Reporting
+- Sandbox
 - Task Packaging and Setup
 - Repo Benchmark Papers
-- Factory Pipeline Assembly
+- Reply
 - Blind Test Generation
 - LLM Message Protocol
 - CI Workflow Jobs
@@ -47,26 +47,26 @@
 - Container Validation Tests
 - Flaskr Body Limit Task
 - Fake Transport Test Doubles
-- client.py
-- matrix.py
+- pathlib
+- models.py
 - Evaluation Plan Phases
 - Repo2RLEnv Integration Options
 - SOTA Faithfulness Findings
 - Package Command Tables
 - Recipe Model Defaults
-- Diff and Recipe Tests
+- DiffAndRecipeTests
 - Judge Scoring and Variation
 - Factory Workflow Concurrency
 - Workflow Env and Steps
 - Workflow Artifact Upload
-- models.py
+- wrong_versions.py
 - Django-Oscar Stable Search
 - Petclinic Duplicate Bookings
 - Reply
 - Recipe Option Defaults
 - Coding Benchmarks List
 - Express Minimal Response Task
-- Sandbox Config
+- junit.py
 - Feature Taxonomy Gaps
 - Flaskr Blog Search
 - Budget Option Defaults
@@ -83,33 +83,34 @@
 - Innodata
 - SWE-bench Verified
 - Task Factory Root
-- test_matrix_e2e.py
+- guardrails.py
 - test_grading.py
-- Run
+- test_stub.py
+- HistoryTests
 
 ## God Nodes (most connected - your core abstractions)
-1. `Factory` - 42 edges
-2. `Sandbox` - 35 edges
-3. `validate_in_container()` - 32 edges
-4. `Toolbox` - 30 edges
-5. `Ledger` - 30 edges
-6. `Recipe` - 29 edges
-7. `Reply` - 29 edges
-8. `Usage` - 23 edges
-9. `Budget` - 22 edges
-10. `run_agent()` - 22 edges
+1. `Sandbox` - 34 edges
+2. `validate_in_container()` - 32 edges
+3. `Toolbox` - 29 edges
+4. `Reply` - 29 edges
+5. `Recipe` - 29 edges
+6. `Ledger` - 29 edges
+7. `Factory` - 28 edges
+8. `grade()` - 25 edges
+9. `fresh_copy()` - 23 edges
+10. `Usage` - 23 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `_ready()` --calls--> `Sandbox`  [INFERRED]
-  tests/test_pipeline.py → src/task_factory/sandbox/container.py
+  tests/test_container_validation.py → src/task_factory/sandbox/container.py
 - `run()` --calls--> `CmdResult`  [INFERRED]
   tests/test_grading.py → src/task_factory/repo/git.py
-- `PipelineOnFlaskr` --uses--> `RecordingClient`  [INFERRED]
-  tests/test_pipeline.py → src/task_factory/llm/recording.py
-- `PipelineOnFlaskr` --uses--> `ReplayClient`  [INFERRED]
-  tests/test_pipeline.py → src/task_factory/llm/recording.py
-- `call()` --calls--> `ToolCall`  [INFERRED]
-  tests/test_pipeline.py → src/task_factory/llm/client.py
+- `_ready()` --calls--> `Sandbox`  [INFERRED]
+  tests/test_pipeline.py → src/task_factory/sandbox/container.py
+- `run()` --calls--> `Factory`  [INFERRED]
+  tests/test_pipeline.py → src/task_factory/generation/pipeline.py
+- `PipelineWithGrid` --uses--> `Factory`  [INFERRED]
+  tests/test_wrong_versions.py → src/task_factory/generation/pipeline.py
 
 ## Import Cycles
 - None detected.
@@ -128,67 +129,67 @@
 - **Preferred shipping selection flow** — output_tasks_django_oscar_preferred_default_shipping_methods_instruction_get_default_shipping_method, output_tasks_django_oscar_preferred_default_shipping_methods_instruction_preferred_method_codes, src_oscar_apps_shipping_repository_module [INFERRED 0.75]
 - **Validity evidence pool (matrix plus wrong and independent solutions)** — docs_raw_hackathon_info_validation_matrix, docs_research_sota_validity_evidence_pool, docs_research_ideas_wrong_solution_pool, docs_research_ideas_independent_solution [INFERRED 0.75]
 
-## Communities (78 total, 24 thin omitted)
+## Communities (79 total, 24 thin omitted)
 
 ### Community 0 - "Reviewer Agent Personas"
 Cohesion: 0.07
 Nodes (59): hackathon-judge reviewer agent, principal-investigator reviewer agent, Four known ways benchmark tasks go wrong, task-benchmark-auditor reviewer agent, task-product-owner reviewer agent, task-repo-maintainer reviewer agent, task-test-engineer reviewer agent, task-variation-curator reviewer agent (+51 more)
 
 ### Community 1 - "Date and Card Utilities"
-Cohesion: 0.08
-Nodes (29): card(), _cell(), diff_size(), gallery(), _json(), ledger_events(), load_task(), _minutes() (+21 more)
+Cohesion: 0.06
+Nodes (36): card(), _cell(), _covered(), diff_size(), gallery(), _json(), ledger_events(), load_task() (+28 more)
 
-### Community 2 - "JUnit Test Result Parsing"
-Cohesion: 0.07
-Nodes (14): failure_messages(), _outcome(), parse_junit(), parse_junit_files(), test_id(), TestOutcome, _baseline_summary(), grade() (+6 more)
+### Community 2 - "grade"
+Cohesion: 0.10
+Nodes (7): _baseline_summary(), grade(), Grading, _passed(), graded(), GradeTests, StubAndRerunGradingTests
 
 ### Community 3 - "Patch and Hunk Application"
-Cohesion: 0.08
-Nodes (20): _slug(), apply_hunks(), base_contents(), _bump(), _first(), Hunk, is_code_line(), line_changes() (+12 more)
+Cohesion: 0.11
+Nodes (10): apply_hunks(), Hunk, is_code_line(), mechanical_versions(), _spread(), versions_from_edits(), WrongVersion, BuildingWrongVersions (+2 more)
 
 ### Community 4 - "Stdlib Imports Cluster"
-Cohesion: 0.14
-Nodes (9): apply_diff(), git(), head_commit(), run(), fetch_repo(), fresh_copy(), baseline(), _baseline_cache() (+1 more)
+Cohesion: 0.13
+Nodes (10): size_label(), apply_diff(), CmdResult, diff_working_tree(), git(), head_commit(), run(), fetch_repo() (+2 more)
 
 ### Community 5 - "Agent Run Results"
-Cohesion: 0.09
-Nodes (12): AgentResult, Attempt, Factory, judge(), run(), run_them(), instruction_problems(), size_label() (+4 more)
+Cohesion: 0.13
+Nodes (5): Attempt, Factory, run(), instruction_problems(), _title()
 
 ### Community 6 - "Benchmark Checklists and Research"
 Cohesion: 0.06
 Nodes (40): Agentic Benchmark Checklist (ABC), Absolute Zero Reasoner, Agent Psychometrics, Anthropic task guidance, AutoBencher, BenchEvolver, BenchJack, BenchScope (+32 more)
 
-### Community 7 - "validate_in_container"
-Cohesion: 0.13
-Nodes (6): Recipe, masking_files(), runnable_tests(), validate_in_container(), prepare(), run_grid()
+### Community 7 - "pertest.py"
+Cohesion: 0.09
+Nodes (18): describe_run(), run_them(), summarise(), TestOutcome, Recipe, baseline(), _baseline_cache(), files_in_diff() (+10 more)
 
 ### Community 8 - "Budgeted Agent Runs"
 Cohesion: 0.10
-Nodes (9): run_agent(), client(), Budget, BudgetExceeded, Ledger, Usage, AgentLoopTests, call() (+1 more)
+Nodes (8): AgentResult, metered_chat(), run_agent(), Budget, BudgetExceeded, Ledger, Usage, BudgetTests
 
 ### Community 9 - "Benchmark Quality Methods"
 Cohesion: 0.07
 Nodes (34): ABC checklist, ACH (Meta mutation-guided test generation), BenchJack, Between Spoilers and Guesswork, Change coverage, Differential testing between two solutions, e-Otter++, EvilGenie (+26 more)
 
 ### Community 10 - "CLI Commands"
-Cohesion: 0.11
-Nodes (21): cmd_analyze(), cmd_dashboard(), cmd_demo(), cmd_env(), cmd_generate(), cmd_harden(), cmd_validate(), _environment() (+13 more)
+Cohesion: 0.06
+Nodes (32): cmd_analyze(), cmd_dashboard(), cmd_demo(), cmd_env(), cmd_generate(), cmd_harden(), cmd_validate(), _earlier_grid() (+24 more)
 
-### Community 11 - "Task-Generation Strategies"
-Cohesion: 0.18
-Nodes (9): TaskPackage, TaskSpec, _dump_toml(), read_package(), _task_toml(), _toml_value(), write_evidence(), write_package() (+1 more)
+### Community 11 - "python_stub"
+Cohesion: 0.10
+Nodes (8): _functions(), walk(), python_stub(), _reindent(), _Source, function_bodies(), walk(), PythonStubTests
 
 ### Community 12 - "Agent Harnesses and CLIs"
 Cohesion: 0.08
 Nodes (29): Aider, arm64 portability, Claude Code headless / Agent SDK, OpenAI Codex CLI, Cost per task, Daytona sandboxes, Local Docker on macOS, FeatBench (+21 more)
 
 ### Community 13 - "Agent Tool Sandbox"
-Cohesion: 0.12
-Nodes (9): ModelError, estimate_tokens(), _https_transport(), OpenAIClient, cost_usd(), Price, price_of(), chat() (+1 more)
+Cohesion: 0.11
+Nodes (10): get_client(), ModelError, estimate_tokens(), _https_transport(), OpenAIClient, cost_usd(), Price, price_of() (+2 more)
 
-### Community 14 - "Test Run Reporting"
-Cohesion: 0.22
-Nodes (5): CmdResult, Sandbox, SandboxError, _ready(), _ready()
+### Community 14 - "Sandbox"
+Cohesion: 0.11
+Nodes (11): _environment(), GridOptions, Roles, Sandbox, SandboxConfig, SandboxError, run(), call() (+3 more)
 
 ### Community 15 - "Task Packaging and Setup"
 Cohesion: 0.11
@@ -198,25 +199,25 @@ Nodes (24): Change2Task, Automated environment setup, Fail-to-pass validity rule
 Cohesion: 0.09
 Nodes (23): BugPilot, Commit0, CooperBench, NoCode-bench / Doc2Feat-Bench, FEA-Bench, FeatBench, FeatureArc, FeatureBench (+15 more)
 
-### Community 17 - "Factory Pipeline Assembly"
-Cohesion: 0.23
-Nodes (6): Roles, run(), call(), PipelineWithGrid, step(), WrongWriter
+### Community 17 - "Reply"
+Cohesion: 0.26
+Nodes (5): Reply, ToolCall, reply_from_dict(), reply_to_dict(), WrongWriter
 
 ### Community 18 - "Blind Test Generation"
 Cohesion: 0.15
 Nodes (21): Tests written blind to the reference, code_instruct pipeline, CodeMidas, trajectory_to_env extend family, Feature invention that modifies existing code, Funnel and cost accounting, Harbor task format (Repo2RLEnv output), Human audit gap (+13 more)
 
 ### Community 19 - "LLM Message Protocol"
-Cohesion: 0.22
-Nodes (7): metered_chat(), hunt_gaps(), judge_survivors(), _material(), _one_call(), write_wrong_versions(), ModelClient
+Cohesion: 0.28
+Nodes (7): hunt_gaps(), judge_survivors(), _material(), _one_call(), write_wrong_versions(), judge(), ModelClient
 
 ### Community 20 - "CI Workflow Jobs"
 Cohesion: 0.10
 Nodes (19): jobs, tests, name, on, pull_request, push, workflow_dispatch, permissions (+11 more)
 
 ### Community 21 - "Tool Call Error Handling"
-Cohesion: 0.22
-Nodes (3): _clip(), Toolbox, ToolError
+Cohesion: 0.15
+Nodes (5): _clip(), Toolbox, ToolError, AgentLoopTests, call()
 
 ### Community 22 - "Django-Oscar Voucher Task"
 Cohesion: 0.17
@@ -224,7 +225,7 @@ Nodes (16): Accept labelled voucher codes evidence card, django-oscar repository
 
 ### Community 23 - "Pipeline Factory Calls"
 Cohesion: 0.19
-Nodes (5): call(), DescribeRun, PipelineOnFlaskr, _ready(), step()
+Nodes (6): call(), DescribeRun, PipelineOnFlaskr, _ready(), step(), TicketChecks
 
 ### Community 24 - "Track 1 Hackathon Rules"
 Cohesion: 0.18
@@ -238,21 +239,17 @@ Nodes (15): BugPilot, FeatureBench, Forward-generated feature tasks, Longtail-SW
 Cohesion: 0.17
 Nodes (15): lib/response.js module, Minimal responses evidence card, Opt-in JSON hijacking prefix evidence card, JSON hijacking prefix )]}', plus one LF byte, Opt-in JSON hijacking prefix ticket, json hijacking protection app setting, res.json, res.jsonp (+7 more)
 
-### Community 27 - "Container Validation Tests"
-Cohesion: 0.23
-Nodes (3): diff_working_tree(), ContainerValidation, new_file_diff()
-
 ### Community 28 - "Flaskr Body Limit Task"
 Cohesion: 0.16
 Nodes (14): examples/tutorial/flaskr/blog.py module, Post body character limit evidence card, 5000-character body limit, Body limit flash message, Post body character limit ticket, POST /create route, POST /<id>/update route, Reviewer panel brief for post body character limit (+6 more)
 
 ### Community 29 - "Fake Transport Test Doubles"
-Cohesion: 0.27
-Nodes (4): ToolCall, answer(), FakeTransport, OpenAIAdapterTests
+Cohesion: 0.29
+Nodes (3): answer(), FakeTransport, OpenAIAdapterTests
 
-### Community 31 - "matrix.py"
-Cohesion: 0.26
-Nodes (9): StateOutcome, StateResult, summarise(), _outcome(), _run_state(), validate_package(), _state(), stop() (+1 more)
+### Community 31 - "models.py"
+Cohesion: 0.17
+Nodes (10): Strategy, StateOutcome, StateResult, TaskPackage, TaskType, _outcome(), _run_state(), validate_package() (+2 more)
 
 ### Community 32 - "Evaluation Plan Phases"
 Cohesion: 0.20
@@ -274,10 +271,6 @@ Nodes (11): COMMAND, COUNT, MODEL, PACKAGES, RECIPE, TASK_FACTORY_BUDGET_USD, jo
 Cohesion: 0.20
 Nodes (10): model, recipe, default, description, workflow_dispatch, default, description, options (+2 more)
 
-### Community 37 - "Diff and Recipe Tests"
-Cohesion: 0.23
-Nodes (3): files_in_diff(), test_files_in_diff(), DiffAndRecipeTests
-
 ### Community 38 - "Judge Scoring and Variation"
 Cohesion: 0.25
 Nodes (8): Pairwise variation table (P6), N1 evidence card and task gallery, Hackathon Judge persona, Judge weighted scoring of options, Research corpus plan, Design decisions D1-D7, Supervisor personas (Principal Investigator and Hackathon Judge), Cross-task variation measure is undefined
@@ -294,9 +287,9 @@ Nodes (7): OPENAI_API_KEY, steps, env, if, name, run, uses
 Cohesion: 0.29
 Nodes (7): with, if-no-files-found, name, path, python-version, ref, retention-days
 
-### Community 42 - "models.py"
-Cohesion: 0.18
-Nodes (5): Strategy, RepoProfile, TaskType, analyze_repo(), _detect_test_command()
+### Community 42 - "wrong_versions.py"
+Cohesion: 0.15
+Nodes (10): _slug(), base_contents(), _bump(), _first(), line_changes(), parse_diff(), _read(), reference_contents() (+2 more)
 
 ### Community 43 - "Django-Oscar Stable Search"
 Cohesion: 0.33
@@ -307,8 +300,8 @@ Cohesion: 0.33
 Nodes (7): Prevent duplicate visit bookings evidence card, duplicate.visitDate field error, New visit form route, OwnerRepository.save, Pet.getVisits() saved visits, Prevent duplicate visit bookings ticket, VisitController
 
 ### Community 45 - "Reply"
-Cohesion: 0.12
-Nodes (9): Reply, ScriptedClient, ToolSpec, RecordingClient, ReplayClient, reply_from_dict(), reply_to_dict(), RecordingTests (+1 more)
+Cohesion: 0.10
+Nodes (8): client(), NotConfiguredClient, ScriptedClient, ToolSpec, RecordingClient, ReplayClient, RecordingTests, reply()
 
 ### Community 46 - "Recipe Option Defaults"
 Cohesion: 0.40
@@ -321,6 +314,10 @@ Nodes (4): LiveCodeBench, SWE-bench, SWE-bench Verified, OpenAI SWE-bench Verifi
 ### Community 48 - "Express Minimal Response Task"
 Cohesion: 0.67
 Nodes (4): Minimal responses for write requests ticket, Prefer return=minimal request header, Preference-Applied response header, res.send
+
+### Community 49 - "junit.py"
+Cohesion: 0.15
+Nodes (7): failure_messages(), _outcome(), parse_junit(), parse_junit_files(), test_id(), FailureMessages, JUnitParsing
 
 ### Community 50 - "Feature Taxonomy Gaps"
 Cohesion: 0.67
@@ -346,30 +343,38 @@ Nodes (3): packages, default, description
 Cohesion: 1.00
 Nodes (3): Author archive route /author/<author_id>, Author username link on blog index, Add a personal post archive
 
+### Community 75 - "guardrails.py"
+Cohesion: 0.19
+Nodes (9): _changed_lines(), _is_code(), leaked_lines(), _norm(), package_problems(), trivial_change(), diff(), LeakageTests (+1 more)
+
+### Community 77 - "test_stub.py"
+Cohesion: 0.21
+Nodes (3): stub_files(), _parses(), StubFilesTests
+
 ## Ambiguous Edges - Review These
 - `Fact check of SOTA.md section 9` → `SOTA.md faithfulness findings F1-F15`  [AMBIGUOUS]
   docs/research/REVIEW.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
 - **120 isolated node(s):** `task-factory`, `principal-investigator reviewer agent`, `Open problems (dashboard)`, `gpt-6.1-terra (generation model)`, `Funnel report (11 candidates, 8 accepted)` (+115 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 354 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 375 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Factory` connect `Agent Run Results` to `Stdlib Imports Cluster`, `validate_in_container`, `Budgeted Agent Runs`, `CLI Commands`, `Task-Generation Strategies`, `models.py`, `Agent Tool Sandbox`, `Test Run Reporting`, `Factory Pipeline Assembly`, `LLM Message Protocol`, `Tool Call Error Handling`, `Pipeline Factory Calls`, `matrix.py`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
-- **Are the 17 inferred relationships involving `Factory` (e.g. with `AgentResult` and `Toolbox`) actually correct?**
-  _`Factory` has 17 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `Toolbox` connect `Tool Call Error Handling` to `Stdlib Imports Cluster`, `Agent Run Results`, `Budgeted Agent Runs`, `Reply`, `pathlib`?**
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+- **Are the 11 inferred relationships involving `Sandbox` (e.g. with `CmdResult` and `Recipe`) actually correct?**
+  _`Sandbox` has 11 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `task-factory`, `principal-investigator reviewer agent`, `Open problems (dashboard)` to the rest of the system?**
   _120 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Reviewer Agent Personas` be split into smaller, more focused modules?**
   _Cohesion score 0.0701344243132671 - nodes in this community are weakly interconnected._
-- **Why does `Sandbox` connect `Test Run Reporting` to `Patch and Hunk Application`, `Stdlib Imports Cluster`, `Agent Run Results`, `validate_in_container`, `CLI Commands`, `Task-Generation Strategies`, `Sandbox Config`, `Factory Pipeline Assembly`, `Pipeline Factory Calls`, `Container Validation Tests`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
-- **Are the 15 inferred relationships involving `Sandbox` (e.g. with `Factory` and `CmdResult`) actually correct?**
-  _`Sandbox` has 15 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `validate_in_container()` connect `pertest.py` to `grade`, `Stdlib Imports Cluster`, `Agent Run Results`, `CLI Commands`, `wrong_versions.py`, `guardrails.py`, `Sandbox`, `Container Validation Tests`, `models.py`?**
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+- **Are the 4 inferred relationships involving `validate_in_container()` (e.g. with `.image_id()` and `.is_protected()`) actually correct?**
+  _`validate_in_container()` has 4 INFERRED edges - model-reasoned connections that need verification._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

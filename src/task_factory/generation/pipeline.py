@@ -38,6 +38,7 @@ from ..repo.git import apply_diff, run
 from ..repo.loader import fresh_copy
 from ..sandbox.container import ENV_ERROR_CODES, Sandbox
 from ..sandbox.recipe import Recipe
+from ..validation.guardrails import package_problems
 from ..validation.pertest import Run, baseline, files_in_diff, run_tests, runnable_tests, validate_in_container
 from ..validation.wrong_versions import (mechanical_versions, reference_contents, run_grid, summarise,
                                          versions_from_edits)
@@ -345,7 +346,7 @@ class Factory:
     # -- working copies ------------------------------------------------------------------------
 
     def _copy(self, attempt: str, label: str, diffs: Sequence[str] = ()) -> Path:
-        work = fresh_copy(self.base, self.recipe.commit, self.workspace, f"{attempt}-{label}")
+        work = fresh_copy(self.base, self.recipe.commit, self.workspace, f"{attempt}-{label}", history=False)
         with (work / ".git" / "info" / "exclude").open("a") as fh:
             fh.write("\n.tf/\n")
         for diff in diffs:
@@ -468,6 +469,10 @@ class Factory:
         if not solution.strip():
             attempt.reason = "the implementer changed no source file"
             return
+        problems = package_problems(instruction, solution)
+        if problems:  # before any money goes on the tests
+            attempt.reason = "; ".join(problems)
+            return
 
         # 3. Test writer: a clean copy that never held the reference; may write test files only.
         attempt.stage = "write_tests"
@@ -568,7 +573,8 @@ class Factory:
                     self.ledger.container_run(attempt.attempt, f"check: {state.name}", state.duration_s, state.exit_code)
             # A run that was killed or timed out says nothing about the candidate (some suites hang now and
             # then). Check once more before letting it count.
-            killed = [s_ for s_ in report.states if s_.actual is StateOutcome.ERROR and
+            # A refusal before anything ran (a guardrail, a stray file) took no time and is not repeated.
+            killed = [s_ for s_ in report.states if s_.actual is StateOutcome.ERROR and s_.duration_s > 0 and
                       (s_.exit_code is None or s_.exit_code in ENV_ERROR_CODES)]
             if not killed or not tries_left:
                 break

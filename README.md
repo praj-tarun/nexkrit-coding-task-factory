@@ -102,7 +102,8 @@ output of the generator.
 Long runs do not need a developer machine. In the repository's **Actions** tab choose **Task factory** and
 **Run workflow**, then pick `generate` or `harden`, the repository, the model and the spending cap. The run
 builds the environment, generates and checks, and commits `output/` and the ledger back; transcripts are kept
-as a downloadable artifact for 14 days. It needs one repository secret, `OPENAI_API_KEY`. Pull before working
+as a downloadable artifact for 14 days. It needs one repository secret, `OPENAI_API_KEY`. A third command,
+`validate`, checks existing tasks again under the current checker; it makes no model call and needs no key. Pull before working
 locally afterwards. A second workflow, **CI**, runs the factory's own tests on every push.
 
 Run the factory's own tests. The container tests are skipped when docker or the `flaskr` image is missing.
