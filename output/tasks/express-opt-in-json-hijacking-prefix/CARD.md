@@ -84,6 +84,20 @@ The wrong behaviours the models wrote, in the ticket's words:
 | With protection enabled, res.json sends a response to a POST request without the prefix. | 2 | caught by `json hijacking protection for all defined JSON bodies prefixes JSON i…` |
 | With protection enabled, res.json sends a response with status 202 without the prefix. | 2 | caught by `json hijacking protection for all defined JSON bodies prefixes JSON w…` |
 
+## Requirements and the tests shown to check them
+
+From the wrong-version grid: each model-written wrong version was told which requirement to break, and the tests that failed against it are the tests shown to check that requirement. **6 of 7** requirements covered, 1 no evidence.
+
+| # | Requirement | Wrong versions aimed at it | Caught by | Status |
+|---|---|---|---|---|
+| 1 | Add an application setting `json hijacking protection`, disabled by default. Only the primitive boolean `true… | 1 of 1 caught | `json hijacking protection defaults off and only primitive t…` | covered |
+| 2 | When enabled, `res.json(obj)` must prepend the exact five ASCII characters `)]}',` followed immediately by on… | 14 of 14 caught | `json hijacking protection for all defined JSON bodies prefi…` and 11 more | covered |
+| 3 | Apply the prefix after the existing `json replacer`, `json spaces`, and `json escape` settings have produced… | 1 of 1 caught | `json hijacking protection does not prefix undefined seriali…` | covered |
+| 4 | The setting also affects existing `res.send(body)` calls that delegate to `res.json`, including non-null obje… | 1 of 1 caught | `json hijacking protection leaves jsonp unchanged with and w…` | covered |
+| 5 | Content length and any automatically generated ETag must describe the complete prefixed bytes. Existing expli… | 1 of 1 caught | `json hijacking protection computes length and automatic ETa…` | covered |
+| 6 | Unchanged: HEAD sends no body but has the headers that the corresponding GET would have; status 204, 205 and… | none | - | **no evidence** |
+| 7 | Unchanged: absent a previously set content type, `res.json` uses `application/json; charset=utf-8`; a previou… | 1 of 1 caught | `json hijacking protection for all defined JSON bodies prefi…` and 1 more | covered |
+
 ## Re-run the evidence
 
 No model key is needed to repeat the three-state check:

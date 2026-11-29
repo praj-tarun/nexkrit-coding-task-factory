@@ -84,6 +84,21 @@ The wrong behaviours the models wrote, in the ticket's words:
 | A five-entry preference list with no matching codes returns the last available method instead of the first. | 3 | caught by `test_five_unmatched_preferences_fall_back_to_first_available` |
 | A four-entry preference list can select the latest matching preference instead of the earliest. | 1 | caught by `test_four_preferences_choose_earliest_matching_code` |
 
+## Requirements and the tests shown to check them
+
+From the wrong-version grid: each model-written wrong version was told which requirement to break, and the tests that failed against it are the tests shown to check that requirement. **7 of 8** requirements covered, 1 no evidence.
+
+| # | Requirement | Wrong versions aimed at it | Caught by | Status |
+|---|---|---|---|---|
+| 1 | When preferences are supplied, return the available method matching the earliest preference in the list. A ma… | 5 of 5 caught | `test_four_preferences_choose_earliest_matching_code` and 4 more | covered |
+| 2 | If multiple available methods have the same matching code, return the first such method in the existing avail… | 1 of 1 caught | `test_duplicate_method_codes_choose_first_available_and_repe…` | covered |
+| 3 | If the preference list is empty, or none of its codes matches, return the first available method in the exist… | 2 of 2 caught | `test_five_unmatched_preferences_fall_back_to_first_available` and 4 more | covered |
+| 4 | Preferences must be a list or tuple of at most 5 strings, each containing 1 to 128 characters inclusive. Coun… | 9 of 9 caught | `test_all_preferences_must_be_valid_before_selection[prefere…` and 14 more | covered |
+| 5 | Select from the methods returned for the basket and address, after existing shipping offers have been applied… | 1 of 1 caught | `test_selected_method_includes_shipping_offer_discount` | covered |
+| 6 | Unchanged: if shipping is not required, the only candidate is the no-shipping-required method, regardless of… | none | - | **no evidence** |
+| 7 | Unchanged: when the available-method list is empty and preferences are valid, raise `django.core.exceptions.I… | 1 of 1 caught | `test_no_available_methods_raises_existing_error_with_valid_…` and 2 more | covered |
+| 8 | The preference argument is consumed by default-method selection and is not passed to the available-method loo… | 1 of 1 caught | `test_preferences_are_consumed_and_other_keywords_forwarded` and 1 more | covered |
+
 ## Reviewer brief
 
 A panel of reviewer agents looked at an earlier state of this task: [review/panel.md](review/panel.md). It predates the wrong-version grid and the strengthened tests.

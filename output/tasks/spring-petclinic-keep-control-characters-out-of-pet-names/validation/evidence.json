@@ -773,5 +773,110 @@
       },
       "existing_suite_run_against_survivors": true
     }
-  }
+  },
+  "requirement_map": [
+    {
+      "n": 1,
+      "text": "For both pet creation and editing, reject a nonblank name containing any Unicode control character in the inclusive ranges U+0000\u2013U+001F or U+007F\u2013U+009F. These ranges cover the standard C0 and C1 controls, including tabs and line breaks. Examine the submitted name without trimming or normalizing it, regardless of where the control occurs.",
+      "versions": 13,
+      "caught": 13,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "org.springframework.samples.petclinic.owner.PetNameControlFormTests::creationAndEditingRejectControlsWithoutSaving",
+        "org.springframework.samples.petclinic.owner.PetNameControlFormTests::duplicateAndControlErrorsAppearInOrderForBothForms",
+        "org.springframework.samples.petclinic.owner.PetNameControlFormTests::otherFieldErrorsRemainWithControlErrorOnBothForms",
+        "org.springframework.samples.petclinic.owner.PetNameControlLengthTests::nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[10]",
+        "org.springframework.samples.petclinic.owner.PetNameControlLengthTests::nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[11]",
+        "org.springframework.samples.petclinic.owner.PetNameControlLengthTests::nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[12]",
+        "org.springframework.samples.petclinic.owner.PetNameControlLengthTests::nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[13]",
+        "org.springframework.samples.petclinic.owner.PetNameControlLengthTests::nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[14]",
+        "org.springframework.samples.petclinic.owner.PetNameControlLengthTests::nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[15]",
+        "org.springframework.samples.petclinic.owner.PetNameControlLengthTests::nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[16]",
+        "org.springframework.samples.petclinic.owner.PetNameControlLengthTests::nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[5]",
+        "org.springframework.samples.petclinic.owner.PetNameControlLengthTests::nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[6]",
+        "org.springframework.samples.petclinic.owner.PetNameControlLengthTests::nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[9]",
+        "org.springframework.samples.petclinic.owner.PetNameControlValidatorTests::everyC0AndC1ControlIsRejectedAtEveryPosition()[100]",
+        "org.springframework.samples.petclinic.owner.PetNameControlValidatorTests::everyC0AndC1ControlIsRejectedAtEveryPosition()[103]",
+        "org.springframework.samples.petclinic.owner.PetNameControlValidatorTests::everyC0AndC1ControlIsRejectedAtEveryPosition()[106]",
+        "org.springframework.samples.petclinic.owner.PetNameControlValidatorTests::everyC0AndC1ControlIsRejectedAtEveryPosition()[109]",
+        "org.springframework.samples.petclinic.owner.PetNameControlValidatorTests::everyC0AndC1ControlIsRejectedAtEveryPosition()[10]",
+        "org.springframework.samples.petclinic.owner.PetNameControlValidatorTests::everyC0AndC1ControlIsRejectedAtEveryPosition()[193]",
+        "org.springframework.samples.petclinic.owner.PetNameControlValidatorTests::everyC0AndC1ControlIsRejectedAtEveryPosition()[194]",
+        "org.springframework.samples.petclinic.owner.PetNameControlValidatorTests::everyC0AndC1ControlIsRejectedAtEveryPosition()[195]"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 2,
+      "text": "Report one `name` field error with code `petNameControl` and default message `Pet name must not contain control characters`, even if the name contains several control characters. An invalid submission returns HTTP 200 and the pet form; it must not be saved.",
+      "versions": 2,
+      "caught": 2,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "org.springframework.samples.petclinic.owner.PetNameControlFormTests::creationAndEditingRejectControlsWithoutSaving",
+        "org.springframework.samples.petclinic.owner.PetNameControlFormTests::duplicateAndControlErrorsAppearInOrderForBothForms",
+        "org.springframework.samples.petclinic.owner.PetNameControlFormTests::otherFieldErrorsRemainWithControlErrorOnBothForms",
+        "org.springframework.samples.petclinic.owner.PetNameControlLengthTests::nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[10]",
+        "org.springframework.samples.petclinic.owner.PetNameControlLengthTests::nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[11]",
+        "org.springframework.samples.petclinic.owner.PetNameControlLengthTests::nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[12]",
+        "org.springframework.samples.petclinic.owner.PetNameControlLengthTests::nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[13]"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 3,
+      "text": "Unchanged: a null, empty, or whitespace-only name gets the existing `required` error instead of the new error, including when its whitespace contains a control character. Use the existing `StringUtils.hasText` definition of blank.",
+      "versions": 1,
+      "caught": 1,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "org.springframework.samples.petclinic.owner.PetNameControlFormTests::blankAndOverlongNamesKeepExistingErrorsAndAreNotSavedOnBothForms",
+        "org.springframework.samples.petclinic.owner.PetNameControlValidatorTests::blankNamesUseRequiredInsteadOfControl"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 4,
+      "text": "Unchanged: a name longer than 30 UTF-16 code units gets the existing `size` error instead of the new error, even if it also contains a control character. The existing limit of 30 is retained for compatibility; exactly 30 is within the limit.",
+      "versions": 2,
+      "caught": 2,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "org.springframework.samples.petclinic.owner.PetNameControlFormTests::blankAndOverlongNamesKeepExistingErrorsAndAreNotSavedOnBothForms",
+        "org.springframework.samples.petclinic.owner.PetNameControlLengthTests::nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[29]",
+        "org.springframework.samples.petclinic.owner.PetNameControlValidatorTests::charactersOutsideTheControlRangesRemainEligible",
+        "org.springframework.samples.petclinic.owner.PetNameControlValidatorTests::overThirtyUtf16UnitsUsesSizeBeforeControl"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 5,
+      "text": "Names without characters in the specified control ranges are not rejected by this rule. In particular, ordinary spaces, punctuation, accented letters and supplementary Unicode characters remain eligible; preserve the original name rather than trimming or changing it.",
+      "versions": 1,
+      "caught": 1,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "org.springframework.samples.petclinic.owner.PetNameControlValidatorTests::charactersOutsideTheControlRangesRemainEligible"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 6,
+      "text": "Existing type, birth-date and duplicate-name checks still run independently. If another field is invalid, retain its existing errors alongside the new name error. If the submitted name also matches another pet under the existing duplicate-name check, retain both the new error and the existing `duplicate` name error, in that order.",
+      "versions": 1,
+      "caught": 1,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "org.springframework.samples.petclinic.owner.PetNameControlFormTests::otherFieldErrorsRemainWithControlErrorOnBothForms",
+        "org.springframework.samples.petclinic.owner.PetNameControlValidatorTests::otherFieldErrorsRemainAlongsideControlError"
+      ],
+      "status": "covered"
+    }
+  ]
 }

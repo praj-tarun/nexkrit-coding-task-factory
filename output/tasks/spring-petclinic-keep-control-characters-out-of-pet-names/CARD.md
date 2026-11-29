@@ -85,6 +85,19 @@ The wrong behaviours the models wrote, in the ticket's words:
 | A nonblank sixteen-unit name containing a control character is accepted. | 1 | caught by `nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[15]` |
 | A nonblank seventeen-unit name containing a control character is accepted. | 1 | caught by `nonblankNamesWithControlsAreRejectedAtEveryPermittedLength()[16]` |
 
+## Requirements and the tests shown to check them
+
+From the wrong-version grid: each model-written wrong version was told which requirement to break, and the tests that failed against it are the tests shown to check that requirement. **6 of 6** requirements covered.
+
+| # | Requirement | Wrong versions aimed at it | Caught by | Status |
+|---|---|---|---|---|
+| 1 | For both pet creation and editing, reject a nonblank name containing any Unicode control character in the inc… | 13 of 13 caught | `creationAndEditingRejectControlsWithoutSaving` and 20 more | covered |
+| 2 | Report one `name` field error with code `petNameControl` and default message `Pet name must not contain contr… | 2 of 2 caught | `creationAndEditingRejectControlsWithoutSaving` and 6 more | covered |
+| 3 | Unchanged: a null, empty, or whitespace-only name gets the existing `required` error instead of the new error… | 1 of 1 caught | `blankAndOverlongNamesKeepExistingErrorsAndAreNotSavedOnBoth…` and 1 more | covered |
+| 4 | Unchanged: a name longer than 30 UTF-16 code units gets the existing `size` error instead of the new error, e… | 2 of 2 caught | `blankAndOverlongNamesKeepExistingErrorsAndAreNotSavedOnBoth…` and 3 more | covered |
+| 5 | Names without characters in the specified control ranges are not rejected by this rule. In particular, ordina… | 1 of 1 caught | `charactersOutsideTheControlRangesRemainEligible` | covered |
+| 6 | Existing type, birth-date and duplicate-name checks still run independently. If another field is invalid, ret… | 1 of 1 caught | `otherFieldErrorsRemainWithControlErrorOnBothForms` and 1 more | covered |
+
 ## Re-run the evidence
 
 No model key is needed to repeat the three-state check:

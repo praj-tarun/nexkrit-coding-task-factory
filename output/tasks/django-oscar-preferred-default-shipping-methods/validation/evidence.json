@@ -847,5 +847,126 @@
       },
       "existing_suite_run_against_survivors": false
     }
-  }
+  },
+  "requirement_map": [
+    {
+      "n": 1,
+      "text": "When preferences are supplied, return the available method matching the earliest preference in the list. A match is exact and case-sensitive against the method's `code`; do not trim or otherwise normalize either string.",
+      "versions": 5,
+      "caught": 5,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.integration.shipping.test_preferred_default_regressions::test_four_preferences_choose_earliest_matching_code",
+        "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[delivery]",
+        "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[express]",
+        "tests.integration.shipping.test_preferred_defaults::test_earliest_matching_preference_wins_over_available_order",
+        "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[preferences4]"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 2,
+      "text": "If multiple available methods have the same matching code, return the first such method in the existing available-method order. Repeated preferences are allowed and have no additional effect.",
+      "versions": 1,
+      "caught": 1,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.integration.shipping.test_preferred_defaults::test_duplicate_method_codes_choose_first_available_and_repeated_preferences"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 3,
+      "text": "If the preference list is empty, or none of its codes matches, return the first available method in the existing order. An omitted preference or `None` has the same effect.",
+      "versions": 2,
+      "caught": 2,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.integration.shipping.test_preferred_default_regressions::test_five_unmatched_preferences_fall_back_to_first_available",
+        "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[delivery]",
+        "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[express]",
+        "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[None]",
+        "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[preferences1]"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 4,
+      "text": "Preferences must be a list or tuple of at most 5 strings, each containing 1 to 128 characters inclusive. Count Python string characters as-is, including whitespace; whitespace-only strings are valid but match only the identical code. Any other value, including an empty string element or a list with 6 entries, raises `ValueError` with the exact message `Invalid shipping method preferences.` Validate the entire list before looking up available methods, so this error wins even when no methods are available or an earlier preference would match.",
+      "versions": 9,
+      "caught": 9,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences0]",
+        "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences1]",
+        "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences2]",
+        "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences3]",
+        "tests.integration.shipping.test_preferred_default_regressions::test_five_unmatched_preferences_fall_back_to_first_available",
+        "tests.integration.shipping.test_preferred_default_regressions::test_list_subclass_is_a_valid_preference_list",
+        "tests.integration.shipping.test_preferred_default_regressions::test_string_subclass_is_a_valid_matching_preference",
+        "tests.integration.shipping.test_preferred_defaults::test_duplicate_method_codes_choose_first_available_and_repeated_preferences",
+        "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[preferences2]",
+        "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-code1]",
+        "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-code2]",
+        "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-x]",
+        "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-code1]",
+        "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-code2]",
+        "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-x]"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 5,
+      "text": "Select from the methods returned for the basket and address, after existing shipping offers have been applied. Return the selected method itself, including any discount wrapper; a preference must not make an unavailable method available or change its charge.",
+      "versions": 1,
+      "caught": 1,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.integration.shipping.test_preferred_defaults::test_selected_method_includes_shipping_offer_discount"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 6,
+      "text": "Unchanged: if shipping is not required, the only candidate is the no-shipping-required method, regardless of other preferences.",
+      "versions": 0,
+      "caught": 0,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [],
+      "status": "no evidence"
+    },
+    {
+      "n": 7,
+      "text": "Unchanged: when the available-method list is empty and preferences are valid, raise `django.core.exceptions.ImproperlyConfigured` with the existing message `You need to define some shipping methods`.",
+      "versions": 1,
+      "caught": 1,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.integration.shipping.test_preferred_defaults::test_no_available_methods_raises_existing_error_with_valid_preferences[None]",
+        "tests.integration.shipping.test_preferred_defaults::test_no_available_methods_raises_existing_error_with_valid_preferences[preferences1]",
+        "tests.integration.shipping.test_preferred_defaults::test_no_available_methods_raises_existing_error_with_valid_preferences[preferences2]"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 8,
+      "text": "The preference argument is consumed by default-method selection and is not passed to the available-method lookup. Other existing keyword arguments continue to be forwarded unchanged.",
+      "versions": 1,
+      "caught": 1,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.integration.shipping.test_preferred_defaults::test_preferences_are_consumed_and_other_keywords_forwarded",
+        "tests.integration.shipping.test_preferred_defaults::test_selection_uses_address_filtered_methods_and_preserves_charge"
+      ],
+      "status": "covered"
+    }
+  ]
 }

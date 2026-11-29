@@ -791,5 +791,117 @@
       },
       "existing_suite_run_against_survivors": true
     }
-  }
+  },
+  "requirement_map": [
+    {
+      "n": 1,
+      "text": "When an HTTP POST, PUT or PATCH request asks for a minimal response and the route sends status 200 or 201 through `res.send`, return the same status with an empty body instead of the supplied body. These methods represent writes; the two eligible statuses are the usual successful response and creation response. This also applies when `res.json`, `res.jsonp` or `res.sendStatus` reaches `res.send`.",
+      "versions": 2,
+      "caught": 2,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "suppresses a PATCH representation of 100000 bytes::Prefer minimal response regression cases suppresses a PATCH representation of 100000 bytes",
+        "suppresses a PATCH representation of 10001 bytes::Prefer minimal response regression cases suppresses a PATCH representation of 10001 bytes",
+        "suppresses res.send for PATCH status 200::Prefer minimal responses suppresses res.send for PATCH status 200",
+        "suppresses res.send for PATCH status 201::Prefer minimal responses suppresses res.send for PATCH status 201"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 2,
+      "text": "Interpret `Prefer` as comma-separated members. Trim only ASCII spaces and horizontal tabs from each member's ends; a member asks for minimal only if the entire trimmed member equals `return=minimal`, ignoring ASCII letter case. Empty members, parameters, quoted values, internal whitespace and other malformed or unknown members do not match. Multiple matching members have the same effect as one.",
+      "versions": 5,
+      "caught": 5,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "does not match malformed or partial member: return=minimal extra::Prefer minimal responses does not match malformed or partial member: return=minimal extra",
+        "does not match malformed or partial member: return=minimal; return=representation::Prefer minimal responses does not match malformed or partial member: return=minimal; return=representation",
+        "does not match malformed or partial member: return=minimal;foo=bar::Prefer minimal responses does not match malformed or partial member: return=minimal;foo=bar",
+        "does not match malformed or partial member: return=minimalx::Prefer minimal responses does not match malformed or partial member: return=minimalx",
+        "does not trim a vertical tab from a minimal member: \"\\u000breturn=minimal\"::Prefer minimal response regression cases does not trim a vertical tab from a minimal member: \"\\u000breturn=minimal\"",
+        "does not trim a vertical tab from a minimal member: \"return=minimal\\u000b\"::Prefer minimal response regression cases does not trim a vertical tab from a minimal member: \"return=minimal\\u000b\"",
+        "matches complete ASCII-case-insensitive trimmed comma member: \" ReTuRn=MiNiMaL\\t\"::Prefer minimal responses matches complete ASCII-case-insensitive trimmed comma member: \" ReTuRn=MiNiMaL\\t\"",
+        "matches only the entire minimal member, not \"return=minimal;foo\"::Prefer minimal response regression cases matches only the entire minimal member, not \"return=minimal;foo\"",
+        "matches only the entire minimal member, not \"return=minimal\\textra\"::Prefer minimal response regression cases matches only the entire minimal member, not \"return=minimal\\textra\""
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 3,
+      "text": "If any trimmed member equals `return=representation`, ignoring ASCII letter case, it takes precedence over `return=minimal`: leave the response unchanged. Otherwise an unknown member alongside a matching minimal member does not prevent the minimal response.",
+      "versions": 5,
+      "caught": 5,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "applies minimal alongside the unknown respond-async member::Prefer minimal response regression cases applies minimal alongside the unknown respond-async member",
+        "does not give a partial representation member precedence: return =representation::Prefer minimal responses does not give a partial representation member precedence: return =representation",
+        "does not give a partial representation member precedence: return=\"representation\"::Prefer minimal responses does not give a partial representation member precedence: return=\"representation\"",
+        "does not give a partial representation member precedence: return=representation;foo=bar::Prefer minimal responses does not give a partial representation member precedence: return=representation;foo=bar",
+        "does not give a partial representation member precedence: return=representationx::Prefer minimal responses does not give a partial representation member precedence: return=representationx",
+        "does not give a representation member with tab and extra text precedence::Prefer minimal response regression cases does not give a representation member with tab and extra text precedence",
+        "gives representation precedence after two empty members::Prefer minimal response regression cases gives representation precedence after two empty members",
+        "gives representation precedence over minimal:  return=representation , return=minimal::Prefer minimal responses gives representation precedence over minimal:  return=representation , return=minimal",
+        "gives representation precedence over minimal: return=minimal, RETURN=REPRESENTATION::Prefer minimal responses gives representation precedence over minimal: return=minimal, RETURN=REPRESENTATION"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 4,
+      "text": "For an applied minimal response, set `Preference-Applied` to exactly `return=minimal`, replacing any value already set by the route. Remove `Content-Type` and `Transfer-Encoding`, and set `Content-Length` to `0` (zero bytes). Preserve all other response headers, including an existing or normally generated `ETag` and `Location`; the ETag describes the representation the route would otherwise have sent.",
+      "versions": 4,
+      "caught": 4,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "preserves Cache-Control and Set-Cookie on an applied minimal response::Prefer minimal response regression cases preserves Cache-Control and Set-Cookie on an applied minimal response",
+        "preserves a route-provided ETag and removes transfer encoding::Prefer minimal responses preserves a route-provided ETag and removes transfer encoding",
+        "replaces Preference-Applied and preserves representation ETag, Location and other headers::Prefer minimal responses replaces Preference-Applied and preserves representation ETag, Location and other headers",
+        "suppresses a PATCH representation of 100000 bytes::Prefer minimal response regression cases suppresses a PATCH representation of 100000 bytes",
+        "suppresses a PATCH representation of 10001 bytes::Prefer minimal response regression cases suppresses a PATCH representation of 10001 bytes"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 5,
+      "text": "The minimal response rule applies even if the supplied body is empty, null or undefined; it still sets `Preference-Applied` and the zero-byte length. Normal body serialization and its errors occur before suppression, so a serialization error is not converted into a successful minimal response.",
+      "versions": 1,
+      "caught": 1,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "applies minimal to omitted body::Prefer minimal responses applies minimal to omitted body",
+        "applies minimal to undefined body::Prefer minimal responses applies minimal to undefined body"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 6,
+      "text": "Unchanged: without a matching minimal member, or with an absent or empty `Prefer` header, `res.send` retains its existing behavior and does not add `Preference-Applied`. A header already set by the route is not removed.",
+      "versions": 1,
+      "caught": 1,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "leaves ordinary responses and route Preference-Applied intact for Prefer \"\"::Prefer minimal responses leaves ordinary responses and route Preference-Applied intact for Prefer \"\"",
+        "leaves ordinary responses and route Preference-Applied intact for Prefer null::Prefer minimal responses leaves ordinary responses and route Preference-Applied intact for Prefer null"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 7,
+      "text": "Unchanged: requests using other methods and responses with statuses other than 200 or 201 retain existing `res.send` behavior, including existing freshness and bodyless-status handling, even when `Prefer` requests minimal. In particular, errors and redirects are not suppressed by this feature.",
+      "versions": 2,
+      "caught": 2,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "leaves status 202 response unchanged::Prefer minimal responses leaves status 202 response unchanged",
+        "leaves status 203 unchanged despite a minimal preference::Prefer minimal response regression cases leaves status 203 unchanged despite a minimal preference"
+      ],
+      "status": "covered"
+    }
+  ]
 }

@@ -86,6 +86,20 @@ The wrong behaviours the models wrote, in the ticket's words:
 | A too-long update submission with an empty title shows the title error instead of the body limit message. | 2 | caught by `test_too_long_body_flashes_limit_message_even_with_empty_title[/1/upd…` |
 | An empty update body with a nonempty title consisting of spaces is rejected instead of accepted. | 4 | caught by `test_empty_update_body_with_space_only_title_retains_existing_success…` |
 
+## Requirements and the tests shown to check them
+
+From the wrong-version grid: each model-written wrong version was told which requirement to break, and the tests that failed against it are the tests shown to check that requirement. **6 of 7** requirements covered, 1 no evidence.
+
+| # | Requirement | Wrong versions aimed at it | Caught by | Status |
+|---|---|---|---|---|
+| 1 | A body may contain at most 5,000 Unicode characters. A body of exactly 5,000 characters is accepted; a body o… | 6 of 6 caught | `test_create_accepts_body_of_exactly_5000_characters` and 12 more | covered |
+| 2 | On POST to create or update, a body exceeding the limit must not be saved. Render the relevant form with HTTP… | 4 of 4 caught | `test_create_rejects_5001_unicode_characters` and 11 more | covered |
+| 3 | When a too-long create submission is rejected, the submitted title and body remain visible in the form; when… | 2 of 2 caught | `test_create_rejection_keeps_submitted_title_and_body_visible` and 1 more | covered |
+| 4 | An empty body is valid, both on create and update. | 2 of 2 caught | `test_empty_body_is_valid_on_create_and_update` and 1 more | covered |
+| 5 | Character counting is based on Unicode characters, not UTF-8 bytes: 5,000 instances of `é` are accepted and 5… | 3 of 3 caught | `test_create_counts_unicode_characters_not_utf8_bytes` and 2 more | covered |
+| 6 | Rejection must leave an existing post unchanged on update and must not create a post on create. | none | - | **no evidence** |
+| 7 | Accepted create and update submissions retain their existing success behavior: save the post and redirect to… | 3 of 3 caught | `test_create_accepts_body_of_exactly_5000_characters` and 8 more | covered |
+
 ## Statements by the model roles
 
 Recorded as the roles wrote them; not verified.

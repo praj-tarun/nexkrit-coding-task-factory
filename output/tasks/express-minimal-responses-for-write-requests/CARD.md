@@ -88,6 +88,20 @@ The wrong behaviours the models wrote, in the ticket's words:
 | A PATCH request with a minimal preference and a response body longer than 10000 bytes receives the representation instead of an empty body. | 1 | caught by `Prefer minimal response regression cases suppresses a PATCH represent…` |
 | A return=representation member followed by a tab and extra text incorrectly takes precedence over return=minimal. | 3 | caught by `Prefer minimal response regression cases does not give a representati…` |
 
+## Requirements and the tests shown to check them
+
+From the wrong-version grid: each model-written wrong version was told which requirement to break, and the tests that failed against it are the tests shown to check that requirement. **7 of 7** requirements covered.
+
+| # | Requirement | Wrong versions aimed at it | Caught by | Status |
+|---|---|---|---|---|
+| 1 | When an HTTP POST, PUT or PATCH request asks for a minimal response and the route sends status 200 or 201 thr… | 2 of 2 caught | `Prefer minimal response regression cases suppresses a PATCH…` and 3 more | covered |
+| 2 | Interpret `Prefer` as comma-separated members. Trim only ASCII spaces and horizontal tabs from each member's… | 5 of 5 caught | `Prefer minimal responses does not match malformed or partia…` and 8 more | covered |
+| 3 | If any trimmed member equals `return=representation`, ignoring ASCII letter case, it takes precedence over `r… | 5 of 5 caught | `Prefer minimal response regression cases applies minimal al…` and 8 more | covered |
+| 4 | For an applied minimal response, set `Preference-Applied` to exactly `return=minimal`, replacing any value al… | 4 of 4 caught | `Prefer minimal response regression cases preserves Cache-Co…` and 4 more | covered |
+| 5 | The minimal response rule applies even if the supplied body is empty, null or undefined; it still sets `Prefe… | 1 of 1 caught | `Prefer minimal responses applies minimal to omitted body` and 1 more | covered |
+| 6 | Unchanged: without a matching minimal member, or with an absent or empty `Prefer` header, `res.send` retains… | 1 of 1 caught | `Prefer minimal responses leaves ordinary responses and rout…` and 1 more | covered |
+| 7 | Unchanged: requests using other methods and responses with statuses other than 200 or 201 retain existing `re… | 2 of 2 caught | `Prefer minimal responses leaves status 202 response unchang…` and 1 more | covered |
+
 ## Re-run the evidence
 
 No model key is needed to repeat the three-state check:

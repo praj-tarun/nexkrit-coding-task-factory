@@ -89,6 +89,18 @@ The wrong behaviours the models wrote, in the ticket's words:
 | A saved visit with a null description on the submitted date is ignored instead of causing a conflict. | 2 | caught by `savedVisitWithNullDescriptionConflicts` |
 | A duplicate booking thirty days from today is accepted instead of rejected. | 1 | caught by `duplicateThirtyDaysFromTodayConflicts` |
 
+## Requirements and the tests shown to check them
+
+From the wrong-version grid: each model-written wrong version was told which requirement to break, and the tests that failed against it are the tests shown to check that requirement. **5 of 5** requirements covered.
+
+| # | Requirement | Wrong versions aimed at it | Caught by | Status |
+|---|---|---|---|---|
+| 1 | On submission of the existing new-visit form, reject a future visit date when the selected pet already has a… | 9 of 9 caught | `conflictingDateAndInvalidDescriptionBothProduceFieldErrors` and 8 more | covered |
+| 2 | A saved visit means a visit in the selected pet's `Pet.getVisits()` collection whose `getId()` is non-null. I… | 5 of 5 caught | `adjacentDatesDoNotConflict` and 7 more | covered |
+| 3 | For a conflict, add a `visit` field error on `date` with error code `duplicate.visitDate` and default message… | 3 of 3 caught | `conflictingDateAndInvalidDescriptionBothProduceFieldErrors` and 5 more | covered |
+| 4 | Check for a conflict only when the submitted date bound successfully, is non-null, and is strictly after `Loc… | 1 of 1 caught | `todayAndPastUseExistingDateValidationNotDuplicateValidation` and 2 more | covered |
+| 5 | If another field is invalid as well as the date conflicting, report both the existing field error and the dup… | 2 of 2 caught | `adjacentDatesDoNotConflict` and 7 more | covered |
+
 ## Re-run the evidence
 
 No model key is needed to repeat the three-state check:

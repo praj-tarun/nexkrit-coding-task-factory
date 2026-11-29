@@ -85,6 +85,19 @@ The wrong behaviours the models wrote, in the ticket's words:
 | An array-like object with a valid first element and length two produces JSONP instead of ordinary JSON. | 2 | caught by `res.jsonp strict callback additional cases does not treat an array-li…` |
 | When the strict setting is the number two, an invalid callback returns ordinary JSON instead of using existing callback handling. | 1 | caught by `res.jsonp strict callback additional cases uses legacy callback handl…` |
 
+## Requirements and the tests shown to check them
+
+From the wrong-version grid: each model-written wrong version was told which requirement to break, and the tests that failed against it are the tests shown to check that requirement. **5 of 6** requirements covered, 1 partly covered.
+
+| # | Requirement | Wrong versions aimed at it | Caught by | Status |
+|---|---|---|---|---|
+| 1 | Strict mode applies only when the app setting `jsonp strict callback` is exactly the boolean `true`; otherwis… | 2 of 2 caught | `res.jsonp strict callback is unset by default and only bool…` and 1 more | covered |
+| 2 | In strict mode, examine the value selected by the existing `jsonp callback name` setting from `req.query`, af… | 3 of 3 caught | `res.jsonp strict callback additional cases does not treat a…` and 2 more | covered |
+| 3 | A valid callback is a primitive string consisting of dot-separated ASCII identifier segments. Each segment mu… | 7 of 7 caught | `res.jsonp strict callback accepts only primitive dotted ASC…` and 5 more | covered |
+| 4 | For a valid callback, unchanged: return the existing JSONP representation, including its JavaScript content t… | 1 of 1 caught | `res.jsonp strict callback regressions preserves the JSONP s…` | covered |
+| 5 | For a missing callback, empty string, empty array, or any invalid value, including a boxed string, object, nu… | 5 of 6 caught | `res.jsonp strict callback examines only the first element o…` and 5 more | **partly covered** |
+| 6 | Unchanged: serialization and its errors retain their existing behavior, including when a callback is invalid;… | 1 of 1 caught | `res.jsonp strict callback propagates serialization errors e…` | covered |
+
 ## Re-run the evidence
 
 No model key is needed to repeat the three-state check:

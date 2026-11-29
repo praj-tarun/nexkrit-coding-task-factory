@@ -745,5 +745,124 @@
       },
       "existing_suite_run_against_survivors": true
     }
-  }
+  },
+  "requirement_map": [
+    {
+      "n": 1,
+      "text": "A body may contain at most 5,000 Unicode characters. A body of exactly 5,000 characters is accepted; a body of 5,001 or more is rejected.",
+      "versions": 6,
+      "caught": 6,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.test_post_body_limit::test_create_accepts_body_of_exactly_5000_characters",
+        "tests.test_post_body_limit::test_create_counts_unicode_characters_not_utf8_bytes",
+        "tests.test_post_body_limit::test_update_rejection_keeps_submitted_title_and_body_visible",
+        "tests.test_post_body_limit::test_update_rejects_5001_unicode_characters",
+        "tests.test_post_body_limit::test_update_rejects_body_of_5001_characters_and_preserves_existing_post",
+        "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/create]",
+        "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body0-/1/update]",
+        "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body0-/create]",
+        "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body1-/1/update]",
+        "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body1-/create]",
+        "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body2-/1/update]",
+        "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body2-/create]",
+        "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body3-/1/update]"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 2,
+      "text": "On POST to create or update, a body exceeding the limit must not be saved. Render the relevant form with HTTP 200 and show the flashed message `Body must be 5000 characters or fewer.`",
+      "versions": 4,
+      "caught": 4,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.test_post_body_limit::test_create_rejects_5001_unicode_characters",
+        "tests.test_post_body_limit::test_create_rejects_body_of_5001_characters_without_creating_post",
+        "tests.test_post_body_limit::test_update_rejects_5001_unicode_characters",
+        "tests.test_post_body_limit::test_update_rejects_body_of_5001_characters_and_preserves_existing_post",
+        "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body0-/1/update]",
+        "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body0-/create]",
+        "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body1-/1/update]",
+        "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body1-/create]",
+        "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body2-/1/update]",
+        "tests.test_post_body_limit_regressions::test_body_over_5000_characters_is_rejected_without_saving[body2-/create]",
+        "tests.test_post_body_limit_regressions::test_too_long_body_flashes_limit_message_even_with_empty_title[/1/update]",
+        "tests.test_post_body_limit_regressions::test_too_long_body_flashes_limit_message_even_with_empty_title[/create]"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 3,
+      "text": "When a too-long create submission is rejected, the submitted title and body remain visible in the form; when a too-long update is rejected, the submitted title and body remain visible in the form.",
+      "versions": 2,
+      "caught": 2,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.test_post_body_limit::test_create_rejection_keeps_submitted_title_and_body_visible",
+        "tests.test_post_body_limit::test_update_rejection_keeps_submitted_title_and_body_visible"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 4,
+      "text": "An empty body is valid, both on create and update.",
+      "versions": 2,
+      "caught": 2,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.test_post_body_limit::test_empty_body_is_valid_on_create_and_update",
+        "tests.test_post_body_limit_regressions::test_empty_update_body_with_space_only_title_retains_existing_success_behavior"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 5,
+      "text": "Character counting is based on Unicode characters, not UTF-8 bytes: 5,000 instances of `\u00e9` are accepted and 5,001 are rejected.",
+      "versions": 3,
+      "caught": 3,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.test_post_body_limit::test_create_counts_unicode_characters_not_utf8_bytes",
+        "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/1/update]",
+        "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/create]"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 6,
+      "text": "Rejection must leave an existing post unchanged on update and must not create a post on create.",
+      "versions": 0,
+      "caught": 0,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [],
+      "status": "no evidence"
+    },
+    {
+      "n": 7,
+      "text": "Accepted create and update submissions retain their existing success behavior: save the post and redirect to `/`.",
+      "versions": 3,
+      "caught": 3,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.test_post_body_limit::test_create_accepts_body_of_exactly_5000_characters",
+        "tests.test_post_body_limit::test_create_counts_unicode_characters_not_utf8_bytes",
+        "tests.test_post_body_limit::test_empty_body_is_valid_on_create_and_update",
+        "tests.test_post_body_limit::test_update_accepts_body_of_exactly_5000_characters",
+        "tests.test_post_body_limit::test_update_counts_unicode_characters_not_utf8_bytes",
+        "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/1/update]",
+        "tests.test_post_body_limit_regressions::test_5000_emoji_are_accepted_and_stored_as_characters[/create]",
+        "tests.test_post_body_limit_regressions::test_accepted_create_stores_entire_nonempty_body",
+        "tests.test_post_body_limit_regressions::test_empty_update_body_with_space_only_title_retains_existing_success_behavior"
+      ],
+      "status": "covered"
+    }
+  ]
 }
