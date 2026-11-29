@@ -17,6 +17,8 @@ import statistics
 import tomllib
 from pathlib import Path
 
+from .validation.requirements import requirement_map
+
 KIND_LABEL = {
     "partial": "Reference with one part of the change left out",
     "operator": "Reference with one small change to an added line",
@@ -234,6 +236,8 @@ def card(task: dict) -> str:
             lines += ["", "Mechanical changes that got past the tests:", ""]
             lines += [f"- `{_short(v['change'], 160)}`" for v in survivors]
 
+    lines += requirement_section(task["instruction"], grid)
+
     notes = rec.get("notes") or []
     if notes:
         lines += ["", "## Statements by the model roles", "",
@@ -252,6 +256,29 @@ def card(task: dict) -> str:
               f"`{env.get('base_image', r.get('image', '?'))}`, network `{env.get('network', 'none')}`. "
               f"New tests: `{_short(env.get('new_tests_command', ''), 160)}`. Whole suite: `{env.get('suite_command', '')}`.", ""]
     return "\n".join(lines)
+
+
+def requirement_section(instruction: str, grid: dict) -> list[str]:
+    rows = requirement_map(instruction, grid) if grid else []
+    if not rows:
+        return []
+    counts = {s: sum(r["status"] == s for r in rows) for s in ("covered", "partly covered", "gap", "no evidence")}
+    lines = ["", "## Requirements and the tests shown to check them", "",
+             "From the wrong-version grid: each model-written wrong version was told which requirement to break, and "
+             "the tests that failed against it are the tests shown to check that requirement. "
+             f"**{counts['covered']} of {len(rows)}** requirements covered"
+             + "".join(f", {n} {s}" for s, n in counts.items() if n and s != "covered") + ".", "",
+             "| # | Requirement | Wrong versions aimed at it | Caught by | Status |", "|---|---|---|---|---|"]
+    for r in rows:
+        aimed = f"{r['caught']} of {r['versions']} caught" if r["versions"] else "none"
+        if r["judged_unobservable"]:
+            aimed += f" ({r['judged_unobservable']} judged unobservable)"
+        tests = r["tests"]
+        caught_by = (f"`{_short(_test_name(tests[0]), 60)}`" + (f" and {len(tests) - 1} more" if len(tests) > 1 else "")
+                     if tests else "-")
+        status = r["status"] if r["status"] == "covered" else f"**{r['status']}**"
+        lines.append(f"| {r['n']} | {_cell(_short(r['text'], 110))} | {aimed} | {caught_by} | {status} |")
+    return lines
 
 
 # -- the gallery --------------------------------------------------------------------------------------
