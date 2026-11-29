@@ -8,8 +8,8 @@
       "expected": "pass",
       "actual": "pass",
       "exit_code": 0,
-      "duration_s": 5.9,
-      "log_tail": "2 run(s) of the untouched suite, recorded 2026-11-22T17:21:45Z for this image; stored result reused. 1282 tests pass in every run and form the regression set; 0 pass in some runs only and 0 in none (both left out). Exit code and counts are those of the last run.",
+      "duration_s": 3.8,
+      "log_tail": "2 run(s) of the untouched suite, recorded 2026-11-29T16:31:15Z for this image; stored result reused. 1282 tests pass in every run and form the regression set; 0 pass in some runs only and 0 in none (both left out). Exit code and counts are those of the last run.",
       "counts": {
         "passed": 1282,
         "failed": 0,
@@ -24,7 +24,7 @@
       "expected": "pass",
       "actual": "pass",
       "exit_code": 0,
-      "duration_s": 2.72,
+      "duration_s": 1.67,
       "log_tail": "\n",
       "counts": {
         "passed": 1347,
@@ -40,8 +40,8 @@
       "expected": "fail",
       "actual": "fail",
       "exit_code": 30,
-      "duration_s": 0.51,
-      "log_tail": "",
+      "duration_s": 0.85,
+      "log_tail": "\n\n",
       "counts": {
         "passed": 35,
         "failed": 30,
@@ -135,6 +135,9 @@
     "regressions_not_confirmed": [],
     "baseline_not_passing": [],
     "baseline_flaky": [],
+    "new_flaky_without_feature": [],
+    "removed_runs": 3,
+    "passes_against_stub": null,
     "ok": true,
     "problems": [],
     "warnings": [
@@ -143,7 +146,7 @@
   },
   "environment": {
     "image": "tf-env-express:43fca52d28a4-b526604f",
-    "image_id": "sha256:6ae02cc84b6d3bb9ea66a22fb2d088b27a5cbd6d3d2d667ce7958ffeff203b51",
+    "image_id": "sha256:163b990a0ccd2aa262bc85992fbfc06ff19979f0150d0b0cf9a2da10f7afb30c",
     "base_image": "node:22-slim",
     "network": "none",
     "suite_command": "ln -sfn /opt/deps/node_modules node_modules && node_modules/.bin/mocha --require test/support/env --reporter mocha-junit-reporter --reporter-options mochaFile=.tf/junit.xml --check-leaks test/ test/acceptance/",
@@ -151,6 +154,8 @@
     "baseline_reused": true,
     "solution_only_suite_run": false,
     "tests_diff_changes_beyond_new_tests": [],
+    "feature_removed_runs": 3,
+    "stub_control": "the reference changes no Python file; the stub is only built for Python so far",
     "suite_rerun_to_confirm_regressions": false
   },
   "wrong_versions": {

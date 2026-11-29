@@ -1,6 +1,6 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-29 08:30 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-11-29 17:23 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
@@ -49,7 +49,7 @@ Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
 
 ## Roadmap
 
-13 of 22 milestones done.
+14 of 22 milestones done.
 
 | By | Milestone | State | Note |
 |---|---|---|---|
@@ -64,7 +64,7 @@ Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
 | 24 Nov | A task on django-oscar, the main repository, accepted under the full gate | ✅ done | 22 Nov: 37 of 37 wrong versions caught after one strengthening round |
 | 22 Nov | Progress dashboard, rebuilt after every run | ✅ done |  |
 | 28 Nov | Six to eight accepted tasks across the repositories | ✅ done | eight on 23 Nov, on all four repositories |
-| 26 Nov | Stub control, and reruns of the tests-only state | ⬜ to do |  |
+| 26 Nov | Stub control, and reruns of the tests-only state | ✅ done | 29 Nov: stub control for Python, state 3 run three times; six of the eight tasks re-checked and still valid; the two django-oscar re-checks wait on an image build the local network kept timing out on |
 | 28 Nov | Evidence card per task, and a task gallery | ✅ done | 24 Nov: CARD.md in each task folder, GALLERY.md at the top |
 | 29 Nov | Interface section with a requirement-to-test map in each task | ⬜ to do |  |
 | 30 Nov | Reviewer panel inside the pipeline, on a different model family | ⬜ to do | needs a key for a second model vendor |
