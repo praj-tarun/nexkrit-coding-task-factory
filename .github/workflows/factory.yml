@@ -97,7 +97,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           task-factory dashboard || true
-          git add -A output ledger demo DASHBOARD.md GALLERY.md
+          git add -A output ledger DASHBOARD.md GALLERY.md
+          if [ -d demo ]; then git add -A demo; fi  # only a demo run makes it, and git add fails on a missing path
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
           used="with $MODEL"; [ "$COMMAND" = validate ] && used="(no model)"
           git commit -q -m "Factory run: $COMMAND on $RECIPE $used (run $GITHUB_RUN_NUMBER)"
