@@ -90,6 +90,10 @@ task-factory demo --model gpt-6.1-terra --record
 task-factory demo --replay
 ```
 
+With no key on your machine, make the recording on GitHub's servers instead: run the **Task factory**
+workflow with the `demo` command (see below). It commits `demo/<repository>/` and the spend to the ledger,
+and `task-factory demo --replay` then works on any clone.
+
 A replay feeds the recorded replies back in the order they were made. If the code or the recipe changes after
 a recording, the replay runs out of replies or the agents' edits stop matching, and the candidate is rejected
 as a bad model reply would be; record it again.
@@ -103,7 +107,8 @@ Long runs do not need a developer machine. In the repository's **Actions** tab c
 **Run workflow**, then pick `generate` or `harden`, the repository, the model and the spending cap. The run
 builds the environment, generates and checks, and commits `output/` and the ledger back; transcripts are kept
 as a downloadable artifact for 14 days. It needs one repository secret, `OPENAI_API_KEY`. A third command,
-`validate`, checks existing tasks again under the current checker; it makes no model call and needs no key. Pull before working
+`validate`, checks existing tasks again under the current checker; it makes no model call and needs no key.
+A fourth, `demo`, records one candidate for `task-factory demo --replay` and commits the recording. Pull before working
 locally afterwards. A second workflow, **CI**, runs the factory's own tests on every push.
 
 Run the factory's own tests. The container tests are skipped when docker or the `flaskr` image is missing.
