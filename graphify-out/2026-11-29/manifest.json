@@ -210,10 +210,10 @@
     "semantic_hash": "e86bb647b4eaf77d873e96e7a189b8ed"
   },
   "src/task_factory/cli.py": {
-    "mtime": 1795602200.0155084,
-    "seen": 1795936436.423866,
-    "ast_hash": "80ac747da9b702805ba83e25269ef684",
-    "semantic_hash": "80ac747da9b702805ba83e25269ef684"
+    "mtime": 1795940531.6928198,
+    "seen": 1795941014.10613,
+    "ast_hash": "3a58321bab27c7e4becafc181447a7d0",
+    "semantic_hash": ""
   },
   "src/task_factory/config.py": {
     "mtime": 1795602200.0155737,
@@ -426,10 +426,10 @@
     "semantic_hash": "64cd9b97490dfdda46d688326c44fe8d"
   },
   "tests/test_pipeline.py": {
-    "mtime": 1795602200.0194242,
-    "seen": 1795936436.423884,
-    "ast_hash": "5540f2ce526891d3820c8c4012100c48",
-    "semantic_hash": "5540f2ce526891d3820c8c4012100c48"
+    "mtime": 1795940578.414083,
+    "seen": 1795941014.1061518,
+    "ast_hash": "b1c634c5d650cdcee655618e0bf918fd",
+    "semantic_hash": ""
   },
   "tests/test_wrong_versions.py": {
     "mtime": 1795602200.0195224,
@@ -480,22 +480,22 @@
     "semantic_hash": "5c706c4bb3c324697a55c4eff7dacb19"
   },
   "DASHBOARD.md": {
-    "mtime": 1795602199.9982393,
-    "seen": 1795936436.423888,
-    "ast_hash": "64df72b077f1b4520783322f951f6a75",
-    "semantic_hash": "64df72b077f1b4520783322f951f6a75"
+    "mtime": 1795941011.452467,
+    "seen": 1795941014.1061592,
+    "ast_hash": "9a909a4f741e7933ed7b58d501cc4ed0",
+    "semantic_hash": ""
   },
   "GALLERY.md": {
-    "mtime": 1795602199.9983323,
-    "seen": 1795936436.423889,
+    "mtime": 1795941011.4465227,
+    "seen": 1795941014.1061592,
     "ast_hash": "b707b07d26753ff42efa1041e217ab32",
     "semantic_hash": "b707b07d26753ff42efa1041e217ab32"
   },
   "README.md": {
-    "mtime": 1795602199.998459,
-    "seen": 1795936436.423889,
-    "ast_hash": "f7acc212b472824f65abe70d7e49edd6",
-    "semantic_hash": "f7acc212b472824f65abe70d7e49edd6"
+    "mtime": 1795940734.3478804,
+    "seen": 1795941014.1061602,
+    "ast_hash": "00ee1437449d3e60f873f7227963e1d0",
+    "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
     "mtime": 1795602199.998762,
@@ -528,10 +528,10 @@
     "semantic_hash": "3002a64ed8d3e8f7dc7636e214c33d03"
   },
   "docs/STATUS.md": {
-    "mtime": 1795602199.9996822,
-    "seen": 1795936436.423894,
-    "ast_hash": "0034756e186b34b383a8a27a28dc6f95",
-    "semantic_hash": "0034756e186b34b383a8a27a28dc6f95"
+    "mtime": 1795939209.644697,
+    "seen": 1795941014.106164,
+    "ast_hash": "d9ae0166fecbd3b305c4572607e46804",
+    "semantic_hash": ""
   },
   "docs/SWE_BENCH.md": {
     "mtime": 1795602199.9998934,
@@ -636,8 +636,8 @@
     "semantic_hash": "44b200f302099709eaec132944d3d477"
   },
   "output/tasks/django-oscar-accept-labelled-voucher-codes/CARD.md": {
-    "mtime": 1795602200.0070188,
-    "seen": 1795936436.423903,
+    "mtime": 1795941011.4439487,
+    "seen": 1795941014.106174,
     "ast_hash": "6b520231e9c6f3a1f8304ebc473100fe",
     "semantic_hash": "6b520231e9c6f3a1f8304ebc473100fe"
   },
@@ -648,8 +648,8 @@
     "semantic_hash": "034dd904c1c5de446a3c87b4403aa2cb"
   },
   "output/tasks/django-oscar-preferred-default-shipping-methods/CARD.md": {
-    "mtime": 1795602200.007949,
-    "seen": 1795936436.423904,
+    "mtime": 1795941011.444248,
+    "seen": 1795941014.106176,
     "ast_hash": "b0feb4d8696ce75fad888e88be8bd551",
     "semantic_hash": "b0feb4d8696ce75fad888e88be8bd551"
   },
@@ -666,8 +666,8 @@
     "semantic_hash": "779919314f46365f4e79b58be270d4b2"
   },
   "output/tasks/express-minimal-responses-for-write-requests/CARD.md": {
-    "mtime": 1795602200.0090826,
-    "seen": 1795936436.423906,
+    "mtime": 1795941011.4445403,
+    "seen": 1795941014.106178,
     "ast_hash": "ab3b64c6837c184a43ea0178f10fc69a",
     "semantic_hash": "ab3b64c6837c184a43ea0178f10fc69a"
   },
@@ -678,8 +678,8 @@
     "semantic_hash": "88c9de76fe06b37bec1f6f0658a4f880"
   },
   "output/tasks/express-opt-in-json-hijacking-prefix/CARD.md": {
-    "mtime": 1795602200.009976,
-    "seen": 1795936436.423907,
+    "mtime": 1795941011.4447906,
+    "seen": 1795941014.106179,
     "ast_hash": "c177c8f90755c3497e7c4e98ea363386",
     "semantic_hash": "c177c8f90755c3497e7c4e98ea363386"
   },
@@ -690,8 +690,8 @@
     "semantic_hash": "c33d3d6432c4bdacd50ecc73d88741d0"
   },
   "output/tasks/express-strict-jsonp-callback-names/CARD.md": {
-    "mtime": 1795602200.0108466,
-    "seen": 1795936436.423908,
+    "mtime": 1795941011.4450326,
+    "seen": 1795941014.1061802,
     "ast_hash": "8aa582622fe17e752af96575f0e139bf",
     "semantic_hash": "8aa582622fe17e752af96575f0e139bf"
   },
@@ -702,8 +702,8 @@
     "semantic_hash": "973c24ed365ab5061d1a56daf93793c7"
   },
   "output/tasks/flaskr-post-body-character-limit/CARD.md": {
-    "mtime": 1795602200.011772,
-    "seen": 1795936436.4239092,
+    "mtime": 1795941011.4452689,
+    "seen": 1795941014.1061811,
     "ast_hash": "93095501754865ff6c02d4709b6a2c08",
     "semantic_hash": "93095501754865ff6c02d4709b6a2c08"
   },
@@ -720,8 +720,8 @@
     "semantic_hash": "7d020bfc3646a770aa7530704fb4da29"
   },
   "output/tasks/spring-petclinic-keep-control-characters-out-of-pet-names/CARD.md": {
-    "mtime": 1795602200.012803,
-    "seen": 1795936436.42391,
+    "mtime": 1795941011.4455302,
+    "seen": 1795941014.1061828,
     "ast_hash": "ca04236f1d3c722aadf5d3e3f9a657cd",
     "semantic_hash": "ca04236f1d3c722aadf5d3e3f9a657cd"
   },
@@ -732,8 +732,8 @@
     "semantic_hash": "d8fff40bd26c8d3f45a906ad56a8c071"
   },
   "output/tasks/spring-petclinic-prevent-duplicate-visit-bookings/CARD.md": {
-    "mtime": 1795602200.0136566,
-    "seen": 1795936436.4239109,
+    "mtime": 1795941011.4457648,
+    "seen": 1795941014.106184,
     "ast_hash": "cca250d8b26a00a618da874ed8197ec3",
     "semantic_hash": "cca250d8b26a00a618da874ed8197ec3"
   },
@@ -754,5 +754,17 @@
     "seen": 1795936436.423913,
     "ast_hash": "b5fe8c65b65c0e3af29ab4ad34bf97af",
     "semantic_hash": "b5fe8c65b65c0e3af29ab4ad34bf97af"
+  },
+  "src/task_factory/llm/recording.py": {
+    "mtime": 1795939313.8594315,
+    "seen": 1795941014.1061382,
+    "ast_hash": "f0dba395f4f3fe5baec0582f0f060621",
+    "semantic_hash": ""
+  },
+  "tests/test_recording.py": {
+    "mtime": 1795940560.602649,
+    "seen": 1795941014.106153,
+    "ast_hash": "9634542932abb0e6998d6cd6b063b9b1",
+    "semantic_hash": ""
   }
 }
