@@ -85,7 +85,8 @@ note = "24 Nov: CARD.md in each task folder, GALLERY.md at the top"
 [[milestone]]
 due = "29 Nov"
 name = "Interface section with a requirement-to-test map in each task"
-state = "todo"
+state = "done"
+note = "29 Nov: tickets already carry an Interface section; the map comes from the wrong-version grid. 47 of 52 requirements covered across the eight tasks, 2 partly covered, 3 with no wrong version aimed at them, no gaps"
 
 [[milestone]]
 due = "30 Nov"

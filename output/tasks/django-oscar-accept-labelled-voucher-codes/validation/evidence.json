@@ -549,5 +549,97 @@
       },
       "existing_suite_run_against_survivors": false
     }
-  }
+  },
+  "requirement_map": [
+    {
+      "n": 1,
+      "text": "On voucher submission, first use the existing trimmed, uppercased code as an exact, case-sensitive database lookup. If a voucher with that entire code exists, use it even if the code begins with `VOUCHER:`; its eligibility or prior presence in the basket must not cause a fallback to another code.",
+      "versions": 2,
+      "caught": 2,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_full_code_lookup_is_case_sensitive",
+        "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_exact_full_code_already_present_never_falls_back"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 2,
+      "text": "If no voucher exists for the entire code and it starts with the literal `VOUCHER:`, remove that prefix once and trim whitespace from both ends of the remainder using Python string stripping. If the remainder is nonempty and exactly matches a stored voucher code, use that voucher. Prefix recognition occurs after the existing uppercase conversion, so the label is case-insensitive. Do not remove internal whitespace or a second prefix.",
+      "versions": 10,
+      "caught": 9,
+      "got_past": 1,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_long_remainder_lookup_is_case_sensitive",
+        "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_preserves_internal_tabs_newlines_and_hyphens",
+        "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_nonbreaking_spaces_and_vertical_tabs",
+        "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_trailing_spaces",
+        "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_label_is_case_insensitive_and_strips_python_whitespace",
+        "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_labelled_expired_voucher_has_direct_submission_result",
+        "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_labelled_nonqualifying_voucher_has_direct_submission_result",
+        "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_missing_codes_report_the_complete_normalized_submission",
+        "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_second_prefix_is_not_removed"
+      ],
+      "status": "partly covered"
+    },
+    {
+      "n": 3,
+      "text": "For a resolved voucher, check whether that resolved code is already in the basket before applying it. If so, leave the basket unchanged and show `You have already added the '<code>' voucher to your basket`, replacing `<code>` with the resolved stored code. Otherwise apply the existing expiry, availability, discount and messaging rules to the resolved voucher; a labelled submission must have the same result as submitting that voucher's code directly.",
+      "versions": 3,
+      "caught": 3,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_already_added_resolved_21_character_code_is_reported",
+        "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_nonbreaking_spaces_and_vertical_tabs",
+        "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_strips_trailing_spaces",
+        "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_complete_trimmed_submission_at_limit_is_valid",
+        "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_label_is_case_insensitive_and_strips_python_whitespace"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 4,
+      "text": "If the prefix has an empty remainder, or its nonempty remainder has no exact match, do not add a voucher and show `No voucher found with code '<code>'`, replacing `<code>` with the entire trimmed, uppercased submission, including the label. An unlabelled unknown code retains this same existing behaviour.",
+      "versions": 2,
+      "caught": 2,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_long_remainder_lookup_is_case_sensitive",
+        "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_remainder_preserves_internal_tabs_newlines_and_hyphens",
+        "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_unknown_long_remainder_reports_complete_submission",
+        "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_missing_codes_report_the_complete_normalized_submission",
+        "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_only_exact_remainder_matches_stored_code"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 5,
+      "text": "Unchanged: an empty or whitespace-only submission is invalid and shows `Please enter a voucher code`. The existing limit of 128 characters applies to the trimmed complete submission before prefix removal; this is the voucher code field's existing capacity, not a new allowance for the label. A submission over that limit remains invalid with the same message. Invalid form input takes precedence over voucher lookup.",
+      "versions": 1,
+      "caught": 1,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_complete_trimmed_submission_at_limit_is_valid"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 6,
+      "text": "Unchanged: for a valid submission to a basket that has not been saved, do not look up or add a voucher; retain the existing redirect behaviour.",
+      "versions": 2,
+      "caught": 2,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "tests.integration.basket.test_labelled_voucher_edge_cases.TestLabelledVoucherEdgeCases::test_unsaved_basket_does_not_lookup_21_character_code",
+        "tests.integration.basket.test_labelled_vouchers.TestLabelledVoucherSubmission::test_valid_submission_to_unsaved_basket_redirects_without_message"
+      ],
+      "status": "covered"
+    }
+  ]
 }

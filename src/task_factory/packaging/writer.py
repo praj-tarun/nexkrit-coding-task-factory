@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..models import RepoProfile, TaskPackage, TaskSpec, TaskType, ValidationReport
+from ..validation.requirements import requirement_map
 
 TASK_LAYOUT = {
     "metadata": "task.toml",
@@ -99,7 +100,11 @@ def write_package(pkg: TaskPackage, output_dir: Path) -> Path:
 def write_evidence(report: ValidationReport, package_dir: Path) -> Path:
     p = package_dir / TASK_LAYOUT["evidence"]
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(report.to_dict(), indent=2) + "\n")
+    data = report.to_dict()
+    instruction = package_dir / TASK_LAYOUT["instruction"]
+    if report.wrong_versions and instruction.exists():
+        data["requirement_map"] = requirement_map(instruction.read_text(), report.wrong_versions)
+    p.write_text(json.dumps(data, indent=2) + "\n")
     return p
 
 

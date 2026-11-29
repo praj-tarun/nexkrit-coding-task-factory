@@ -610,5 +610,96 @@
       },
       "existing_suite_run_against_survivors": true
     }
-  }
+  },
+  "requirement_map": [
+    {
+      "n": 1,
+      "text": "On submission of the existing new-visit form, reject a future visit date when the selected pet already has a saved visit on that same calendar date. One booking per pet per calendar day prevents accidental duplicates without restricting bookings for other pets. Compare dates as `LocalDate` values, without time or timezone conversion; descriptions do not affect the comparison.",
+      "versions": 9,
+      "caught": 9,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::duplicateForPetWithIdThreeConflicts",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::duplicateMoreThanOneYearFromTodayConflicts",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::duplicateThirtyDaysFromTodayConflicts",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::duplicateTwoDaysFromTodayConflicts",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::sameMonthAndDayInDifferentYearDoesNotConflict",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::savedDescriptionCheckupDoesNotPreventConflict",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::savedVisitWithIdOneHundredConflicts",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::submittedDescriptionCheckupDoesNotPreventConflict"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 2,
+      "text": "A saved visit means a visit in the selected pet's `Pet.getVisits()` collection whose `getId()` is non-null. Ignore visits with null IDs, including the new visit currently being submitted; ignore saved visits whose date is null. An empty collection therefore cannot cause a conflict. Visits belonging to other pets, even of the same owner, do not cause a conflict.",
+      "versions": 5,
+      "caught": 5,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::adjacentDatesDoNotConflict",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::emptyCollectionAllowsBooking",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::nonNullNegativeIdMeansSavedVisitConflicts",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::nonNullZeroIdMeansSavedVisitConflicts",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::nullIdsAndSavedNullDatesDoNotConflict",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::otherPetsSavedVisitDoesNotConflict",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::sameMonthAndDayInDifferentYearDoesNotConflict",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::savedVisitWithNullDescriptionConflicts"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 3,
+      "text": "For a conflict, add a `visit` field error on `date` with error code `duplicate.visitDate` and default message `This pet already has a visit on this date`. Return HTTP 200 and view `pets/createOrUpdateVisitForm`, display that exact message next to Date, and do not call `OwnerRepository.save` or persist the submitted visit.",
+      "versions": 3,
+      "caught": 3,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::duplicateForPetWithIdThreeConflicts",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::duplicateMoreThanOneYearFromTodayConflicts",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::duplicateThirtyDaysFromTodayConflicts",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::duplicateTwoDaysFromTodayConflicts",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::nonNullNegativeIdMeansSavedVisitConflicts"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 4,
+      "text": "Check for a conflict only when the submitted date bound successfully, is non-null, and is strictly after `LocalDate.now()` on the server. A malformed or empty date must not produce the duplicate error. Unchanged: existing binding and date-validation behavior applies to those inputs and to today or earlier, including the existing `typeMismatch.visitDate` error for a non-null date that is not in the future.",
+      "versions": 1,
+      "caught": 1,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::todayAndPastUseExistingDateValidationNotDuplicateValidation",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::todayAndPastUseExistingDateValidationNotDuplicateValidation",
+        "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::todayAndPastUseExistingDateValidationNotDuplicateValidation"
+      ],
+      "status": "covered"
+    },
+    {
+      "n": 5,
+      "text": "If another field is invalid as well as the date conflicting, report both the existing field error and the duplicate date error in the same response; do not save. If there is no conflict, existing validation and successful booking behavior remain unchanged, including the redirect and flash message.",
+      "versions": 2,
+      "caught": 2,
+      "got_past": 0,
+      "judged_unobservable": 0,
+      "tests": [
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::adjacentDatesDoNotConflict",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::emptyCollectionAllowsBooking",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::nullIdsAndSavedNullDatesDoNotConflict",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::otherPetsSavedVisitDoesNotConflict",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitAdditionalCasesTests::sameMonthAndDayInDifferentYearDoesNotConflict",
+        "org.springframework.samples.petclinic.owner.DuplicateVisitBookingTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors",
+        "org.springframework.samples.petclinic.owner.TomorrowDuplicateVisitTests::conflictingDateAndInvalidDescriptionBothProduceFieldErrors"
+      ],
+      "status": "covered"
+    }
+  ]
 }

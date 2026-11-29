@@ -88,6 +88,19 @@ The wrong behaviours the models wrote, in the ticket's words:
 | An unknown labelled submission with a remainder longer than 20 characters reports only the remainder instead of the complete submission. | 4 | caught by `test_unknown_long_remainder_reports_complete_submission` |
 | A valid submission to an unsaved basket with a 21-character code is looked up instead of redirecting without a lookup. | 6 | caught by `test_unsaved_basket_does_not_lookup_21_character_code` |
 
+## Requirements and the tests shown to check them
+
+From the wrong-version grid: each model-written wrong version was told which requirement to break, and the tests that failed against it are the tests shown to check that requirement. **5 of 6** requirements covered, 1 partly covered.
+
+| # | Requirement | Wrong versions aimed at it | Caught by | Status |
+|---|---|---|---|---|
+| 1 | On voucher submission, first use the existing trimmed, uppercased code as an exact, case-sensitive database l… | 2 of 2 caught | `test_full_code_lookup_is_case_sensitive` and 1 more | covered |
+| 2 | If no voucher exists for the entire code and it starts with the literal `VOUCHER:`, remove that prefix once a… | 9 of 10 caught | `test_long_remainder_lookup_is_case_sensitive` and 8 more | **partly covered** |
+| 3 | For a resolved voucher, check whether that resolved code is already in the basket before applying it. If so,… | 3 of 3 caught | `test_already_added_resolved_21_character_code_is_reported` and 4 more | covered |
+| 4 | If the prefix has an empty remainder, or its nonempty remainder has no exact match, do not add a voucher and… | 2 of 2 caught | `test_long_remainder_lookup_is_case_sensitive` and 4 more | covered |
+| 5 | Unchanged: an empty or whitespace-only submission is invalid and shows `Please enter a voucher code`. The exi… | 1 of 1 caught | `test_complete_trimmed_submission_at_limit_is_valid` | covered |
+| 6 | Unchanged: for a valid submission to a basket that has not been saved, do not look up or add a voucher; retai… | 2 of 2 caught | `test_unsaved_basket_does_not_lookup_21_character_code` and 1 more | covered |
+
 ## Re-run the evidence
 
 No model key is needed to repeat the three-state check:
