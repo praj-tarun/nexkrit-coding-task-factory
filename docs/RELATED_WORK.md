@@ -145,8 +145,8 @@ https://livecodebench.github.io/ · arXiv [2403.07974](https://arxiv.org/abs/240
 
 | # | Technique | From | Where in our code | Score impact |
 |---|---|---|---|---|
-| 1 | Three-part validity rule at **test-ID level** (F2P ≥1 fail→pass, all P2P maintained) | SWE-rebench, SWE-bench | `validation/matrix.py` | Validity 25% |
-| 2 | **Flakiness reruns** (N=3) + per-test timeout | SWE-rebench, SWE-smith | `validation/matrix.py` | Validity |
+| 1 | Three-part validity rule at **test-ID level** (F2P ≥1 fail→pass, all P2P maintained) | SWE-rebench, SWE-bench | `validation/pertest.py` | Validity 25% |
+| 2 | **Flakiness reruns** (N=3) + per-test timeout | SWE-rebench, SWE-smith | `validation/pertest.py` | Validity |
 | 3 | **Instruction leakage guardrails** (no fix in text, no hidden test names, include repro) | SWE-smith | generation + new checker | Validity / Originality |
 | 4 | **Strip git history** from the repo handed to the solver | SWE-Gym, SWE-bench #465 | `repo/loader.py` / export | Originality (guardrail) |
 | 5 | **Verified-style LLM-judge rubric** (spec clarity 0–3, test fairness 0–3, reject ≥2) | OpenAI Verified | new `validation/judge.py` | Validity / Originality |

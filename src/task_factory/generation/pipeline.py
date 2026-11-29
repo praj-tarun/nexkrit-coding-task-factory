@@ -34,12 +34,13 @@ from ..llm.client import ModelClient, ModelError
 from ..models import StateOutcome, TaskPackage, TaskSpec, TaskType, ValidationReport
 from ..packaging.writer import read_package, write_evidence, write_package
 from ..repo.analyzer import analyze_repo
+from ..repo.diff import size_label
 from ..repo.git import apply_diff, diff_working_tree
 from ..repo.loader import fresh_copy
 from ..sandbox.container import ENV_ERROR_CODES, Sandbox
 from ..sandbox.recipe import Recipe
 from ..validation.guardrails import package_problems
-from ..validation.pertest import Run, baseline, files_in_diff, run_tests, runnable_tests, validate_in_container
+from ..validation.pertest import Grading, Run, baseline, run_tests, runnable_tests, validate_in_container
 from ..validation.wrong_versions import (mechanical_versions, reference_contents, run_grid, summarise,
                                          versions_from_edits)
 from .hardening import hunt_gaps, judge_survivors, write_wrong_versions
@@ -295,16 +296,6 @@ def _title(instruction: str) -> str:
         if line.startswith("# "):
             return line[2:].strip()
     return ""
-
-
-def size_label(solution_diff: str) -> str:
-    """A rough difficulty label from the size of the reference: changed lines and files. Not a measurement."""
-    lines = sum(1 for line in solution_diff.splitlines()
-                if line[:1] in "+-" and not line.startswith(("+++", "---")))
-    files = len(files_in_diff(solution_diff))
-    if lines <= 15 and files <= 1:
-        return "easy"
-    return "medium" if lines <= 80 and files <= 4 else "hard"
 
 
 def _tagged(summary: str, tag: str, who: str) -> list[str]:
@@ -780,7 +771,7 @@ class Factory:
     def _reference_failures(report: ValidationReport, new_only: bool = False) -> list[str]:
         """Tests that fail with the reference applied: the only kind of problem a repair round may work on."""
         g = report.grading or {}
-        keys = ["new_not_passing", "new_not_passing_in_suite"]
+        keys = list(Grading.REFERENCE_FAILURE_KEYS)
         if not new_only:
             keys += ["regressions", "regressions_solution_only"]
         out: list[str] = []
@@ -791,8 +782,7 @@ class Factory:
     @staticmethod
     def _new_tests(report: ValidationReport) -> set[str]:
         g = report.grading or {}
-        keys = ("fail_to_pass", "new_passing_without_feature", "new_skipped_without_feature", "new_not_passing",
-                "new_skipped_with_reference", "new_flaky_without_feature", "passes_against_stub")
+        keys = (*Grading.NEW_TEST_KEYS, "new_not_passing", "new_skipped_with_reference")
         return {t for key in keys for t in (g.get(key) or [])}
 
     @staticmethod
