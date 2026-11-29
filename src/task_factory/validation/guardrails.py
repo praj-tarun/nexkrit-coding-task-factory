@@ -1,0 +1,74 @@
+"""Cheap checks on a package before anything runs: is the answer in the ticket, and is there an answer at all.
+
+- Instruction leakage: lines of the reference that appear word for word in the ticket. The ticket's
+  Interface section is meant to name signatures, routes and exact messages, so declarations, imports,
+  bare strings and short lines do not count; a line of logic does.
+- Trivial reference: a solution that changes fewer than MIN_CODE_LINES lines of code, or only comments,
+  blank lines and string text. Such a task tests nothing a solver has to work out.
+"""
+
+from __future__ import annotations
+
+import re
+
+MIN_CODE_LINES = 3
+MIN_LEAK_CHARS = 20  # shorter lines (`return True`, `}`, `else:`) appear in any ticket that shows code
+LEAK_LINES_TO_REJECT = 2  # one shared line can be chance; two are a pasted answer
+
+_DECLARATION = re.compile(
+    r"^(@|def |async def |class |import |from \S+ import |export |module\.exports|require\(|const \w+ = require\(|"
+    r"(public|private|protected|static|final|abstract|interface|enum|package)\b|function\s+\w+\s*\()")
+_COMMENT = re.compile(r"^(#|//|/\*|\*|\*/|<!--|\"\"\"|''')")
+_STRING_ONLY = re.compile(r"""^[rbuf]*(["'`]).*\1[,;]?$""")
+
+
+def _norm(text: str) -> str:
+    return " ".join(text.split())
+
+
+def _changed_lines(diff: str, sign: str = "+") -> list[str]:
+    head = sign * 3
+    return [line[1:] for line in diff.splitlines() if line.startswith(sign) and not line.startswith(head)]
+
+
+def _is_code(line: str) -> bool:
+    s = line.strip()
+    return bool(s) and not _COMMENT.match(s) and not _STRING_ONLY.match(s)
+
+
+def leaked_lines(instruction: str, solution_diff: str) -> list[str]:
+    """Added lines of logic in the reference that the ticket contains word for word (whitespace ignored)."""
+    ticket = _norm(instruction)
+    out = []
+    for line in _changed_lines(solution_diff):
+        s = _norm(line)
+        if len(s) < MIN_LEAK_CHARS or not _is_code(s) or _DECLARATION.match(s):
+            continue
+        if s in ticket and s not in out:
+            out.append(s)
+    return out
+
+
+def trivial_change(solution_diff: str) -> str | None:
+    """Why the reference is too small to be a task, or None."""
+    added = [_norm(line) for line in _changed_lines(solution_diff, "+") if _is_code(line)]
+    removed = [_norm(line) for line in _changed_lines(solution_diff, "-") if _is_code(line)]
+    # A line moved or only re-indented is no change; count what is new on each side.
+    changed = len([s for s in added if s not in removed]) + len([s for s in removed if s not in added])
+    if changed == 0:
+        return "the reference changes only comments, blank lines, string text or indentation"
+    if changed < MIN_CODE_LINES:
+        return f"the reference changes only {changed} line(s) of code (at least {MIN_CODE_LINES} required)"
+    return None
+
+
+def package_problems(instruction: str, solution_diff: str) -> list[str]:
+    problems = []
+    leaks = leaked_lines(instruction, solution_diff)
+    if len(leaks) >= LEAK_LINES_TO_REJECT:
+        problems.append(f"the ticket contains {len(leaks)} line(s) of the reference word for word, e.g. "
+                        f"`{leaks[0][:80]}`")
+    trivial = trivial_change(solution_diff)
+    if trivial:
+        problems.append(trivial)
+    return problems

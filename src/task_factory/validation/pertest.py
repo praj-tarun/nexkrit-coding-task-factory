@@ -37,6 +37,7 @@ from ..repo.loader import fresh_copy
 from ..results.junit import failure_messages, TestOutcome, parse_junit_files, summarise
 from ..sandbox.container import ENV_ERROR_CODES, Sandbox
 from ..sandbox.recipe import Recipe
+from .guardrails import package_problems
 from .stub import stub_files
 
 LOG_TAIL_CHARS = 4000
@@ -382,6 +383,9 @@ def validate_in_container(pkg: TaskPackage, recipe: Recipe, sandbox: Sandbox, im
         stray = [f for f in files_in_diff(pkg.tests_diff) if not recipe.is_test_path(f)]
         if stray:
             return stop("reference_applied", P, "the tests diff changes files outside the test folders: " + ", ".join(stray))
+    problems = package_problems(pkg.spec.instruction, pkg.solution_diff)
+    if problems:
+        return stop("reference_applied", P, "; ".join(problems))
     targets = runnable_tests(recipe, pkg.tests_diff)
     if not targets:
         return stop("reference_applied", P, "the tests diff contains no test file the runner can be pointed at")
