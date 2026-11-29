@@ -15,6 +15,8 @@ Running log of choices made for the project. Background and reasoning: [research
 
 ### Model roles (provisional until the first trial run)
 
+*Settled on 29 Nov by decision 20: one model for every role, with the reasons and what is not done.*
+
 | Role | Needs | Tier |
 |---|---|---|
 | Feature proposer | Judgement about the repo; one call per task | Strong |
@@ -101,6 +103,73 @@ the in-pipeline panel, which is planned for 27 Nov – 3 Dec and will reuse thes
 | 17 | **Three repositories in three stacks:** django-oscar (Python, pytest), Spring PetClinic (Java, Maven) and Express (JavaScript, mocha), plus the Flask tutorial app as a fast fixture. | The owner's request, so the pipeline is not fitted to one repository. Each is one recipe file; the prompts, roles and checks are shared. What had been Python-specific (which files are tests, which files steer the test runner) moved into the recipe. |
 | 18 | **A wrong-version grid decides acceptance, after the three-state check.** The tests must catch at least 80% of the wrong versions of the reference, overall and within each kind that has five or more. | Made by the build side after both first tasks passed the three-state check with weak tests. Kinds: the reference with one hunk left out, one small mechanical change to an added line, and wrong implementations written by a model told which requirement to break. A survivor that a model judges unobservable is listed but not counted; both rates are published. Mechanical changes alone are not enough: on the first django-oscar task the tests caught 17 of 17 of them and only 21 of 40 written by a reviewer. |
 | 19 | **After the grid, the test writer gets one strengthening round.** It is told, in the ticket's words, which wrong behaviours got past its tests; it never sees code or a diff. | Those sentences are written by a role that has read the reference, so they are the one channel from the reference to the test writer. Each sentence is stored in the task's evidence. Strengthened tests are kept only if they still pass the three-state check and remove no existing test. |
+
+## 2026-11-29
+
+| # | Decision | Notes |
+|---|---|---|
+| 20 | **Model per role: `gpt-6.1-terra` for every role, reasoning effort low.** Proposer, implementer, test writer, wrong-version writer, gap hunter and strengthening round alike. | The recommendation decision 9 asked for, made by the build side; the owner can overrule it. Reasons and limits below. |
+
+### Model choice per role (decision 20)
+
+**What the factory has run so far.** Every candidate in `ledger/ledger.jsonl` that ran to a verdict, one model
+for all generation roles per candidate:
+
+| Model | Price per million tokens (in / out) | Candidates | Accepted | Model cost of the candidates | Per accepted task |
+|---|---|---|---|---|---|
+| `gpt-6-luna` | $0.10 / $0.50 | 4 (Flask 3, django-oscar 1) | 1 | $0.032 | $0.032 |
+| `gpt-6.1-terra` | $1.00 / $5.00 | 7 (django-oscar 2, Express 3, PetClinic 2) | 7 | $0.723 | $0.103 |
+
+- "Model cost of the candidates" is generation alone. Grid runs added later on the terra tasks cost another $0.197,
+  which puts terra at about $0.13 per accepted task all in.
+- One more luna run stalled before a verdict ($0.009) and is not in the table.
+- The accepted luna task (Flask, post body character limit) was hardened later by terra, which wrote its wrong
+  versions and its strengthened tests.
+- All model spend to date is $1.01 of the $2.00 cap: $1.00 in logged calls, plus one failed call counted at its
+  highest possible cost.
+
+**Why terra.**
+
+- All seven terra tasks pass the current gate (three states and the wrong-version grid) on all three stacks.
+  Four passed it on their first run. Three were accepted before the grid or the gap hunter existed and passed
+  later re-checks; the django-oscar shipping task failed the grid twice before that. Every task, luna's included,
+  needed the strengthening round: no model has written tests strong enough at the first attempt.
+- The luna rejections were of the kinds that cost the most to recover from: tests that disagreed with the
+  reference, a reference that broke an existing test, and a rule the suite cannot observe.
+- Money is not the limit on running terra; it is the limit on any comparison. A terra task costs about ten cents
+  of model time. django-oscar candidates took 8 to 16 minutes end to end (three runs in the ledger), and a
+  rejection repeats that.
+- One model for every role keeps the pipeline simple to run and to describe. The roles are kept apart by what
+  they are given, not by which model they are: separate working copies, and a test writer that never sees the
+  reference.
+
+**Why not more.** The most expensive model on the price list (`gpt-6.2-astra`, $8 / $40) costs eight times as
+much as terra. Whether a stronger model would need fewer strengthening rounds is untested. The money left under
+the cap (about $1) would cover only a handful of its candidates.
+
+**What this comparison cannot show.**
+
+- It is not a controlled comparison. All four luna candidates ran on 21 Nov, before the test writer had a repair
+  round, before the grid, and before the proposer was told to check that existing tests can observe its area.
+  Some of those rejections might not happen under today's pipeline.
+- Eleven candidates are far too few to call any of this a rate.
+- A fair test would run both models on the same repositories under the current pipeline. It has not been run;
+  with about $1 left it would be small (luna candidates are cheap, but each one's grid still uses terra-priced
+  roles unless those are switched too).
+
+**What decision 2 and the role table asked for and is not done.** The table of 20 Nov wanted the reviewer panel
+and an independent solver on a different model family from the implementer, so that the model writing the
+reference is not its only judge. That needs a second vendor's key (STATUS item 11). Without it, every model role
+is the same model, and the checks that do not rest on any model's judgement carry the weight: the three states,
+the stub control and the reruns, the wrong-version grid's mechanical versions, and the author review. Two of
+those are not complete: the author review is still to do (STATUS item 7), and the stub control and reruns have
+not yet run on the two django-oscar tasks. The reviewer personas in `.claude/agents/` (Claude subagents, so a
+different model family) reviewed two of the tasks by hand on 21 Nov, before the grid existed; they are not part
+of the pipeline. This is stated as a limitation.
+
+**How to change it.** `--model` sets every role. `--proposer-model`, `--implementer-model` and `--test-model`
+override it per role (the strengthening round follows `--test-model`), and `--wrong-model` sets the wrong-version
+writer, the gap hunter and the judging of survivors. A different choice needs no code change.
 
 ### Still open
 
