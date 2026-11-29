@@ -1281,3 +1281,129 @@
 {"ts": 1795457067.669, "kind": "container_run", "task_id": "a-1db1f21c", "purpose": "grid: targeted-09", "seconds": 9.82, "exit_code": 1}
 {"ts": 1795457076.656, "kind": "container_run", "task_id": "a-1db1f21c", "purpose": "grid: targeted-10", "seconds": 8.99, "exit_code": 1}
 {"ts": 1795457076.87, "kind": "attempt", "task_id": "a-1db1f21c", "generated_task": "django-oscar-accept-labelled-voucher-codes", "accepted": true, "stage": "accepted", "reason": "passed the three-state check; the tests catch 22 of 23 wrong versions", "repair_rounds": 0, "test_repair_rounds": 0, "seconds": 973.4}
+{"ts": 1795977510.622, "kind": "model_call", "task_id": "a-95b00154", "role": "proposer", "model": "gpt-6.1-terra", "input_tokens": 1123, "cached_tokens": 0, "output_tokens": 87, "cost_usd": 0.001558, "seconds": 3.66}
+{"ts": 1795977514.308, "kind": "model_call", "task_id": "a-95b00154", "role": "proposer", "model": "gpt-6.1-terra", "input_tokens": 2975, "cached_tokens": 1120, "output_tokens": 223, "cost_usd": 0.003026, "seconds": 3.68}
+{"ts": 1795977518.106, "kind": "model_call", "task_id": "a-95b00154", "role": "proposer", "model": "gpt-6.1-terra", "input_tokens": 7264, "cached_tokens": 2972, "output_tokens": 102, "cost_usd": 0.004951, "seconds": 3.8}
+{"ts": 1795977528.591, "kind": "model_call", "task_id": "a-95b00154", "role": "proposer", "model": "gpt-6.1-terra", "input_tokens": 7527, "cached_tokens": 7261, "output_tokens": 703, "cost_usd": 0.004144, "seconds": 10.48}
+{"ts": 1795977529.964, "kind": "model_call", "task_id": "a-95b00154", "role": "proposer", "model": "gpt-6.1-terra", "input_tokens": 8252, "cached_tokens": 7524, "output_tokens": 33, "cost_usd": 0.001269, "seconds": 1.37}
+{"ts": 1795977532.763, "kind": "model_call", "task_id": "a-95b00154", "role": "implementer", "model": "gpt-6.1-terra", "input_tokens": 1103, "cached_tokens": 0, "output_tokens": 122, "cost_usd": 0.001713, "seconds": 2.72}
+{"ts": 1795977541.772, "kind": "model_call", "task_id": "a-95b00154", "role": "implementer", "model": "gpt-6.1-terra", "input_tokens": 2885, "cached_tokens": 1100, "output_tokens": 727, "cost_usd": 0.005475, "seconds": 9.01}
+{"ts": 1795977544.89, "kind": "model_call", "task_id": "a-95b00154", "role": "implementer", "model": "gpt-6.1-terra", "input_tokens": 3735, "cached_tokens": 2882, "output_tokens": 177, "cost_usd": 0.001882, "seconds": 3.11}
+{"ts": 1795977546.292, "kind": "model_call", "task_id": "a-95b00154", "role": "implementer", "model": "gpt-6.1-terra", "input_tokens": 3964, "cached_tokens": 3732, "output_tokens": 24, "cost_usd": 0.000539, "seconds": 1.4}
+{"ts": 1795977548.867, "kind": "container_run", "task_id": "a-95b00154", "purpose": "implementer tests", "seconds": 1.01, "exit_code": 0}
+{"ts": 1795977550.465, "kind": "model_call", "task_id": "a-95b00154", "role": "implementer", "model": "gpt-6.1-terra", "input_tokens": 4027, "cached_tokens": 3961, "output_tokens": 40, "cost_usd": 0.000464, "seconds": 1.6}
+{"ts": 1795977552.851, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer", "model": "gpt-6.1-terra", "input_tokens": 1496, "cached_tokens": 0, "output_tokens": 120, "cost_usd": 0.002096, "seconds": 2.28}
+{"ts": 1795977555.414, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer", "model": "gpt-6.1-terra", "input_tokens": 3156, "cached_tokens": 1493, "output_tokens": 127, "cost_usd": 0.002373, "seconds": 2.56}
+{"ts": 1795977585.961, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer", "model": "gpt-6.1-terra", "input_tokens": 5686, "cached_tokens": 3153, "output_tokens": 2648, "cost_usd": 0.015931, "seconds": 30.55}
+{"ts": 1795977591.56, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer", "model": "gpt-6.1-terra", "input_tokens": 8357, "cached_tokens": 5683, "output_tokens": 321, "cost_usd": 0.004563, "seconds": 5.6}
+{"ts": 1795977596.283, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer", "model": "gpt-6.1-terra", "input_tokens": 8702, "cached_tokens": 8354, "output_tokens": 284, "cost_usd": 0.002186, "seconds": 4.72}
+{"ts": 1795977597.658, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer", "model": "gpt-6.1-terra", "input_tokens": 9010, "cached_tokens": 8699, "output_tokens": 24, "cost_usd": 0.000866, "seconds": 1.37}
+{"ts": 1795977601.496, "kind": "container_run", "task_id": "a-95b00154", "purpose": "test writer tests", "seconds": 2.34, "exit_code": 1}
+{"ts": 1795977603.645, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer", "model": "gpt-6.1-terra", "input_tokens": 11418, "cached_tokens": 9007, "output_tokens": 82, "cost_usd": 0.003271, "seconds": 2.15}
+{"ts": 1795977607.925, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer", "model": "gpt-6.1-terra", "input_tokens": 11527, "cached_tokens": 11415, "output_tokens": 156, "cost_usd": 0.001463, "seconds": 4.28}
+{"ts": 1795977609.46, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer", "model": "gpt-6.1-terra", "input_tokens": 11729, "cached_tokens": 11524, "output_tokens": 41, "cost_usd": 0.000986, "seconds": 1.53}
+{"ts": 1795977612.54, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer", "model": "gpt-6.1-terra", "input_tokens": 11822, "cached_tokens": 11726, "output_tokens": 182, "cost_usd": 0.001592, "seconds": 3.08}
+{"ts": 1795977614.836, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer", "model": "gpt-6.1-terra", "input_tokens": 12028, "cached_tokens": 11819, "output_tokens": 75, "cost_usd": 0.001175, "seconds": 2.3}
+{"ts": 1795977617.891, "kind": "container_run", "task_id": "a-95b00154", "purpose": "test writer tests", "seconds": 1.55, "exit_code": 1}
+{"ts": 1795977620.034, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer", "model": "gpt-6.1-terra", "input_tokens": 14073, "cached_tokens": 12025, "output_tokens": 60, "cost_usd": 0.002949, "seconds": 2.14}
+{"ts": 1795977631.297, "kind": "container_run", "task_id": "a-95b00154", "purpose": "check: reference_applied", "seconds": 4.2, "exit_code": 1}
+{"ts": 1795977631.297, "kind": "container_run", "task_id": "a-95b00154", "purpose": "check: feature_removed", "seconds": 4.82, "exit_code": 1}
+{"ts": 1795977631.298, "kind": "container_run", "task_id": "a-95b00154", "purpose": "check: stub_applied", "seconds": 1.77, "exit_code": 1}
+{"ts": 1795977633.181, "kind": "model_call", "task_id": "a-95b00154", "role": "implementer_repair1", "model": "gpt-6.1-terra", "input_tokens": 1347, "cached_tokens": 0, "output_tokens": 67, "cost_usd": 0.001682, "seconds": 1.8}
+{"ts": 1795977636.471, "kind": "container_run", "task_id": "a-95b00154", "purpose": "repair tests", "seconds": 1.79, "exit_code": 1}
+{"ts": 1795977639.743, "kind": "model_call", "task_id": "a-95b00154", "role": "implementer_repair1", "model": "gpt-6.1-terra", "input_tokens": 3491, "cached_tokens": 1344, "output_tokens": 167, "cost_usd": 0.003049, "seconds": 3.27}
+{"ts": 1795977645.362, "kind": "model_call", "task_id": "a-95b00154", "role": "implementer_repair1", "model": "gpt-6.1-terra", "input_tokens": 6898, "cached_tokens": 3488, "output_tokens": 47, "cost_usd": 0.003819, "seconds": 5.62}
+{"ts": 1795977647.627, "kind": "container_run", "task_id": "a-95b00154", "purpose": "repair tests", "seconds": 0.76, "exit_code": 0}
+{"ts": 1795977649.595, "kind": "model_call", "task_id": "a-95b00154", "role": "implementer_repair1", "model": "gpt-6.1-terra", "input_tokens": 6984, "cached_tokens": 6895, "output_tokens": 71, "cost_usd": 0.000789, "seconds": 1.97}
+{"ts": 1795977651.569, "kind": "container_run", "task_id": "a-95b00154", "purpose": "new tests against the reference", "seconds": 1.88, "exit_code": 1}
+{"ts": 1795977653.833, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer_repair1", "model": "gpt-6.1-terra", "input_tokens": 1932, "cached_tokens": 0, "output_tokens": 84, "cost_usd": 0.002352, "seconds": 2.18}
+{"ts": 1795977656.26, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer_repair1", "model": "gpt-6.1-terra", "input_tokens": 5277, "cached_tokens": 1929, "output_tokens": 129, "cost_usd": 0.004089, "seconds": 2.42}
+{"ts": 1795977657.495, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer_repair1", "model": "gpt-6.1-terra", "input_tokens": 5430, "cached_tokens": 5274, "output_tokens": 24, "cost_usd": 0.00054, "seconds": 1.23}
+{"ts": 1795977660.538, "kind": "container_run", "task_id": "a-95b00154", "purpose": "test repair tests", "seconds": 1.54, "exit_code": 1}
+{"ts": 1795977662.552, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer_repair1", "model": "gpt-6.1-terra", "input_tokens": 7430, "cached_tokens": 5427, "output_tokens": 75, "cost_usd": 0.002649, "seconds": 2.01}
+{"ts": 1795977672.772, "kind": "container_run", "task_id": "a-95b00154", "purpose": "check: reference_applied", "seconds": 3.64, "exit_code": 0}
+{"ts": 1795977672.772, "kind": "container_run", "task_id": "a-95b00154", "purpose": "check: feature_removed", "seconds": 4.56, "exit_code": 1}
+{"ts": 1795977672.772, "kind": "container_run", "task_id": "a-95b00154", "purpose": "check: stub_applied", "seconds": 1.54, "exit_code": 1}
+{"ts": 1795977687.724, "kind": "model_call", "task_id": "a-95b00154", "role": "wrong_version_writer", "model": "gpt-6.1-terra", "input_tokens": 3196, "cached_tokens": 0, "output_tokens": 1240, "cost_usd": 0.009396, "seconds": 14.74}
+{"ts": 1795977701.9, "kind": "model_call", "task_id": "a-95b00154", "role": "gap_hunter", "model": "gpt-6.1-terra", "input_tokens": 5783, "cached_tokens": 0, "output_tokens": 1210, "cost_usd": 0.011833, "seconds": 14.17}
+{"ts": 1795977704.154, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: reference", "seconds": 2.04, "exit_code": 0}
+{"ts": 1795977706.325, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: part-01", "seconds": 2.17, "exit_code": 1}
+{"ts": 1795977707.908, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: part-02", "seconds": 1.58, "exit_code": 1}
+{"ts": 1795977709.637, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: part-03", "seconds": 1.73, "exit_code": 1}
+{"ts": 1795977712.21, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: part-04", "seconds": 2.57, "exit_code": 1}
+{"ts": 1795977713.827, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: part-05", "seconds": 1.62, "exit_code": 1}
+{"ts": 1795977715.332, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: op-06", "seconds": 1.5, "exit_code": 1}
+{"ts": 1795977717.571, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: op-07", "seconds": 2.24, "exit_code": 1}
+{"ts": 1795977719.333, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: op-08", "seconds": 1.76, "exit_code": 1}
+{"ts": 1795977721.328, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-01", "seconds": 1.99, "exit_code": 1}
+{"ts": 1795977722.833, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-02", "seconds": 1.5, "exit_code": 1}
+{"ts": 1795977725.592, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-03", "seconds": 2.76, "exit_code": 1}
+{"ts": 1795977727.058, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-04", "seconds": 1.46, "exit_code": 1}
+{"ts": 1795977730.785, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-05", "seconds": 1.65, "exit_code": 0}
+{"ts": 1795977730.785, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-05, existing suite", "seconds": 2.07, "exit_code": 0}
+{"ts": 1795977732.369, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-06", "seconds": 1.58, "exit_code": 1}
+{"ts": 1795977733.79, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-07", "seconds": 1.42, "exit_code": 1}
+{"ts": 1795977735.871, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-08", "seconds": 2.08, "exit_code": 1}
+{"ts": 1795977737.953, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-09", "seconds": 2.08, "exit_code": 1}
+{"ts": 1795977740.54, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-10", "seconds": 2.59, "exit_code": 1}
+{"ts": 1795977744.104, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-01", "seconds": 1.45, "exit_code": 0}
+{"ts": 1795977744.104, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-01, existing suite", "seconds": 2.11, "exit_code": 0}
+{"ts": 1795977747.464, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-02", "seconds": 1.39, "exit_code": 0}
+{"ts": 1795977747.464, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-02, existing suite", "seconds": 1.97, "exit_code": 0}
+{"ts": 1795977750.838, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-03", "seconds": 1.36, "exit_code": 0}
+{"ts": 1795977750.839, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-03, existing suite", "seconds": 2.02, "exit_code": 0}
+{"ts": 1795977755.392, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-04", "seconds": 1.43, "exit_code": 0}
+{"ts": 1795977755.392, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-04, existing suite", "seconds": 3.12, "exit_code": 0}
+{"ts": 1795977759.706, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-05", "seconds": 2.24, "exit_code": 0}
+{"ts": 1795977759.706, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-05, existing suite", "seconds": 2.07, "exit_code": 0}
+{"ts": 1795977763.11, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-06", "seconds": 1.36, "exit_code": 0}
+{"ts": 1795977763.11, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-06, existing suite", "seconds": 2.04, "exit_code": 0}
+{"ts": 1795977766.827, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-07", "seconds": 1.71, "exit_code": 0}
+{"ts": 1795977766.827, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-07, existing suite", "seconds": 2.01, "exit_code": 0}
+{"ts": 1795977770.739, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-08", "seconds": 1.68, "exit_code": 0}
+{"ts": 1795977770.739, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-08, existing suite", "seconds": 2.23, "exit_code": 0}
+{"ts": 1795977775.221, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-09", "seconds": 1.7, "exit_code": 0}
+{"ts": 1795977775.221, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-09, existing suite", "seconds": 2.78, "exit_code": 0}
+{"ts": 1795977778.722, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-10", "seconds": 1.49, "exit_code": 0}
+{"ts": 1795977778.723, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-10, existing suite", "seconds": 2.01, "exit_code": 0}
+{"ts": 1795977780.85, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer_strengthen", "model": "gpt-6.1-terra", "input_tokens": 1901, "cached_tokens": 0, "output_tokens": 75, "cost_usd": 0.002276, "seconds": 2.0}
+{"ts": 1795977782.277, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer_strengthen", "model": "gpt-6.1-terra", "input_tokens": 3197, "cached_tokens": 1898, "output_tokens": 23, "cost_usd": 0.001509, "seconds": 1.42}
+{"ts": 1795977784.719, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer_strengthen", "model": "gpt-6.1-terra", "input_tokens": 5732, "cached_tokens": 3194, "output_tokens": 112, "cost_usd": 0.003258, "seconds": 2.44}
+{"ts": 1795977803.542, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer_strengthen", "model": "gpt-6.1-terra", "input_tokens": 7149, "cached_tokens": 5729, "output_tokens": 1603, "cost_usd": 0.009721, "seconds": 18.82}
+{"ts": 1795977807.459, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer_strengthen", "model": "gpt-6.1-terra", "input_tokens": 8778, "cached_tokens": 7146, "output_tokens": 199, "cost_usd": 0.002984, "seconds": 3.92}
+{"ts": 1795977811.942, "kind": "container_run", "task_id": "a-95b00154", "purpose": "strengthening tests", "seconds": 2.98, "exit_code": 1}
+{"ts": 1795977815.066, "kind": "model_call", "task_id": "a-95b00154", "role": "test_writer_strengthen", "model": "gpt-6.1-terra", "input_tokens": 11451, "cached_tokens": 8775, "output_tokens": 115, "cost_usd": 0.00369, "seconds": 3.12}
+{"ts": 1795977831.383, "kind": "container_run", "task_id": "a-95b00154", "purpose": "check: reference_applied", "seconds": 6.63, "exit_code": 0}
+{"ts": 1795977831.383, "kind": "container_run", "task_id": "a-95b00154", "purpose": "check: feature_removed", "seconds": 7.07, "exit_code": 1}
+{"ts": 1795977831.383, "kind": "container_run", "task_id": "a-95b00154", "purpose": "check: stub_applied", "seconds": 2.17, "exit_code": 1}
+{"ts": 1795977833.82, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: reference", "seconds": 2.35, "exit_code": 0}
+{"ts": 1795977835.851, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: part-01", "seconds": 2.03, "exit_code": 1}
+{"ts": 1795977838.505, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: part-02", "seconds": 2.65, "exit_code": 1}
+{"ts": 1795977840.896, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: part-03", "seconds": 2.39, "exit_code": 1}
+{"ts": 1795977844.419, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: part-04", "seconds": 3.52, "exit_code": 1}
+{"ts": 1795977846.947, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: part-05", "seconds": 2.53, "exit_code": 1}
+{"ts": 1795977849.095, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: op-06", "seconds": 2.15, "exit_code": 1}
+{"ts": 1795977851.529, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: op-07", "seconds": 2.43, "exit_code": 1}
+{"ts": 1795977854.006, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: op-08", "seconds": 2.48, "exit_code": 1}
+{"ts": 1795977855.948, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-01", "seconds": 1.94, "exit_code": 1}
+{"ts": 1795977857.917, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-02", "seconds": 1.97, "exit_code": 1}
+{"ts": 1795977860.205, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-03", "seconds": 2.29, "exit_code": 1}
+{"ts": 1795977862.583, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-04", "seconds": 2.38, "exit_code": 1}
+{"ts": 1795977865.425, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-05", "seconds": 2.84, "exit_code": 1}
+{"ts": 1795977868.325, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-06", "seconds": 2.9, "exit_code": 1}
+{"ts": 1795977870.816, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-07", "seconds": 2.49, "exit_code": 1}
+{"ts": 1795977873.529, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-08", "seconds": 2.71, "exit_code": 1}
+{"ts": 1795977876.042, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-09", "seconds": 2.51, "exit_code": 1}
+{"ts": 1795977878.233, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: model-10", "seconds": 2.19, "exit_code": 1}
+{"ts": 1795977880.669, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-01", "seconds": 2.43, "exit_code": 1}
+{"ts": 1795977882.586, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-02", "seconds": 1.92, "exit_code": 1}
+{"ts": 1795977885.342, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-03", "seconds": 2.76, "exit_code": 1}
+{"ts": 1795977887.483, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-04", "seconds": 2.14, "exit_code": 1}
+{"ts": 1795977889.575, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-05", "seconds": 2.09, "exit_code": 1}
+{"ts": 1795977891.527, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-06", "seconds": 1.95, "exit_code": 1}
+{"ts": 1795977895.117, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-07", "seconds": 3.59, "exit_code": 1}
+{"ts": 1795977897.545, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-08", "seconds": 2.43, "exit_code": 1}
+{"ts": 1795977904.232, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-09", "seconds": 3.13, "exit_code": 0}
+{"ts": 1795977904.232, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-09, existing suite", "seconds": 3.55, "exit_code": 0}
+{"ts": 1795977906.658, "kind": "container_run", "task_id": "a-95b00154", "purpose": "grid: targeted-10", "seconds": 2.42, "exit_code": 1}
+{"ts": 1795977906.702, "kind": "attempt", "task_id": "a-95b00154", "generated_task": "flaskr-preview-a-post-before-saving", "accepted": true, "stage": "accepted", "reason": "passed the three-state check; the tests catch 27 of 28 wrong versions", "repair_rounds": 0, "test_repair_rounds": 1, "seconds": 399.8}

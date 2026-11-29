@@ -1,6 +1,6 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-29 17:29 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-11-29 18:45 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
@@ -10,7 +10,7 @@
 | Accepted tasks | **8** of 8 wanted |
 | Repositories with an accepted task | 4 of 4: django-oscar, express, flaskr, spring-petclinic |
 | Candidates so far | 11: 8 accepted, 3 rejected |
-| Model spend | **$1.01** of $2.00 (50%) |
+| Model spend | **$1.14** of $2.00 (57%) |
 | Container time | 2.3 hours |
 
 ## Accepted tasks
@@ -45,7 +45,7 @@ Each title opens the task's evidence card; [GALLERY.md](GALLERY.md) has all of t
 | flaskr | Python, Flask, pytest | fast fixture | 3 | 1 | $0.07 |
 | spring-petclinic | Java, Spring Boot, Maven | second stack | 2 | 2 | $0.27 |
 
-Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
+Spend by model: `gpt-6.1-terra` $1.10; `gpt-6-luna` $0.04.
 
 ## Roadmap
 
@@ -70,7 +70,7 @@ Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
 | 30 Nov | Reviewer panel inside the pipeline, on a different model family | ⬜ to do | needs a key for a second model vendor |
 | 1 Dec | Funnel report: candidates, rejections by reason, cost per accepted task | ✅ done | 24 Nov: in GALLERY.md |
 | 2 Dec | Author review of every task that ships | ⬜ to do | the owner's part |
-| 2 Dec | Demo mode, and the choice of model per role | 🔄 in progress | 29 Nov: `task-factory demo` built, with --record and --replay (no key, no network, no model cost); a first recording on the Flask app is still to make; model choice still to write up |
+| 2 Dec | Demo mode, and the choice of model per role | 🔄 in progress | 29 Nov: `task-factory demo` built, with --record and --replay (no key, no network, no model cost); model choice written up (DECISIONS.md, decision 20); a first recording on the Flask app is still to make |
 | 2 Dec | Cheap guardrails: instruction leakage check, git history stripped from the solver's copy, trivial diffs rejected | ✅ done | 29 Nov: all three, each with tests; none of the eight tasks trips them. Every working copy now holds the base commit alone (the Flask base clone carried 41 later upstream commits) |
 | 3 Dec | Code freeze | ⬜ to do |  |
 | 4 Dec | Deck on the official template, and the demo video | ⬜ to do |  |
