@@ -23,3 +23,8 @@ docs/*.pptx
 # Never commit credentials
 secrets.yml
 *.pem
+
+# graphify: machine-specific interpreter path and build state (the graph itself is committed)
+graphify-out/.graphify_python
+graphify-out/.graphify_build_state.json
+graphify-out/.graphify_root
