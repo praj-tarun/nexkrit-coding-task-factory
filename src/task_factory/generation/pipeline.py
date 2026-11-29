@@ -32,9 +32,9 @@ from ..agents.tools import Toolbox
 from ..ledger import Budget, BudgetExceeded, Ledger
 from ..llm.client import ModelClient, ModelError
 from ..models import StateOutcome, TaskPackage, TaskSpec, TaskType, ValidationReport
-from ..packaging.writer import write_evidence, write_package
+from ..packaging.writer import read_package, write_evidence, write_package
 from ..repo.analyzer import analyze_repo
-from ..repo.git import apply_diff, run
+from ..repo.git import apply_diff, diff_working_tree
 from ..repo.loader import fresh_copy
 from ..sandbox.container import ENV_ERROR_CODES, Sandbox
 from ..sandbox.recipe import Recipe
@@ -212,10 +212,6 @@ class Roles:
     test_writer: ModelClient
     wrong_writer: ModelClient | None = None  # writes wrong versions and judges survivors; optional
 
-    @classmethod
-    def all(cls, client: ModelClient) -> "Roles":
-        return cls(client, client, client)
-
     def models(self) -> dict[str, str]:
         out = {"proposer": self.proposer.model, "implementer": self.implementer.model,
                "test_writer": self.test_writer.model}
@@ -311,6 +307,11 @@ def size_label(solution_diff: str) -> str:
     return "medium" if lines <= 80 and files <= 4 else "hard"
 
 
+def _tagged(summary: str, tag: str, who: str) -> list[str]:
+    """The lines of an agent's `finish` summary that start with `tag`, as notes."""
+    return [f"{who}: {line.strip()}" for line in summary.splitlines() if line.strip().startswith(tag)]
+
+
 def instruction_problems(instruction: str) -> list[str]:
     """Cheap format checks on a ticket, before any money is spent building it."""
     problems = []
@@ -342,11 +343,17 @@ class Factory:
         self.repairs, self.baseline_runs, self.max_tokens, self.keep = repairs, baseline_runs, max_tokens, keep
         self.grid = grid
         self.profile = analyze_repo(base, recipe.source, recipe.commit)
+        self.hints = recipe.hints or "(nothing recorded)"
+        tests_at = ", ".join(recipe.test_paths)
+        self.implementer_system = IMPLEMENTER.format(test_paths=tests_at, hints=self.hints)
+        self.test_writer_system = TEST_WRITER.format(test_paths=tests_at, hints=self.hints)
 
     # -- working copies ------------------------------------------------------------------------
 
-    def _copy(self, attempt: str, label: str, diffs: Sequence[str] = ()) -> Path:
+    def _copy(self, attempt: str, label: str, copies: list[Path], diffs: Sequence[str] = ()) -> Path:
+        """A fresh copy with `diffs` applied, added to `copies` at once so it is removed however the run ends."""
         work = fresh_copy(self.base, self.recipe.commit, self.workspace, f"{attempt}-{label}", history=False)
+        copies.append(work)
         with (work / ".git" / "info" / "exclude").open("a") as fh:
             fh.write("\n.tf/\n")
         for diff in diffs:
@@ -357,12 +364,9 @@ class Factory:
 
     def _diff(self, work: Path, tests: bool) -> str:
         """Changes in the working copy against the base commit: the test files, or everything else."""
-        run(["git", "add", "-A", "--intent-to-add"], cwd=work)
         if tests:
-            spec = list(self.recipe.test_paths)
-        else:
-            spec = [".", *(f":(exclude){p}" for p in self.recipe.test_paths)]
-        return run(["git", "diff", "HEAD", "--", *spec], cwd=work).output
+            return diff_working_tree(work, list(self.recipe.test_paths))
+        return diff_working_tree(work, [".", *(f":(exclude){p}" for p in self.recipe.test_paths)])
 
     def _test_tool(self, attempt: str, work: Path, purpose: str):
         def run_them(targets: list[str]) -> str:
@@ -395,20 +399,33 @@ class Factory:
         copies: list[Path] = []
         try:
             self._run(attempt, list(avoid), copies)
+        except Exception as exc:  # one candidate's crash is its own rejection; the next candidate still runs
+            self._crashed(attempt, exc)
         finally:
-            totals = self.ledger.totals().get(attempt.attempt, {})
-            attempt.cost_usd = totals.get("cost_usd", 0.0)
-            attempt.model_seconds = totals.get("model_seconds", 0.0)
-            attempt.container_seconds = totals.get("container_seconds", 0.0)
-            self.ledger.record("attempt", attempt.attempt, generated_task=attempt.task_id, accepted=attempt.accepted,
-                               stage=attempt.stage, reason=attempt.reason, repair_rounds=attempt.repair_rounds,
-                               test_repair_rounds=attempt.test_repair_rounds,
-                               seconds=round(time.monotonic() - started, 1))
+            self._close(attempt, "attempt", started, copies, repair_rounds=attempt.repair_rounds,
+                        test_repair_rounds=attempt.test_repair_rounds)
             self._file(attempt)
-            if not self.keep:
-                for c in copies:
-                    shutil.rmtree(c, ignore_errors=True)
         return attempt
+
+    @staticmethod
+    def _crashed(attempt: Attempt, exc: Exception) -> None:
+        crash = f"crashed: {type(exc).__name__}: {str(exc)[:300]}"
+        if attempt.reason:  # keep the verdict reached before the crash, and say what happened after it
+            attempt.notes.append(crash)
+        attempt.reason = attempt.reason or crash
+
+    def _close(self, attempt: Attempt, kind: str, started: float, copies: list[Path], **extra) -> None:
+        """What ends every attempt, however it ended: its totals, its ledger record and its working copies."""
+        totals = self.ledger.totals().get(attempt.attempt, {})
+        attempt.cost_usd = totals.get("cost_usd", 0.0)
+        attempt.model_seconds = totals.get("model_seconds", 0.0)
+        attempt.container_seconds = totals.get("container_seconds", 0.0)
+        self.ledger.record(kind, attempt.attempt, generated_task=attempt.task_id, accepted=attempt.accepted,
+                           stage=attempt.stage, reason=attempt.reason, **extra,
+                           seconds=round(time.monotonic() - started, 1))
+        if not self.keep:
+            for c in copies:
+                shutil.rmtree(c, ignore_errors=True)
 
     def _stopped(self, attempt: Attempt, result: AgentResult, what: str) -> bool:
         """True when an agent run ended in a way that makes its output unusable."""
@@ -426,17 +443,15 @@ class Factory:
 
     def _run(self, attempt: Attempt, avoid: list[str], copies: list[Path]) -> None:
         r, a = self.recipe, attempt.attempt
-        hints = r.hints or "(nothing recorded)"
-        tests_at = ", ".join(r.test_paths)
 
         # 1. Proposer: reads the repository, writes the ticket.
-        work = self._copy(a, "propose")
-        copies.append(work)
+        work = self._copy(a, "propose", copies)
         avoid_text = ""
         if avoid:
             avoid_text = "- It must differ in behaviour from these features, which already exist as tasks:\n" + \
                 "".join(f"    - {t}\n" for t in avoid)
-        system = PROPOSER.format(instruction_file=INSTRUCTION_FILE, focus=r.focus or ".", avoid=avoid_text, hints=hints)
+        system = PROPOSER.format(instruction_file=INSTRUCTION_FILE, focus=r.focus or ".", avoid=avoid_text,
+                                 hints=self.hints)
         box = Toolbox(work, writable=(INSTRUCTION_FILE,))
         result = self._agent(a, "proposer", self.roles.proposer, system, "Propose the feature now.", box, 30)
         if self._stopped(attempt, result, "proposing a feature"):
@@ -457,12 +472,11 @@ class Factory:
 
         # 2. Implementer: builds the reference. Test files are read-only for it.
         attempt.stage = "implement"
-        impl = self._copy(a, "implement")
-        copies.append(impl)
-        system = IMPLEMENTER.format(test_paths=tests_at, hints=hints)
+        impl = self._copy(a, "implement", copies)
         locked = (*r.test_paths, *r.protected, ".tf/*")  # what the implementer may read but never write
         box = Toolbox(impl, self._test_tool(a, impl, "implementer tests"), read_only=locked)
-        result = self._agent(a, "implementer", self.roles.implementer, system, ticket_prompt, box, 40)
+        result = self._agent(a, "implementer", self.roles.implementer, self.implementer_system, ticket_prompt,
+                             box, 40)
         if self._stopped(attempt, result, "implementing the reference"):
             return
         solution = self._diff(impl, tests=False)
@@ -476,11 +490,10 @@ class Factory:
 
         # 3. Test writer: a clean copy that never held the reference; may write test files only.
         attempt.stage = "write_tests"
-        clean = self._copy(a, "tests")
-        copies.append(clean)
-        system = TEST_WRITER.format(test_paths=tests_at, hints=hints)
+        clean = self._copy(a, "tests", copies)
         box = Toolbox(clean, self._test_tool(a, clean, "test writer tests"), writable=r.test_paths)
-        result = self._agent(a, "test_writer", self.roles.test_writer, system, ticket_prompt, box, 40)
+        result = self._agent(a, "test_writer", self.roles.test_writer, self.test_writer_system, ticket_prompt,
+                             box, 40)
         if self._stopped(attempt, result, "writing the tests"):
             return
         tests = self._diff(clean, tests=True)
@@ -492,7 +505,6 @@ class Factory:
         attempt.stage = "validate"
         turns = ["implementer", "test_writer"] * self.repairs
         before_test_repair: set[str] | None = None
-        implementer_system = IMPLEMENTER.format(test_paths=tests_at, hints=hints)
         while True:
             pkg, report = self._check(attempt, instruction, solution, tests)
             attempt.report, attempt.package = report, pkg
@@ -521,38 +533,33 @@ class Factory:
                 turn = turns.pop(0)
                 if turn == "implementer":
                     n = attempt.repair_rounds + 1
-                    fix = self._copy(a, f"repair{n}", [solution, tests])
-                    copies.append(fix)
+                    fix = self._copy(a, f"repair{n}", copies, [solution, tests])
                     box = Toolbox(fix, self._test_tool(a, fix, "repair tests"), read_only=locked)
-                    result = self._agent(a, f"implementer_repair{n}", self.roles.implementer, implementer_system,
+                    result = self._agent(a, f"implementer_repair{n}", self.roles.implementer, self.implementer_system,
                                          ticket_prompt + "\n\n" + REPAIR.format(failures=listed), box, 30)
                     if self._stopped(attempt, result, "repairing the reference"):
                         return
-                    attempt.notes += [f"implementer, repair round {n}: {line.strip()}"
-                                      for line in result.summary.splitlines() if line.strip().startswith("UNFAIR:")]
+                    attempt.notes += _tagged(result.summary, "UNFAIR:", f"implementer, repair round {n}")
                     revised = self._diff(fix, tests=False)
                     if revised.strip() and revised != solution:
                         solution, changed, attempt.repair_rounds = revised, True, n
                 elif new_failing:
                     n = attempt.test_repair_rounds + 1
-                    seen = self._copy(a, f"observe{n}", [solution, tests])
-                    copies.append(seen)
+                    seen = self._copy(a, f"observe{n}", copies, [solution, tests])
                     observed = run_tests(self.sandbox, r, self.image, seen,
                                          r.targeted(runnable_tests(r, tests)))
                     self.ledger.container_run(a, "new tests against the reference", observed.result.duration_s,
                                               observed.result.exit_code)
-                    fix = self._copy(a, f"test-repair{n}", [tests])  # the tests alone: still no reference here
-                    copies.append(fix)
+                    fix = self._copy(a, f"test-repair{n}", copies, [tests])  # the tests alone: no reference here
                     # Names and first lines only. A traceback would print lines of the reference.
                     failures = "\n".join(f"- {t}: {observed.messages.get(t, '(no message)')}" for t in new_failing[:40])
                     prompt = ticket_prompt + "\n\n" + TEST_REPAIR.format(failures=failures)
                     box = Toolbox(fix, self._test_tool(a, fix, "test repair tests"), writable=r.test_paths)
                     result = self._agent(a, f"test_writer_repair{n}", self.roles.test_writer,
-                                         TEST_WRITER.format(test_paths=tests_at, hints=hints), prompt, box, 30)
+                                         self.test_writer_system, prompt, box, 30)
                     if self._stopped(attempt, result, "repairing the tests"):
                         return
-                    attempt.notes += [f"test writer, repair round {n}: {line.strip()}"
-                                      for line in result.summary.splitlines() if line.strip().startswith("IMPLEMENTATION:")]
+                    attempt.notes += _tagged(result.summary, "IMPLEMENTATION:", f"test writer, repair round {n}")
                     revised = self._diff(fix, tests=True)
                     if revised.strip() and revised != tests:
                         tests, changed, attempt.test_repair_rounds = revised, True, n
@@ -690,21 +697,19 @@ class Factory:
     def _strengthen(self, attempt: Attempt, instruction: str, tests: str, told: list, copies: list[Path]) -> str | None:
         """One round for the test writer: it is told, in the ticket's words, what got past its tests."""
         r, a = self.recipe, attempt.attempt
-        work = self._copy(a, "strengthen", [tests])  # the tests alone: no reference in this copy
-        copies.append(work)
+        work = self._copy(a, "strengthen", copies, [tests])  # the tests alone: no reference in this copy
         behaviours = "\n".join(f"- {v.description}" + (f" (requirement {v.requirement})" if v.requirement else "")
                                for v in told[:30])
         prompt = f"The ticket:\n\n{instruction}\n\n" + STRENGTHEN.format(behaviours=behaviours)
         box = Toolbox(work, self._test_tool(a, work, "strengthening tests"), writable=r.test_paths)
-        system = TEST_WRITER.format(test_paths=", ".join(r.test_paths), hints=r.hints or "(nothing recorded)")
-        result = self._agent(a, "test_writer_strengthen", self.roles.test_writer, system, prompt, box, 30)
+        result = self._agent(a, "test_writer_strengthen", self.roles.test_writer, self.test_writer_system, prompt,
+                             box, 30)
         if result.stop_reason == "budget":
             attempt.out_of_budget = True
         if not result.finished:
             attempt.notes.append(f"strengthening round did not finish ({result.stop_reason})")
             return None
-        attempt.notes += [f"test writer, strengthening: {line.strip()}" for line in result.summary.splitlines()
-                          if line.strip().startswith("NOT REQUIRED:")]
+        attempt.notes += _tagged(result.summary, "NOT REQUIRED:", "test writer, strengthening")
         revised = self._diff(work, tests=True)
         return revised if revised.strip() and revised != tests else None
 
@@ -720,8 +725,6 @@ class Factory:
     def harden_existing(self, package_dir: Path) -> Attempt:
         """Run the three-state check and the wrong-version grid on a package that already exists, and write
         the result back into its folder (strengthened tests included)."""
-        from ..packaging.writer import read_package
-
         if not self.grid:
             raise ValueError("harden_existing needs grid options")
         old = read_package(package_dir)
@@ -729,6 +732,7 @@ class Factory:
                           title=old.spec.title, instruction=old.spec.instruction)
         copies: list[Path] = []
         started = time.monotonic()
+        crashed = False
         try:
             pkg, report = self._check(attempt, old.spec.instruction, old.solution_diff, old.tests_diff)
             attempt.report, attempt.package = report, pkg
@@ -736,18 +740,14 @@ class Factory:
                 self._harden(attempt, old.spec.instruction, old.solution_diff, old.tests_diff, copies)
             else:
                 attempt.reason = self._why(report)
+        except Exception as exc:  # a crash is no verdict on the package, and the next package still runs
+            crashed = True
+            self._crashed(attempt, exc)
         finally:
-            totals = self.ledger.totals().get(attempt.attempt, {})
-            attempt.cost_usd = totals.get("cost_usd", 0.0)
-            attempt.model_seconds = totals.get("model_seconds", 0.0)
-            attempt.container_seconds = totals.get("container_seconds", 0.0)
-            self.ledger.record("harden", attempt.attempt, generated_task=attempt.task_id, accepted=attempt.accepted,
-                               stage=attempt.stage, reason=attempt.reason,
-                               strengthening_rounds=attempt.strengthening_rounds,
-                               seconds=round(time.monotonic() - started, 1))
-            if not self.keep:
-                for c in copies:
-                    shutil.rmtree(c, ignore_errors=True)
+            self._close(attempt, "harden", started, copies, strengthening_rounds=attempt.strengthening_rounds)
+        if crashed:
+            attempt.accepted, attempt.package_dir = False, package_dir  # the package is left as it was
+            return attempt
         pkg = attempt.package
         pkg.spec.created_at, pkg.spec.difficulty, pkg.spec.tags = old.spec.created_at, old.spec.difficulty, old.spec.tags
         pkg.spec.task_type = old.spec.task_type

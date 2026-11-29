@@ -34,8 +34,19 @@ def run(cmd: str | list[str], cwd: Path, timeout: int = 600, shell: bool = False
         return CmdResult(None, out + "\n[timeout]", time.monotonic() - start)
 
 
+# A working copy's own .git/config can name commands for git to run (a file monitor, hooks, an external diff
+# tool, a pager). Code under test or an agent could plant one, so git on the host ignores them all.
+SAFE_GIT = ("git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "diff.external=",
+            "-c", "core.pager=cat")
+
+
+def git_cmd(*args: str) -> list[str]:
+    """The argument list for one hardened git call."""
+    return [*SAFE_GIT, *args]
+
+
 def git(*args: str, cwd: Path) -> str:
-    res = run(["git", *args], cwd=cwd)
+    res = run(git_cmd(*args), cwd=cwd)
     if res.exit_code != 0:
         raise RuntimeError(f"git {' '.join(args)} failed:\n{res.output}")
     return res.output.strip()
@@ -52,15 +63,15 @@ def apply_diff(repo: Path, diff_text: str) -> CmdResult:
     patch = repo / ".task_factory.patch"
     patch.write_text(diff_text if diff_text.endswith("\n") else diff_text + "\n")
     try:
-        return run(["git", "apply", "--whitespace=nowarn", str(patch)], cwd=repo)
+        return run(git_cmd("apply", "--whitespace=nowarn", str(patch)), cwd=repo)
     finally:
         patch.unlink(missing_ok=True)
 
 
 def diff_working_tree(repo: Path, paths: list[str] | None = None) -> str:
-    """Unified diff of uncommitted changes (including new files) against HEAD."""
+    """Unified diff of uncommitted changes (including new files) against HEAD. `paths` are git pathspecs."""
     git("add", "-A", "--intent-to-add", cwd=repo)
-    args = ["diff", "HEAD"]
+    args = ["diff", "--no-ext-diff", "--no-textconv", "HEAD"]
     if paths:
         args += ["--", *paths]
-    return run(["git", *args], cwd=repo).output
+    return run(git_cmd(*args), cwd=repo).output

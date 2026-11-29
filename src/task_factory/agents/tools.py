@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Callable
 
 from ..llm.client import ToolSpec
+from ..repo.git import git_cmd, run
 
 MAX_OUTPUT = 12000
 
@@ -68,7 +69,7 @@ class Toolbox:
         p = (self.root / rel).resolve()
         if p != self.root and self.root not in p.parents:
             raise ToolError(f"path is outside the repository: {rel}")
-        if ".git" in p.relative_to(self.root).parts:
+        if ".git" in (part.lower() for part in p.relative_to(self.root).parts):  # `.GIT` is `.git` on most disks
             raise ToolError("the .git directory is off limits")
         return p
 
@@ -79,8 +80,7 @@ class Toolbox:
             raise ToolError(f"this role may not write {rel}")
 
     def _git(self, *args: str) -> str:
-        proc = subprocess.run(["git", *args], cwd=self.root, capture_output=True, text=True, timeout=60)
-        return proc.stdout + proc.stderr
+        return run(git_cmd(*args), cwd=self.root, timeout=60).output
 
     # -- tools -----------------------------------------------------------------------------
 
@@ -88,14 +88,17 @@ class Toolbox:
         self._path(path)
         return _clip(self._git("ls-files", "--cached", "--others", "--exclude-standard", "--", path)) or "(no files)"
 
-    def read_file(self, path: str, start: int = 1, end: int | None = None) -> str:
+    def _read(self, path: str) -> str:
         p = self._path(path)
         if not p.is_file():
             raise ToolError(f"no such file: {path}")
         try:
-            lines = p.read_text().splitlines()
+            return p.read_text()
         except UnicodeDecodeError as exc:
             raise ToolError(f"not a text file: {path}") from exc
+
+    def read_file(self, path: str, start: int = 1, end: int | None = None) -> str:
+        lines = self._read(path).splitlines()
         start = max(1, start)
         chosen = lines[start - 1: end]
         return _clip("\n".join(f"{n}\t{line}" for n, line in enumerate(chosen, start))) or "(empty)"
@@ -114,10 +117,7 @@ class Toolbox:
         return f"wrote {rel} ({len(content.splitlines())} lines)"
 
     def replace_in_file(self, path: str, old: str, new: str) -> str:
-        p = self._path(path)
-        if not p.is_file():
-            raise ToolError(f"no such file: {path}")
-        text = p.read_text()
+        text = self._read(path)
         count = text.count(old)
         if count != 1:
             raise ToolError(f"`old` must match exactly once; it matches {count} times")
@@ -140,3 +140,5 @@ class Toolbox:
             return f"ERROR: {exc}"
         except TypeError as exc:
             return f"ERROR: bad arguments for {name}: {exc}"
+        except (OSError, ValueError, subprocess.TimeoutExpired) as exc:  # a bad path or a test run that hung
+            return f"ERROR: {name} failed: {type(exc).__name__}: {exc}"

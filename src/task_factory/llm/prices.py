@@ -9,9 +9,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-PRICES_READ_ON = "2026-11-21"
-PRICES_SOURCE = "https://developers.openai.com/api/docs/pricing"
-
 # Above this many input tokens some models bill at a higher rate. The adapter refuses such requests.
 LONG_CONTEXT_TOKENS = 272_000
 
