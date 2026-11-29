@@ -1,6 +1,6 @@
 # Status and next steps
 
-**Updated:** 2026-11-22. **Deadline:** 6 Dec 2026 (15 days). **Team:** one person.
+**Updated:** 2026-11-29. **Deadline:** 6 Dec 2026 (7 days; submission planned for 5 Dec, code freeze 3 Dec). **Team:** one person.
 
 For the numbers and the roadmap at a glance see [DASHBOARD.md](../DASHBOARD.md), which is generated; the
 plan behind it is [roadmap.toml](roadmap.toml). This page is the entry point for the detail: where each part of the planning is written down, what state the project is in,
@@ -34,8 +34,8 @@ Not saved as a document: the chat itself. Its conclusions are in the files above
 | Research | Finished. Direction chosen: invented features that change existing code, with visible per-task evidence. |
 | Checking side | **Built and tested.** One environment image per repository; each state runs in a fresh container with the network off; results are graded per test. On top of the three states, a **wrong-version grid** decides acceptance: the tests must catch at least 80% of wrong versions of the reference, overall and per kind. Design and limits in §5. |
 | Generation side | **Built and run on a real model.** Proposer, implementer and test writer, each in its own working copy with its own write permissions; one repair round per side; then the grid, a gap hunter that reads the tests, and one strengthening round for the test writer. Every candidate ends as a package or as a rejection with a reason. Results in §6. |
-| Tasks | **Six accepted under the full gate, with no manual edit, on all four repositories:** django-oscar 1, Spring PetClinic 1, Express 3, Flask app 1. In every one the gap hunter's ten wrong versions got past the first tests and were caught after one strengthening round. Names, counts and costs are in [DASHBOARD.md](../DASHBOARD.md); three earlier candidates were rejected with reasons. |
-| Model and spend | OpenAI, through the owner's key; cap 2 US dollars, enforced in code. Spent so far: $0.76. |
+| Tasks | **Eight accepted under the full gate, with no manual edit, on all four repositories** (target met 23 Nov): django-oscar 2, Spring PetClinic 2, Express 3, Flask app 1. In every one the gap hunter's ten wrong versions got past the first tests and were caught after one strengthening round. Each has an evidence card (`CARD.md`); all are in [GALLERY.md](../GALLERY.md) with the funnel. Names, counts and costs are in [DASHBOARD.md](../DASHBOARD.md); three earlier candidates were rejected with reasons. |
+| Model and spend | OpenAI, through the owner's key; cap 2 US dollars, enforced in code. Spent so far: $1.01, roughly seven more candidates. |
 | Own tests | 78, all passing locally and on GitHub's CI; 27 of them run real containers. |
 | Reviewer findings | Fed into the roles' instructions, never into a task (an edit to a task would be a manual edit). The reviewers' wrong implementations for the django-oscar task are kept in `workspace/audit-oscar-prefdefaults/` as material for the wrong-version grid. |
 | Version control | Git repository since 21 Nov, pushed to a **private** GitHub repository (`nexkrit-coding-task-factory`). It must be made public before the submission. Generated tasks under `output/` are committed; working copies, transcripts and logs are not. |
@@ -95,10 +95,13 @@ What django-oscar costs us:
 | 2 | ~~Go-ahead for a Git repository and first commit~~ Done 21 Nov (private repository). Still to do: make it public | Before 5 Dec |
 | 3 | ~~A model API key~~ Done 21 Nov (OpenAI key, in the local `.env`) | |
 | 4 | ~~A spending cap~~ Done 21 Nov: 2 US dollars. Optional: also set a monthly budget on the provider's dashboard, since the cap in code only guards calls made by this project | |
-| 7 | Review the accepted tasks under `output/tasks/` and the two reviewer briefs (`review/panel.md`, written before the grid): ship, ship with a marked manual edit, or regenerate | Before 27 Nov, with item 6 |
+| 7 | Review the eight accepted tasks under `output/tasks/` and the two reviewer briefs (`review/panel.md`, written before the grid): ship, ship with a marked manual edit, or regenerate | **Overdue** (was 27 Nov), with item 6 |
+| 9 | Raise the spending cap or not: about $1 is left, roughly seven more candidates. Matters only for a model comparison or extra tasks | **Overdue** (was 26 Nov) |
+| 10 | Check the Actions minutes left this month (Settings, Billing); a django-oscar run uses about 30 | **Overdue** (was 25 Nov) |
+| 11 | A key for a second model vendor, for the in-pipeline reviewer panel, or agree to drop it and state it as a limitation | Before 30 Nov |
 | 8 | ~~Long runs need a machine that stays awake~~ Done 22 Nov: the **Task factory** workflow runs generation and the grid on GitHub Actions (start it from the Actions tab). The model key is a repository secret, added by the owner | |
 | 5 | Your name as team leader, for slide 1 | Before 4 Dec |
-| 6 | Policy on hand-fixed tasks: ship only unedited ones, or mark edited ones | Before 27 Nov |
+| 6 | Policy on hand-fixed tasks: ship only unedited ones, or mark edited ones (all eight are unedited) | **Overdue** (was 27 Nov) |
 
 ### Build order
 
@@ -111,10 +114,14 @@ From the Judge's plan in [research/IDEAS.md §4](research/IDEAS.md). Dates are t
 | 21 Nov | A hand-written task's reference and tests validated inside a container, with timing | **Done** (flaskr, about 3 s) |
 | 22–23 Nov | Real model adapter behind the interface; proposer, implementer and test-writer roles; rejected candidates logged with reasons | **Done 21 Nov** |
 | 24 Nov | One invented feature passes the three-state check with no manual edit. Record yield, minutes and cost. **If this fails, cut scope as IDEAS.md describes.** | **Met 21 Nov**, on the Flask app and on django-oscar. Yield, minutes and cost are in §6; the sample is five candidates |
-| 26 Nov | Stub control, reruns of the tests-only state, mutants, first evidence card, three accepted tasks | **Wrong-version grid done 21 Nov** (it replaces plain mutants). Three tasks accepted, two of them not yet through the gap hunter. Still to do: stub control, reruns of the tests-only state, evidence card |
-| 27 Nov – 3 Dec | ~~Wrong versions~~ (done), ~~second repository~~ (done, plus a third), interface section, six to eight tasks, gallery, funnel, reviewer panel, author review, demo mode; **model selection per role** | Needs items 4 and 6 |
+| 26 Nov | Stub control, reruns of the tests-only state, mutants, first evidence card, three accepted tasks | Grid done 21 Nov (it replaces plain mutants); tasks and evidence cards done. **Overdue: stub control and reruns of the tests-only state** |
+| 27 Nov – 3 Dec | ~~Wrong versions~~, ~~second repository~~ (plus a third), ~~six to eight tasks~~ (eight, 23 Nov), ~~gallery~~ and ~~funnel~~ (24 Nov); still to do: interface section with a requirement-to-test map (**overdue**, was 29 Nov), reviewer panel (needs item 11), author review (items 6 and 7), demo mode with a replay option, model choice per role, cheap guardrails (instruction leakage, git history stripped, trivial diffs rejected) | Needs items 6, 7, 11 |
 | 3 Dec | Code freeze | |
-| 4–5 Dec | Video, deck, clean-clone test; submit on 5 Dec (deadline 6 Dec) | Needs item 5 |
+| 4–5 Dec | Video, deck, technical explanation (reused components, manual-edits log, limitations), clean-clone test, repository made public; submit on 5 Dec (deadline 6 Dec) | Needs items 2 and 5 |
+
+Order of work for 29 Nov – 3 Dec: demo mode first (the brief asks for a live demo, and the CLI has no such
+command yet), then stub control and reruns with a re-check of all eight tasks, then the requirement-to-test
+map and the cheap guardrails, then the model-choice note.
 
 ## 5. Known gaps in the checker and the pipeline
 
