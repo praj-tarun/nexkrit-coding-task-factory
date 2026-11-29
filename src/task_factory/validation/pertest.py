@@ -32,9 +32,10 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from ..models import StateOutcome, StateResult, TaskPackage, ValidationReport
+from ..repo import diff
 from ..repo.git import CmdResult, apply_diff, run
 from ..repo.loader import fresh_copy
-from ..results.junit import failure_messages, TestOutcome, parse_junit_files, summarise
+from ..results.junit import TestOutcome, read_reports, summarise
 from ..sandbox.container import ENV_ERROR_CODES, Sandbox
 from ..sandbox.recipe import Recipe
 from .guardrails import package_problems
@@ -49,6 +50,12 @@ Results = dict[str, TestOutcome]
 
 @dataclass
 class Grading:
+    # The lists that together hold every new test that passes with the reference (each is in exactly one),
+    # and the lists of new tests that fail with the reference: what a repair round may work on.
+    NEW_TEST_KEYS = ("fail_to_pass", "new_passing_without_feature", "new_skipped_without_feature",
+                     "new_flaky_without_feature", "passes_against_stub")
+    REFERENCE_FAILURE_KEYS = ("new_not_passing", "new_not_passing_in_suite")
+
     fail_to_pass: list[str] = field(default_factory=list)
     # How each fail-to-pass test failed without the feature: "failed" (an assertion), "error" (it
     # raised), "missing" (its file could not be collected) or "build" (the tests did not compile).
@@ -127,7 +134,13 @@ class Grading:
 
 
 def _passed(results: Results) -> set[str]:
-    return {t for t, o in results.items() if o is TestOutcome.PASSED}
+    return {t for t, o in results.items() if o == TestOutcome.PASSED}
+
+
+def stable_and_ever(runs: list[Results]) -> tuple[set[str], set[str]]:
+    """(tests that passed in every run, tests that passed in at least one). Outcomes may be stored strings."""
+    passed = [_passed(r) for r in runs]
+    return set.intersection(*passed), set.union(*passed)
 
 
 def grade(baseline_runs: list[Results], reference_full: Results, reference_new: Results,
@@ -146,8 +159,7 @@ def grade(baseline_runs: list[Results], reference_full: Results, reference_new: 
     """
     if not baseline_runs:
         raise ValueError("at least one baseline run is required")
-    stable = set.intersection(*[_passed(r) for r in baseline_runs])
-    ever_passed = set.union(*[_passed(r) for r in baseline_runs])
+    stable, ever_passed = stable_and_ever(baseline_runs)
     seen = set().union(*[set(r) for r in baseline_runs])
 
     g = Grading(removed_runs=1 + len(removed_reruns or []), passes_against_stub=[] if stub_new is not None else None)
@@ -192,33 +204,17 @@ def grade(baseline_runs: list[Results], reference_full: Results, reference_new: 
 
 # -- running the states ------------------------------------------------------------------------
 
-_DIFF_TARGET = re.compile(r"^\+\+\+ b/(.+?)\s*$", re.MULTILINE)
-
-
-def files_in_diff(diff_text: str) -> list[str]:
-    return sorted(set(_DIFF_TARGET.findall(diff_text)))
+files_in_diff = diff.files  # every path a diff touches, deleted files and rename sources included
 
 
 def runnable_tests(recipe: Recipe, diff_text: str) -> list[str]:
     """The files in a tests diff that this repository's test runner can be pointed at."""
-    return [path for path in files_in_diff(diff_text) if recipe.is_runnable_test(path)]
+    return [path for path in diff.targets(diff_text) if recipe.is_runnable_test(path)]
 
 
-def test_files_in_diff(diff_text: str, style: str = "paths") -> list[str]:
-    """The same for the two built-in styles, without a recipe."""
-    out = []
-    for path in files_in_diff(diff_text):
-        name = Path(path).name
-        if style == "maven":
-            stem = Path(path).stem
-            if name.endswith(".java") and (stem.endswith(("Test", "Tests", "IT")) or stem.startswith("Test")):
-                out.append(path)
-        elif name.endswith(".py") and (name.startswith("test_") or name.endswith("_test.py")):
-            out.append(path)
-    return out
-
-
-test_files_in_diff.__test__ = False  # not a test, whatever a collector thinks of the name
+def read_files(work: Path, paths) -> dict[str, str | None]:
+    """path -> content in a working copy; None where there is no such file."""
+    return {path: (work / path).read_text() if (work / path).is_file() else None for path in paths}
 
 
 @dataclass
@@ -240,11 +236,8 @@ def run_tests(sandbox: Sandbox, recipe: Recipe, image: str, workdir: Path, comma
     clean = "rm -f " + " ".join(recipe.junit)
     result = sandbox.run(image, workdir, f"{clean}; {command}", recipe.timeout_s, {**recipe.env, **(env or {})})
     reports = sorted(p for pattern in recipe.junit for p in workdir.glob(pattern))
-    try:
-        tests = parse_junit_files(reports) if reports else None
-    except ValueError:
-        tests = None
-    return Run(result, tests, failure_messages(reports) if tests else {})
+    tests, messages = read_reports(reports) if reports else (None, {})
+    return Run(result, tests, messages)
 
 
 def _prepare(base: Path, commit: str, workspace: Path, label: str, diffs: list[str]) -> tuple[Path, CmdResult | None]:
@@ -297,8 +290,7 @@ def baseline(sandbox: Sandbox, recipe: Recipe, image: str, base: Path, workspace
 
 def _baseline_summary(runs: list[Results]) -> str:
     """Why a baseline counts as passed although its last run may have failures: only stable tests are used."""
-    passed = [_passed(r) for r in runs]
-    stable, ever = set.intersection(*passed), set.union(*passed)
+    stable, ever = stable_and_ever(runs)
     never = set().union(*[set(r) for r in runs]) - ever
     return (f"{len(stable)} tests pass in every run and form the regression set; {len(ever - stable)} pass in "
             f"some runs only and {len(never)} in none (both left out). Exit code and counts are those of the last run.")
@@ -335,11 +327,10 @@ def _stub_run(pkg: TaskPackage, recipe: Recipe, sandbox: Sandbox, image: str, co
     if bad is not None:
         return None, "the tests diff did not apply for the stub"
     paths = files_in_diff(pkg.solution_diff)
-    read = lambda: {p: (work / p).read_text() if (work / p).is_file() else None for p in paths}
-    before = read()
+    before = read_files(work, paths)
     if apply_diff(work, pkg.solution_diff).exit_code != 0:
         return None, "the solution diff did not apply for the stub"
-    files, why = stub_files(before, read())
+    files, why = stub_files(before, read_files(work, paths))
     if why:
         return None, why
     for path, text in files.items():

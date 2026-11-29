@@ -29,12 +29,14 @@ import shutil
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from ..repo.diff import Hunk, hunks as parse_diff
 from ..repo.git import apply_diff
 from ..repo.loader import fresh_copy
 from ..results.junit import TestOutcome
 from ..sandbox.container import Sandbox
 from ..sandbox.recipe import Recipe
-from .pertest import run_tests, runnable_tests
+from .guardrails import is_code_line
+from .pertest import read_files, run_tests, runnable_tests
 
 # Which set of small changes fits a file: "python", "script" (JavaScript and relatives) or "typed"
 # (compiled C-like languages, where a bare `return;` would not build).
@@ -65,46 +67,6 @@ class WrongVersion:
 
 # -- reading the reference ---------------------------------------------------------------------
 
-_HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
-
-
-@dataclass
-class Hunk:
-    old_start: int
-    old_len: int
-    lines: list[str]  # with their leading " ", "+" or "-"
-
-    @property
-    def added(self) -> list[str]:
-        return [line[1:] for line in self.lines if line.startswith("+")]
-
-
-def parse_diff(diff_text: str) -> dict[str, list[Hunk]]:
-    """path -> hunks, for the text files in a unified diff. A path of a deleted file maps to its hunks too."""
-    files: dict[str, list[Hunk]] = {}
-    path, hunk = None, None
-    old_path = None
-    for line in diff_text.splitlines():
-        if line.startswith("diff --git"):
-            path, hunk = None, None
-        elif line.startswith("--- "):
-            old_path = line[4:].strip()
-        elif line.startswith("+++ "):
-            target = line[4:].strip()
-            path = target[2:] if target.startswith("b/") else (old_path[2:] if old_path and old_path.startswith("a/") else None)
-            if path:
-                files.setdefault(path, [])
-            hunk = None
-        elif path and (m := _HUNK.match(line)):
-            hunk = Hunk(int(m.group(1)), int(m.group(2) or 1), [])
-            files[path].append(hunk)
-        elif hunk is not None and line[:1] in (" ", "+", "-"):
-            hunk.lines.append(line)
-        elif hunk is not None and line == "":
-            hunk.lines.append(" ")
-    return files
-
-
 def apply_hunks(base_text: str | None, hunks: list[Hunk], skip: int | None = None) -> str | None:
     """`base_text` with the hunks applied, optionally all but one. None when the result is no file at all."""
     if base_text is None and all(i == skip for i in range(len(hunks))):
@@ -130,11 +92,6 @@ def apply_hunks(base_text: str | None, hunks: list[Hunk], skip: int | None = Non
                 cursor += 1
     out += lines[cursor:]
     return "\n".join(out) + ("\n" if out and (trailing or base_text is None) else "")
-
-
-def is_code_line(line: str) -> bool:
-    s = line.strip()
-    return bool(s) and not s.startswith(("#", "//", "*", "/*", '"""', "'''", "<!--", "{#"))
 
 
 # -- operator changes ----------------------------------------------------------------------------
@@ -344,31 +301,17 @@ def versions_from_edits(reference: dict[str, str], proposals: list[dict], kind: 
 
 # -- running ---------------------------------------------------------------------------------------
 
-def base_contents(base: Path, commit: str, paths: list[str]) -> dict[str, str | None]:
-    import subprocess
-
-    out: dict[str, str | None] = {}
-    for path in paths:
-        proc = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=base, capture_output=True)
-        out[path] = proc.stdout.decode("utf-8", "replace") if proc.returncode == 0 else None
-    return out
-
-
-def _read(work: Path, paths) -> dict[str, str | None]:
-    return {path: (work / path).read_text() if (work / path).is_file() else None for path in paths}
-
-
 def reference_contents(base: Path, commit: str, solution_diff: str, workspace: Path) -> tuple[dict, dict]:
     """(content at the base commit, content with the reference applied) for every file the solution touches,
     read from a working copy so they are exactly what the tests will run against."""
     paths = list(parse_diff(solution_diff))
     work = fresh_copy(base, commit, workspace, "reference-files")
     try:
-        before = _read(work, paths)
+        before = read_files(work, paths)
         res = apply_diff(work, solution_diff)
         if res.exit_code != 0:
             raise RuntimeError(f"the solution diff does not apply:\n{res.output}")
-        return before, _read(work, paths)
+        return before, read_files(work, paths)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -395,7 +338,7 @@ def run_grid(sandbox: Sandbox, recipe: Recipe, image: str, base: Path, workspace
             if res.exit_code != 0:
                 raise RuntimeError(f"a diff does not apply:\n{res.output}")
         touched = sorted(set(parse_diff(solution_diff)) | {path for v in versions for path in v.files})
-        reference = _read(work, touched)
+        reference = read_files(work, touched)
 
         first = run_tests(sandbox, recipe, image, work, command, env)
         if on_run:
@@ -478,7 +421,7 @@ def summarise(versions: list[WrongVersion]) -> dict:
         survived = sum(v.outcome == "survived" for v in items)
         excused = sum(v.outcome == "survived" and v.judged_unobservable for v in items)
         judged = caught + survived - excused
-        return {"versions": len(items), "caught": caught, "survived": survived,
+        return {"versions": len(items), "caught": caught, "survived": survived, "judged": judged,
                 "discarded": sum(v.outcome == "discarded" for v in items),
                 "survivors_judged_unobservable": excused,
                 "caught_rate_raw": round(caught / (caught + survived), 3) if caught + survived else None,

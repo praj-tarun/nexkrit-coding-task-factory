@@ -2,13 +2,16 @@
 
 ## Design principles
 
-1. **Repo-agnostic.** Nothing is hardcoded to one repository. Repo-specific facts (language, test command)
-   come from `repo/analyzer.py` or are overridden in config. *(Judging: implementation & repeatability, 25%)*
-2. **Validation is the source of truth.** Generated tasks are kept only when they pass the 3-state matrix.
-   Each state runs in a fresh clone of the pinned base commit. *(Validity, 25%)*
+1. **Repo-agnostic.** Nothing is hardcoded to one repository. Repo-specific facts (base image, set-up, test
+   commands, which files are tests and which steer the test runner) come from the repository's recipe,
+   `recipes/<name>.toml` (decision 17). *(Judging: implementation & repeatability, 25%)*
+2. **Validation is the source of truth.** Generated tasks are kept only when they pass the three-state check,
+   graded per test. Each state runs in a container, on a fresh copy of the pinned base commit. *(Validity, 25%)*
 3. **Stage boundaries are checkpoints.** propose → implement → test → validate are separate functions, so
    guardrails can sit between them. *(Originality & engineering judgement, 15%)*
-4. **Variation by behaviour.** Strategies target rule, behaviour and interaction changes, not text tweaks. *(Variation, 20%)*
+4. **Variation by behaviour.** Variation comes from the proposer's prompt (`PROPOSER` in
+   `generation/pipeline.py`), which asks for a real product rule with decisions in it, not a text tweak, and
+   from the titles of existing tasks, which it is given to avoid. *(Variation, 20%)*
 
 ## Guardrails (current + planned)
 
@@ -71,5 +74,4 @@ concentrates on new features; one "changes an existing rule" task is a stretch g
 
 ## Known limitations (to state honestly in the submission)
 
-- Validation runs on the host and is not yet sandboxed.
-- The test-command detection heuristic covers common ecosystems only.
+- Each repository needs a recipe written by hand (`recipes/*.toml`); nothing sets up an environment on its own.

@@ -45,48 +45,53 @@ def test_id(case: ET.Element) -> str:
 test_id.__test__ = False
 
 
-def parse_junit(text: str) -> dict[str, TestOutcome]:
-    """Map test id -> outcome for one JUnit XML document. Raises ``ValueError`` on unreadable XML."""
+def _root(text: str) -> ET.Element:
     try:
-        root = ET.fromstring(text)
+        return ET.fromstring(text)
     except ET.ParseError as exc:
         raise ValueError(f"unreadable JUnit XML: {exc}") from exc
-    results: dict[str, TestOutcome] = {}
+
+
+def _read(root: ET.Element, results: dict[str, TestOutcome], messages: dict[str, str], limit: int) -> None:
+    """Add one document's outcomes (keeping the worst per test id) and first failure lines."""
     for case in root.iter():
         if case.tag.rsplit("}", 1)[-1] != "testcase":
             continue
         tid, outcome = test_id(case), _outcome(case)
         if tid not in results or _SEVERITY[outcome] > _SEVERITY[results[tid]]:
             results[tid] = outcome
+        for child in case:
+            if child.tag.rsplit("}", 1)[-1] in ("failure", "error"):
+                text = (child.get("message") or child.text or "").strip().splitlines()
+                messages.setdefault(tid, (text[0] if text else "")[:limit])
+
+
+def parse_junit(text: str) -> dict[str, TestOutcome]:
+    """Map test id -> outcome for one JUnit XML document. Raises ``ValueError`` on unreadable XML."""
+    results: dict[str, TestOutcome] = {}
+    _read(_root(text), results, {}, 0)
     return results
 
 
-def failure_messages(paths: list[Path], limit: int = 300) -> dict[str, str]:
-    """Test id -> first line of its failure or error message. No traceback, so no source lines."""
-    out: dict[str, str] = {}
+def read_reports(paths: list[Path], limit: int = 300) -> tuple[dict[str, TestOutcome] | None, dict[str, str]]:
+    """Merge several report files (Surefire writes one per test class), each parsed once.
+
+    Returns (test id -> outcome, test id -> first line of its failure or error message; no traceback, so no
+    source lines). The outcomes are None when a file cannot be read: a broken report says nothing.
+    """
+    results: dict[str, TestOutcome] = {}
+    messages: dict[str, str] = {}
     for path in sorted(paths):
         try:
-            root = ET.fromstring(path.read_text(encoding="utf-8", errors="replace"))
-        except ET.ParseError:
-            continue
-        for case in root.iter():
-            if case.tag.rsplit("}", 1)[-1] != "testcase":
-                continue
-            for child in case:
-                if child.tag.rsplit("}", 1)[-1] in ("failure", "error"):
-                    text = (child.get("message") or child.text or "").strip().splitlines()
-                    out.setdefault(test_id(case), (text[0] if text else "")[:limit])
-    return out
+            _read(_root(path.read_text(encoding="utf-8", errors="replace")), results, messages, limit)
+        except ValueError:
+            return None, {}
+    return results, messages
 
 
-def parse_junit_files(paths: list[Path]) -> dict[str, TestOutcome]:
-    """Merge several report files (Surefire writes one per test class)."""
-    merged: dict[str, TestOutcome] = {}
-    for path in sorted(paths):
-        for tid, outcome in parse_junit(path.read_text(encoding="utf-8", errors="replace")).items():
-            if tid not in merged or _SEVERITY[outcome] > _SEVERITY[merged[tid]]:
-                merged[tid] = outcome
-    return merged
+def failure_messages(paths: list[Path], limit: int = 300) -> dict[str, str]:
+    """Test id -> first line of its failure or error message."""
+    return read_reports(paths, limit)[1]
 
 
 def summarise(results: dict[str, TestOutcome]) -> dict[str, int]:

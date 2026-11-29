@@ -15,8 +15,12 @@ import json
 import re
 import statistics
 import tomllib
+from dataclasses import dataclass
 from pathlib import Path
 
+from .ledger import Ledger
+from .repo import diff
+from .validation.pertest import Grading
 from .validation.requirements import requirement_map
 
 KIND_LABEL = {
@@ -71,13 +75,6 @@ def recipe_of(task_id: str, known: dict[str, dict]) -> str:
     return max(matches, key=len) if matches else "?"
 
 
-def ledger_events(root: Path) -> list[dict]:
-    path = root / "ledger" / "ledger.jsonl"
-    if not path.exists():
-        return []
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
-
-
 def task_totals(events: list[dict]) -> dict[str, dict]:
     """Model cost and time per task folder, over every run that worked on it (generation and each re-check)."""
     owner = {e["task_id"]: e["generated_task"] for e in events
@@ -112,11 +109,11 @@ def requirement_count(instruction: str) -> int:
     return len(re.findall(r"^\s*\d+\.\s", part, re.MULTILINE))
 
 
-def diff_size(diff: str) -> tuple[list[str], int, int]:
-    files = sorted(set(re.findall(r"^\+\+\+ b/(.+?)\s*$", diff, re.MULTILINE)))
-    added = sum(1 for line in diff.splitlines() if line.startswith("+") and not line.startswith("+++"))
-    removed = sum(1 for line in diff.splitlines() if line.startswith("-") and not line.startswith("---"))
-    return files, added, removed
+def judged(grid: dict) -> int:
+    """Wrong versions that count towards the caught rate. Older evidence files do not store the figure."""
+    if "judged" in grid:
+        return grid["judged"]
+    return grid.get("caught", 0) + grid.get("survived", 0) - grid.get("survivors_judged_unobservable", 0)
 
 
 def load_task(folder: Path, known: dict[str, dict], totals: dict[str, dict]) -> dict:
@@ -127,12 +124,36 @@ def load_task(folder: Path, known: dict[str, dict], totals: dict[str, dict]) -> 
     solution = (folder / "solution" / "solution.diff").read_text() if (folder / "solution" / "solution.diff").exists() else ""
     tests = (folder / "tests" / "tests.diff").read_text() if (folder / "tests" / "tests.diff").exists() else ""
     name = recipe_of(folder.name, known)
+    hardening = _json(folder / "hardening.json")
     return {"id": folder.name, "folder": folder, "meta": meta, "evidence": evidence, "record": record,
-            "hardening": _json(folder / "hardening.json"), "instruction": instruction, "solution": solution,
+            "hardening": hardening, "instruction": instruction, "solution": solution,
             "tests": tests, "recipe": name, "recipe_data": known.get(name, {}),
             "title": (meta.get("task") or {}).get("title") or record.get("title") or folder.name,
-            "totals": totals.get(folder.name, {"cost_usd": float(record.get("cost_usd") or 0), "model_seconds": 0.0,
-                                               "container_seconds": 0.0, "runs": set()})}
+            "totals": totals.get(folder.name, {
+                "cost_usd": float(record.get("cost_usd") or 0) + float(hardening.get("cost_usd") or 0),
+                "model_seconds": 0.0, "container_seconds": 0.0, "runs": set()})}
+
+
+@dataclass
+class Loaded:
+    """Everything the cards, the gallery and the dashboard are built from, read once."""
+    recipes: dict[str, dict]
+    ledger: Ledger
+    accepted: list[dict]
+    rejected: list[dict]
+
+
+def load_all(root: Path) -> Loaded:
+    known, ledger = recipes(root), Ledger(root / "ledger" / "ledger.jsonl")
+    totals = task_totals(ledger.events)
+    folders = lambda kind: [f for f in sorted((root / "output" / kind).glob("*")) if f.is_dir()]
+    return Loaded(known, ledger, [load_task(f, known, totals) for f in folders("tasks")],
+                  [load_task(f, known, totals) for f in folders("rejected")])
+
+
+def card_for(folder: Path, ledger_path: Path, root: Path = Path(".")) -> str:
+    """The evidence card of one task folder, with its cost from the given ledger."""
+    return card(load_task(folder, recipes(root), task_totals(Ledger(ledger_path).events)))
 
 
 # -- the card ----------------------------------------------------------------------------------------
@@ -144,11 +165,9 @@ def card(task: dict) -> str:
     grading, env, grid = ev.get("grading") or {}, ev.get("environment") or {}, ev.get("wrong_versions") or {}
     r = task["recipe_data"]
     source, commit = repo.get("source", r.get("source", "")), repo.get("base_commit", "")
-    sol_files, sol_add, sol_del = diff_size(task["solution"])
-    test_files, test_add, _ = diff_size(task["tests"])
-    new_tests = sum(len(grading.get(k) or []) for k in (
-        "fail_to_pass", "new_passing_without_feature", "new_skipped_without_feature", "new_flaky_without_feature",
-        "passes_against_stub"))
+    sol_files, sol_add, sol_del = diff.size(task["solution"])
+    test_files = diff.files(task["tests"])
+    new_tests = sum(len(grading.get(k) or []) for k in Grading.NEW_TEST_KEYS)
     stub = env.get("stub_control")
     stub_row = (f"| Fail without the feature but pass against a stub that only defines the new names (not counted) | "
                 f"{len(grading.get('passes_against_stub') or [])} |" if stub == "ran" else
@@ -208,9 +227,8 @@ def card(task: dict) -> str:
         lines += ["", "Warnings recorded by the check:", ""] + [f"- {_cell(w)}" for w in grading["warnings"]]
 
     if grid:
-        judged = grid["caught"] + grid["survived"] - grid.get("survivors_judged_unobservable", 0)
         lines += ["", "## Wrong versions: do the tests tell a correct solution from a wrong one?", "",
-                  f"The tests catch **{grid['caught']} of {judged}** wrong versions of the reference "
+                  f"The tests catch **{grid['caught']} of {judged(grid)}** wrong versions of the reference "
                   f"(required: {grid.get('required_caught_rate', 0.8):.0%} overall and per kind). "
                   f"{grid.get('discarded', 0)} more could not be run and do not count.", "",
                   "| Kind | Caught | Got past the tests | Could not be run |", "|---|---|---|---|"]
@@ -236,7 +254,7 @@ def card(task: dict) -> str:
             lines += ["", "Mechanical changes that got past the tests:", ""]
             lines += [f"- `{_short(v['change'], 160)}`" for v in survivors]
 
-    lines += requirement_section(task["instruction"], grid)
+    lines += requirement_section(task["instruction"], grid, ev.get("requirement_map"))
 
     notes = rec.get("notes") or []
     if notes:
@@ -258,13 +276,21 @@ def card(task: dict) -> str:
     return "\n".join(lines)
 
 
-def _covered(instruction: str, grid: dict) -> str:
-    rows = requirement_map(instruction, grid)
+def _requirement_rows(instruction: str, grid: dict, rows: list[dict] | None) -> list[dict]:
+    """The map stored in evidence.json (packaging/writer.py), or built here for packages written before it was."""
+    if not grid:
+        return []
+    return rows if rows is not None else requirement_map(instruction, grid)
+
+
+def _covered(task: dict) -> str:
+    ev = task["evidence"]
+    rows = _requirement_rows(task["instruction"], ev.get("wrong_versions") or {}, ev.get("requirement_map"))
     return f"{sum(r['status'] == 'covered' for r in rows)} of {len(rows)}" if rows else "-"
 
 
-def requirement_section(instruction: str, grid: dict) -> list[str]:
-    rows = requirement_map(instruction, grid) if grid else []
+def requirement_section(instruction: str, grid: dict, rows: list[dict] | None = None) -> list[str]:
+    rows = _requirement_rows(instruction, grid, rows)
     if not rows:
         return []
     counts = {s: sum(r["status"] == s for r in rows) for s in ("covered", "partly covered", "gap", "no evidence")}
@@ -288,11 +314,9 @@ def requirement_section(instruction: str, grid: dict) -> list[str]:
 
 # -- the gallery --------------------------------------------------------------------------------------
 
-def gallery(root: Path, accepted: list[dict], rejected: list[dict], events: list[dict]) -> str:
-    known = recipes(root)
-    paid = [e for e in events if e.get("kind") in ("model_call", "model_failure")]
-    spent = sum(e.get("cost_usd", 0.0) for e in paid)
-    gen_minutes = [e["seconds"] / 60 for e in events if e.get("kind") == "attempt" and e.get("seconds")]
+def gallery(loaded: Loaded) -> str:
+    known, accepted, rejected, spent = loaded.recipes, loaded.accepted, loaded.rejected, loaded.ledger.spent()
+    gen_minutes = [e["seconds"] / 60 for e in loaded.ledger.events if e.get("kind") == "attempt" and e.get("seconds")]
     lines = ["# Task gallery", "",
              "*Generated by `task-factory dashboard` from `output/` and the cost ledger. Each task links to its evidence "
              "card. Do not edit.*", "",
@@ -300,13 +324,12 @@ def gallery(root: Path, accepted: list[dict], rejected: list[dict], events: list
              "| Task | Repository | What it asks for | Reference | New tests | Wrong versions caught | Requirements covered | Cost |",
              "|---|---|---|---|---|---|---|---|"]
     for t in accepted:
-        files, added, removed = diff_size(t["solution"])
+        files, added, removed = diff.size(t["solution"])
         g, w = t["evidence"].get("grading") or {}, t["evidence"].get("wrong_versions") or {}
         new = len(g.get("fail_to_pass") or []) + len(g.get("new_passing_without_feature") or [])
-        judged = (w.get("caught", 0) + w.get("survived", 0) - w.get("survivors_judged_unobservable", 0)) if w else 0
         lines.append(f"| [{_cell(t['title'])}](output/tasks/{t['id']}/CARD.md) | {t['recipe']} | "
                      f"{_cell(_short(summary_of(t['instruction']), 140))} | {len(files)} file(s), +{added} −{removed} | {new} | "
-                     f"{w['caught']} of {judged} | {_covered(t['instruction'], w)} | ${t['totals']['cost_usd']:.2f} |" if w else
+                     f"{w['caught']} of {judged(w)} | {_covered(t)} | ${t['totals']['cost_usd']:.2f} |" if w else
                      f"| [{_cell(t['title'])}](output/tasks/{t['id']}/CARD.md) | {t['recipe']} | "
                      f"{_cell(_short(summary_of(t['instruction']), 140))} | {len(files)} file(s), +{added} −{removed} | {new} | not run | - | "
                      f"${t['totals']['cost_usd']:.2f} |")
@@ -340,20 +363,17 @@ def gallery(root: Path, accepted: list[dict], rejected: list[dict], events: list
     return "\n".join(lines)
 
 
-def write_all(root: Path) -> list[Path]:
+def write_all(root: Path, loaded: Loaded | None = None) -> list[Path]:
     """Write every card and the gallery. Returns the files written."""
-    known, events = recipes(root), ledger_events(root)
-    totals = task_totals(events)
-    accepted = [load_task(f, known, totals) for f in sorted((root / "output" / "tasks").glob("*")) if f.is_dir()]
-    rejected = [load_task(f, known, totals) for f in sorted((root / "output" / "rejected").glob("*")) if f.is_dir()]
+    loaded = loaded or load_all(root)
     written = []
-    for t in accepted:
+    for t in loaded.accepted:
         path = t["folder"] / "CARD.md"
         path.write_text(card(t))
         written.append(path)
-    for t in rejected:  # a card belongs to an accepted task; one left behind by a task that moved is removed
+    for t in loaded.rejected:  # a card belongs to an accepted task; one left behind by a task that moved is removed
         (t["folder"] / "CARD.md").unlink(missing_ok=True)
     path = root / "GALLERY.md"
-    path.write_text(gallery(root, accepted, rejected, events))
+    path.write_text(gallery(loaded))
     written.append(path)
     return written
