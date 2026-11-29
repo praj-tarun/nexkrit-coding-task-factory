@@ -145,7 +145,7 @@ class CardAndGalleryTests(unittest.TestCase):
             self.assertIn(expected, card)
         page = (self.root / "GALLERY.md").read_text()
         for expected in [
-            "| [Search posts](output/tasks/blog-search/CARD.md) | blog | Readers want to find posts. | 1 file(s), +2 −1 | 3 | 22 of 23 | $0.13 |",
+            "| [Search posts](output/tasks/blog-search/CARD.md) | blog | Readers want to find posts. | 1 file(s), +2 −1 | 3 | 22 of 23 | 1 of 3 | $0.13 |",
             "2 candidates generated, **1 accepted** (50%).",
             "| wrong-version grid | 1 |",
             "| shop | 1 | 0 |",
