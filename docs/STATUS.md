@@ -114,14 +114,14 @@ From the Judge's plan in [research/IDEAS.md §4](research/IDEAS.md). Dates are t
 | 21 Nov | A hand-written task's reference and tests validated inside a container, with timing | **Done** (flaskr, about 3 s) |
 | 22–23 Nov | Real model adapter behind the interface; proposer, implementer and test-writer roles; rejected candidates logged with reasons | **Done 21 Nov** |
 | 24 Nov | One invented feature passes the three-state check with no manual edit. Record yield, minutes and cost. **If this fails, cut scope as IDEAS.md describes.** | **Met 21 Nov**, on the Flask app and on django-oscar. Yield, minutes and cost are in §6; the sample is five candidates |
-| 26 Nov | Stub control, reruns of the tests-only state, mutants, first evidence card, three accepted tasks | Grid done 21 Nov (it replaces plain mutants); tasks and evidence cards done. **Overdue: stub control and reruns of the tests-only state** |
+| 26 Nov | Stub control, reruns of the tests-only state, mutants, first evidence card, three accepted tasks | Grid done 21 Nov (it replaces plain mutants); tasks and evidence cards done. Stub control and reruns done 29 Nov; six of eight tasks re-checked (django-oscar's two still to do) |
 | 27 Nov – 3 Dec | ~~Wrong versions~~, ~~second repository~~ (plus a third), ~~six to eight tasks~~ (eight, 23 Nov), ~~gallery~~ and ~~funnel~~ (24 Nov); still to do: interface section with a requirement-to-test map (**overdue**, was 29 Nov), reviewer panel (needs item 11), author review (items 6 and 7), demo mode with a replay option, model choice per role, cheap guardrails (instruction leakage, git history stripped, trivial diffs rejected) | Needs items 6, 7, 11 |
 | 3 Dec | Code freeze | |
 | 4–5 Dec | Video, deck, technical explanation (reused components, manual-edits log, limitations), clean-clone test, repository made public; submit on 5 Dec (deadline 6 Dec) | Needs items 2 and 5 |
 
 Order of work for 29 Nov – 3 Dec: demo mode first (the brief asks for a live demo, and the CLI has no such
-command yet), then stub control and reruns with a re-check of all eight tasks, then the requirement-to-test
-map and the cheap guardrails, then the model-choice note.
+command yet), then stub control and reruns with a re-check of all eight tasks (done 29 Nov, django-oscar's two
+still to re-check), then the requirement-to-test map and the cheap guardrails, then the model-choice note.
 
 ## 5. Known gaps in the checker and the pipeline
 
@@ -151,7 +151,7 @@ Still open:
 | django-oscar's suite sometimes hangs until the 900 s limit; a killed check is now repeated once, which costs up to 15 minutes. | Find the hanging test or run that suite with fewer workers |
 | A repair or strengthening round cannot remove a test without it showing: removed tests are recorded, and strengthened tests that remove any are dropped. In a repair round removal is still allowed. | Revisit with yield figures |
 | One fail-to-pass test is enough for acceptance. | Raise the bar once yield figures exist |
-| New tests that fail only because a name is missing (import or compile error) could be satisfied by an empty stub. Reported as a warning today. | Stub control, 26 Nov |
+| New tests that fail only because a name is missing (import or compile error) could be satisfied by an empty stub. Closed for Python on 29 Nov by the stub control; Java and JavaScript tasks still get only the warning. | Stub control, 29 Nov |
 | A probing test could print reference source in its failure message (up to 300 characters reach the test writer in a repair round). | Not planned; stated as a limitation |
 | A package holds the solution next to the instruction. What a solver is given (instruction and repository only) is the harness's job. | Harbor export, with the interface work |
 | The hand-written task leaves two of its own requirements untested. | Kept as material for the test-engineer reviewer |

@@ -24,6 +24,9 @@ def format_report(report: ValidationReport) -> str:
             lines.append(f"  wrong versions: {w['caught']} caught, {w['survived']} got past the tests "
                          f"({w['survivors_judged_unobservable']} of those judged unobservable), {w['discarded']} discarded; "
                          f"caught rate {w['caught_rate']}, required {w.get('required_caught_rate')}")
+        if g.get("passes_against_stub") is not None:
+            lines.append(f"  stub control: {len(g['passes_against_stub'])} test(s) pass against the stub; "
+                         f"state 3 ran {g.get('removed_runs', 1)} time(s)")
         for problem in g["problems"]:
             lines.append(f"  problem: {problem}")
         for warning in g.get("warnings", []):

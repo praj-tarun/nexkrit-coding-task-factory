@@ -144,8 +144,14 @@ def card(task: dict) -> str:
     source, commit = repo.get("source", r.get("source", "")), repo.get("base_commit", "")
     sol_files, sol_add, sol_del = diff_size(task["solution"])
     test_files, test_add, _ = diff_size(task["tests"])
-    new_tests = (len(grading.get("fail_to_pass") or []) + len(grading.get("new_passing_without_feature") or [])
-                 + len(grading.get("new_skipped_without_feature") or []))
+    new_tests = sum(len(grading.get(k) or []) for k in (
+        "fail_to_pass", "new_passing_without_feature", "new_skipped_without_feature", "new_flaky_without_feature",
+        "passes_against_stub"))
+    stub = env.get("stub_control")
+    stub_row = (f"| Fail without the feature but pass against a stub that only defines the new names (not counted) | "
+                f"{len(grading.get('passes_against_stub') or [])} |" if stub == "ran" else
+                f"| Stub control | not run: {_cell(stub)} |" if stub and stub != "off" else
+                "| Stub control | not run (checked before it existed) |")
     models = sorted({v for k, v in gen.items() if k.endswith("_model")})
     t = task["totals"]
 
@@ -176,7 +182,9 @@ def card(task: dict) -> str:
     lines += [f"- `{f}`" for f in test_files]
     kinds = ", ".join(f"{n} {k}" for k, n in sorted((grading.get("fail_kinds") or {}).items()))
     lines += ["", "| | |", "|---|---|",
-              f"| Fail without the feature, pass with it | **{len(grading.get('fail_to_pass') or [])}** ({kinds or 'none'}) |",
+              f"| Fail without the feature, pass with it | **{len(grading.get('fail_to_pass') or [])}** ({kinds or 'none'})"
+              f"{'; failed in each of ' + str(env['feature_removed_runs']) + ' runs' if env.get('feature_removed_runs', 1) > 1 else ''} |",
+              stub_row,
               f"| Pass either way (guard tests: they pin down behaviour that must not change) | "
               f"{len(grading.get('new_passing_without_feature') or [])} |",
               f"| Existing tests that keep passing | **{grading.get('pass_to_pass', '?')}** |",
@@ -188,7 +196,8 @@ def card(task: dict) -> str:
               "Each state ran in a fresh container with the network switched off.", "",
               "| State | What runs | Expected | Result | Time |", "|---|---|---|---|---|"]
     what = {"baseline": "the existing suite, untouched", "reference_applied": "new tests and the whole suite, with the reference",
-            "feature_removed": "the new tests, without the reference"}
+            "feature_removed": "the new tests, without the reference",
+            "stub_applied": "the new tests, against a stub of the reference that defines its names and does nothing"}
     for s in ev.get("states") or []:
         mark = "✅" if s.get("expected") == s.get("actual") else "❌"
         lines.append(f"| {s['name'].replace('_', ' ')} | {what.get(s['name'], '')} | {s['expected']} | {mark} {s['actual']} | "

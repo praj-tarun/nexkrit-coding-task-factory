@@ -33,6 +33,7 @@
 | | |
 |---|---|
 | Fail without the feature, pass with it | **9** (9 failed) |
+| Stub control | not run (checked before it existed) |
 | Pass either way (guard tests: they pin down behaviour that must not change) | 12 |
 | Existing tests that keep passing | **1802** |
 | Existing tests that stop passing | **0** |

@@ -33,7 +33,8 @@
 
 | | |
 |---|---|
-| Fail without the feature, pass with it | **11** (11 failed) |
+| Fail without the feature, pass with it | **11** (11 failed); failed in each of 3 runs |
+| Stub control | not run: the reference changes no Python file; the stub is only built for Python so far |
 | Pass either way (guard tests: they pin down behaviour that must not change) | 10 |
 | Existing tests that keep passing | **1282** |
 | Existing tests that stop passing | **0** |
@@ -45,8 +46,8 @@ Each state ran in a fresh container with the network switched off.
 
 | State | What runs | Expected | Result | Time |
 |---|---|---|---|---|
-| baseline | the existing suite, untouched | pass | ✅ pass | 7 s |
-| reference applied | new tests and the whole suite, with the reference | pass | ✅ pass | 4 s |
+| baseline | the existing suite, untouched | pass | ✅ pass | 4 s |
+| reference applied | new tests and the whole suite, with the reference | pass | ✅ pass | 2 s |
 | feature removed | the new tests, without the reference | fail | ✅ fail | 1 s |
 
 ## Wrong versions: do the tests tell a correct solution from a wrong one?

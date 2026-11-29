@@ -786,7 +786,7 @@ class Factory:
     def _new_tests(report: ValidationReport) -> set[str]:
         g = report.grading or {}
         keys = ("fail_to_pass", "new_passing_without_feature", "new_skipped_without_feature", "new_not_passing",
-                "new_skipped_with_reference")
+                "new_skipped_with_reference", "new_flaky_without_feature", "passes_against_stub")
         return {t for key in keys for t in (g.get(key) or [])}
 
     @staticmethod

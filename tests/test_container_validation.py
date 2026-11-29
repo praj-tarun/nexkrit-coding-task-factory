@@ -74,6 +74,32 @@ class ContainerValidation(unittest.TestCase):
         self.assertEqual(len(report.grading["fail_to_pass"]), 11)
         self.assertEqual(report.grading["fail_kinds"], {"failed": 11})
         self.assertEqual(report.grading["pass_to_pass"], 24)
+        # State 3 ran three times and the stub control ran: every fail-to-pass test fails on behaviour.
+        self.assertEqual(report.environment["feature_removed_runs"], 3)
+        self.assertEqual(report.environment["stub_control"], "ran")
+        self.assertEqual(report.grading["passes_against_stub"], [])
+        self.assertEqual([s.name for s in report.states][-1], "stub_applied")
+        self.assertEqual(report.states[-1].actual, StateOutcome.FAIL)
+
+    def test_a_test_that_only_checks_a_new_name_exists_is_caught_by_the_stub(self):
+        exists = "from flaskr.blog import _like_pattern\n\n\ndef test_helper_exists():\n    assert callable(_like_pattern)\n"
+        report = self.check(dataclasses.replace(self.pkg, tests_diff=self.pkg.tests_diff + new_file_diff(
+            "examples/tutorial/tests/test_exists.py", exists)))
+        self.assertTrue(report.valid, report.to_dict())  # the other eleven still fail on behaviour
+        # Without the feature the new file does not import, pytest stops at the collection error and no new
+        # test runs, so the three guard tests (they pass either way) look fail-to-pass too. The stub shows
+        # they are not.
+        self.assertEqual(report.grading["passes_against_stub"], [
+            "tests.test_blog_search::test_blank_term_shows_every_post[   ]",
+            "tests.test_blog_search::test_blank_term_shows_every_post[]",
+            "tests.test_blog_search::test_no_term_shows_every_post",
+            "tests.test_exists::test_helper_exists"])
+        self.assertEqual(len(report.grading["fail_to_pass"]), 11)
+        only = dataclasses.replace(self.pkg, tests_diff=new_file_diff("examples/tutorial/tests/test_exists.py", exists))
+        report = self.check(only)
+        self.assertFalse(report.valid)
+        self.assertEqual(report.states[-1].name, "stub_applied")
+        self.assertEqual(report.states[-1].actual, StateOutcome.PASS)
 
     def test_a_solution_that_changes_test_or_runner_files_is_refused(self):
         hook = new_file_diff("examples/tutorial/conftest.py", "def pytest_runtest_makereport(item, call):\n    pass\n")

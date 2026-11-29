@@ -249,6 +249,15 @@ def cmd_dashboard(args, cfg: FactoryConfig) -> int:
     return 0
 
 
+def _earlier_grid(pkg_dir: Path) -> dict | None:
+    """The wrong-version grid already on record for this package. A re-check runs the states, not the grid;
+    the grid's result still holds, since it ran on the same solution and tests."""
+    try:
+        return json.loads((pkg_dir / "validation" / "evidence.json").read_text()).get("wrong_versions")
+    except (OSError, ValueError):
+        return None
+
+
 def _validate_in_containers(args, cfg: FactoryConfig) -> int:
     recipe = load_recipe(args.recipe)
     sandbox, base, image, _ = _environment(recipe, args.source, cfg)
@@ -256,6 +265,7 @@ def _validate_in_containers(args, cfg: FactoryConfig) -> int:
     for pkg_dir in map(Path, args.packages):
         pkg = read_package(pkg_dir)
         report = validate_in_container(pkg, recipe, sandbox, image, base, cfg.workspace_dir, args.runs, args.keep)
+        report.wrong_versions = _earlier_grid(pkg_dir)
         write_evidence(report, pkg_dir)
         print(format_report(report))
         reports.append(report)

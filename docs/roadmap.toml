@@ -73,7 +73,8 @@ note = "eight on 23 Nov, on all four repositories"
 [[milestone]]
 due = "26 Nov"
 name = "Stub control, and reruns of the tests-only state"
-state = "todo"
+state = "done"
+note = "29 Nov: stub control for Python, state 3 run three times; six of the eight tasks re-checked and still valid; the two django-oscar re-checks wait on an image build the local network kept timing out on"
 
 [[milestone]]
 due = "28 Nov"
