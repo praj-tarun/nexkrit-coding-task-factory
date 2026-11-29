@@ -1,6 +1,6 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-29 18:45 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-11-29 18:49 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
@@ -49,7 +49,7 @@ Spend by model: `gpt-6.1-terra` $1.10; `gpt-6-luna` $0.04.
 
 ## Roadmap
 
-16 of 22 milestones done.
+17 of 22 milestones done.
 
 | By | Milestone | State | Note |
 |---|---|---|---|
@@ -70,7 +70,7 @@ Spend by model: `gpt-6.1-terra` $1.10; `gpt-6-luna` $0.04.
 | 30 Nov | Reviewer panel inside the pipeline, on a different model family | ⬜ to do | needs a key for a second model vendor |
 | 1 Dec | Funnel report: candidates, rejections by reason, cost per accepted task | ✅ done | 24 Nov: in GALLERY.md |
 | 2 Dec | Author review of every task that ships | ⬜ to do | the owner's part |
-| 2 Dec | Demo mode, and the choice of model per role | 🔄 in progress | 29 Nov: `task-factory demo` built, with --record and --replay (no key, no network, no model cost); model choice written up (DECISIONS.md, decision 20); a first recording on the Flask app is still to make |
+| 2 Dec | Demo mode, and the choice of model per role | ✅ done | 29 Nov: `task-factory demo` with --record and --replay; recorded on GitHub's servers (Flask app, 'Preview a post before saving', accepted, 27 of 28 wrong versions caught, $0.13, 6.7 min); replays with no key in 2.4 min at no model cost. Model choice: DECISIONS.md, decision 20 |
 | 2 Dec | Cheap guardrails: instruction leakage check, git history stripped from the solver's copy, trivial diffs rejected | ✅ done | 29 Nov: all three, each with tests; none of the eight tasks trips them. Every working copy now holds the base commit alone (the Flask base clone carried 41 later upstream commits) |
 | 3 Dec | Code freeze | ⬜ to do |  |
 | 4 Dec | Deck on the official template, and the demo video | ⬜ to do |  |
