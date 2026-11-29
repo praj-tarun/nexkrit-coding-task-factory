@@ -7,6 +7,7 @@
     task-factory validate <package_dir>... --recipe recipes/<name>.toml   (in containers, per test)
     task-factory env      recipes/<name>.toml [--source PATH] [--runs N]
     task-factory dashboard                          (rebuild DASHBOARD.md, GALLERY.md and every task's CARD.md)
+    task-factory demo     [--model MODEL [--record] | --replay] [--recipe recipes/<name>.toml]
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from .config import FactoryConfig, load_env_file
 from .generation.pipeline import Factory, GridOptions, Roles, existing_titles, funnel
 from .ledger import Budget, Ledger
 from .llm.client import get_client
+from .llm.recording import RecordingClient, ReplayClient
 from .packaging.writer import read_package, write_evidence, write_package
 from .repo.analyzer import analyze_repo
 from .repo.loader import fetch_repo, fresh_copy
@@ -47,8 +49,12 @@ def cmd_analyze(args, cfg: FactoryConfig) -> int:
     return 0
 
 
-def _factory(args, cfg: FactoryConfig):
-    """The pieces `generate` and `harden` share: spending cap, environment, model roles, grid options."""
+def _factory(args, cfg: FactoryConfig, output_dir: Path | None = None):
+    """The pieces `generate`, `harden` and `demo` share: spending cap, environment, model roles, grid options.
+
+    With `args.replay` (a recording folder) every role plays back recorded replies; with `args.record` every
+    role's live replies are also written there. Only `demo` sets either.
+    """
     import os
 
     load_env_file()
@@ -58,17 +64,22 @@ def _factory(args, cfg: FactoryConfig):
     budget = Budget(cap, Ledger(Path(args.ledger)))
     recipe = load_recipe(args.recipe)
     sandbox, base, image, _ = _environment(recipe, args.source, cfg)
+    record, replay = getattr(args, "record", None), getattr(args, "replay", None)
+    recorded = getattr(args, "recorded_models", {})
 
     def client(role_model: str | None, role: str):
-        return get_client(args.provider, role_model or args.model, effort=args.effort,
+        if replay:
+            return ReplayClient(Path(replay) / f"{role}.jsonl", f"{recorded.get(role, 'unknown')} (replay)")
+        live = get_client(args.provider, role_model or args.model, effort=args.effort,
                           cache_key=f"task-factory-{recipe.name}-{role}")
+        return RecordingClient(live, Path(record) / f"{role}.jsonl") if record else live
 
     grid = None if args.no_grid else GridOptions(limit=args.grid_limit, model_versions=args.wrong_versions,
                                                  targeted_versions=args.targeted_versions,
                                                  min_caught_rate=args.min_caught_rate)
     roles = Roles(client(args.proposer_model, "proposer"), client(args.implementer_model, "implementer"),
                   client(args.test_model, "tests"), client(args.wrong_model, "wrong") if grid else None)
-    factory = Factory(recipe, sandbox, image, base, cfg.workspace_dir, cfg.output_dir, roles, budget=budget,
+    factory = Factory(recipe, sandbox, image, base, cfg.workspace_dir, output_dir or cfg.output_dir, roles, budget=budget,
                       repairs=args.repairs, baseline_runs=args.runs, keep=args.keep, grid=grid)
     print(f"spending cap ${cap:.2f}; spent so far ${budget.ledger.spent():.4f}; models {roles.models()}")
     return factory, recipe, budget, cap
@@ -113,6 +124,74 @@ def cmd_harden(args, cfg: FactoryConfig) -> int:
     print(funnel(attempts))
     print(f"spent in total ${budget.ledger.spent():.4f} of ${cap:.2f}")
     return 0 if all(a.accepted for a in attempts) else 1
+
+
+def cmd_demo(args, cfg: FactoryConfig) -> int:
+    """One candidate, generated and checked end to end, ending with its evidence card.
+
+    Live by default (needs a model key and a spending cap). `--record` also saves every role's replies;
+    `--replay` plays a saved recording back with no key, no network and no cost. The containers run for real
+    either way, so the three states and the wrong-version grid are computed again. Packages go to
+    `workspace/demo/output`, never to `output/`, so a demo cannot add to the shipped tasks.
+    """
+    import time
+    from datetime import datetime, timezone
+
+    from .cards import card, load_task, recipes, task_totals
+
+    if args.record and args.replay:
+        raise SystemExit("choose --record or --replay, not both")
+    recipe = load_recipe(args.recipe)
+    recording = Path(args.recording or Path("demo") / recipe.name)
+    demo = cfg.workspace_dir / "demo"
+    out = demo / "output"
+    shutil.rmtree(out, ignore_errors=True)
+    if args.replay:
+        meta_path = recording / "meta.json"
+        if not meta_path.exists():
+            raise SystemExit(f"no recording in {recording}: make one with `task-factory demo --record --model MODEL`")
+        meta = json.loads(meta_path.read_text())
+        if meta.get("recipe") != recipe.name or meta.get("commit") != recipe.commit:
+            raise SystemExit(f"the recording in {recording} was made for {meta.get('recipe')} at "
+                             f"{str(meta.get('commit'))[:12]}, not {recipe.name} at {recipe.commit[:12]}")
+        args.replay, args.record = str(recording), None
+        args.recorded_models = meta.get("models", {})
+        args.ledger = str(demo / "ledger.jsonl")  # a replay spends nothing; keep it out of the real ledger
+        args.budget = args.budget or 1.0
+        args.model = args.model or "replay"
+        print(f"replaying {recording}: recorded {meta.get('recorded_at', '?')} with {args.recorded_models}")
+    else:
+        if not args.model:
+            raise SystemExit("a live demo needs --model (or use --replay to play back a recording)")
+        args.record = str(recording) if args.record else None
+
+    factory, recipe, budget, cap = _factory(args, cfg, output_dir=out)
+    spent_before, started = budget.ledger.spent(), time.monotonic()
+    avoid = existing_titles(recipe, cfg.output_dir, Path("examples"))
+    attempt = factory.generate(avoid)
+    _show(attempt)
+    seconds = time.monotonic() - started
+    spent = budget.ledger.spent() - spent_before
+    print(f"demo finished in {seconds / 60:.1f} min; model cost ${spent:.4f}")
+
+    if args.record:
+        models = {"proposer": args.proposer_model, "implementer": args.implementer_model, "tests": args.test_model,
+                  "wrong": args.wrong_model}
+        (recording / "meta.json").write_text(json.dumps({
+            "recipe": recipe.name, "commit": recipe.commit,
+            "models": {role: m or args.model for role, m in models.items()},
+            "recorded_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "accepted": attempt.accepted, "task": attempt.title, "reason": attempt.reason,
+            "cost_usd": round(spent, 6), "minutes": round(seconds / 60, 1)}, indent=2) + "\n")
+        print(f"recording saved in {recording}; play it back with `task-factory demo --replay`")
+        if not attempt.accepted:
+            print("note: this recording ends in a rejection; record again for a demo that ships a task")
+
+    if attempt.accepted and attempt.package_dir:
+        ledger = Path(args.ledger)
+        events = [json.loads(line) for line in ledger.read_text().splitlines() if line.strip()] if ledger.exists() else []
+        print("\n" + card(load_task(Path(attempt.package_dir), recipes(Path(".")), task_totals(events))))
+    return 0 if attempt.accepted else 1
 
 
 def _environment(recipe, source: str | None, cfg: FactoryConfig, rebuild: bool = False):
@@ -193,11 +272,14 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("repo")
     a.add_argument("--ref")
 
-    def model_options(q) -> None:
-        q.add_argument("--recipe", required=True)
+    def model_options(q, demo: bool = False) -> None:
+        if demo:
+            q.add_argument("--recipe", default="recipes/flaskr.toml", help="default: the Flask app, about 3 minutes")
+        else:
+            q.add_argument("--recipe", required=True)
         q.add_argument("--source", help="clone from here instead of the recipe's URL")
         q.add_argument("--provider", default="openai")
-        q.add_argument("--model", required=True, help="model for every role unless overridden below")
+        q.add_argument("--model", required=not demo, help="model for every role unless overridden below")
         q.add_argument("--proposer-model")
         q.add_argument("--implementer-model")
         q.add_argument("--test-model")
@@ -223,6 +305,12 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("packages", nargs="+")
     model_options(h)
 
+    m = sub.add_parser("demo", help="generate and check one task end to end, live or from a recording")
+    model_options(m, demo=True)
+    m.add_argument("--record", action="store_true", help="also save every role's replies, for --replay")
+    m.add_argument("--replay", action="store_true", help="play a recording back: no key, no network, no cost")
+    m.add_argument("--recording", help="recording folder (default: demo/<recipe name>)")
+
     v = sub.add_parser("validate", help="run the 3-state validation matrix on packages")
     v.add_argument("packages", nargs="+")
     v.add_argument("--repo", help="run on this machine, graded by exit code")
@@ -244,7 +332,7 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     cfg = FactoryConfig.load(args.config)
     handlers = {"analyze": cmd_analyze, "generate": cmd_generate, "harden": cmd_harden, "validate": cmd_validate,
-                "env": cmd_env, "dashboard": cmd_dashboard}
+                "env": cmd_env, "dashboard": cmd_dashboard, "demo": cmd_demo}
     return handlers[args.command](args, cfg)
 
 

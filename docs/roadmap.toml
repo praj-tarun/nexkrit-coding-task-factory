@@ -107,7 +107,14 @@ note = "the owner's part"
 [[milestone]]
 due = "2 Dec"
 name = "Demo mode, and the choice of model per role"
+state = "in_progress"
+note = "29 Nov: `task-factory demo` built, with --record and --replay (no key, no network, no model cost); a first recording on the Flask app is still to make; model choice still to write up"
+
+[[milestone]]
+due = "2 Dec"
+name = "Cheap guardrails: instruction leakage check, git history stripped from the solver's copy, trivial diffs rejected"
 state = "todo"
+note = "the three unchecked rows in ARCHITECTURE.md's guardrail table; each with a test"
 
 [[milestone]]
 due = "3 Dec"
