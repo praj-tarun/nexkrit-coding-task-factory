@@ -32,16 +32,16 @@ from ..agents.loop import AgentResult, run_agent
 from ..agents.tools import Toolbox
 from ..ledger import Budget, BudgetExceeded, Ledger
 from ..llm.client import ModelClient, ModelError
-from ..models import StateOutcome, TaskPackage, TaskSpec, TaskType, ValidationReport
+from ..models import TaskPackage, TaskSpec, TaskType, ValidationReport
 from ..packaging.writer import read_package, write_evidence, write_package
 from ..repo.analyzer import analyze_repo
 from ..repo.diff import size_label
 from ..repo.git import apply_diff, diff_working_tree
 from ..repo.loader import fresh_copy
-from ..sandbox.container import ENV_ERROR_CODES, Sandbox
+from ..sandbox.container import Sandbox
 from ..sandbox.recipe import Recipe
 from ..validation.guardrails import package_problems
-from ..validation.pertest import (Grading, Run, baseline, run_tests, runnable_tests, stable_and_ever,
+from ..validation.pertest import (Grading, Run, baseline, killed_state, run_tests, runnable_tests, stable_and_ever,
                                   validate_in_container)
 from ..validation.wrong_versions import (mechanical_versions, reference_contents, run_grid, summarise,
                                          versions_from_edits)
@@ -582,15 +582,11 @@ class Factory:
             for state in report.states:
                 if state.name != "baseline" or not (report.environment or {}).get("baseline_reused"):
                     self.ledger.container_run(attempt.attempt, f"check: {state.name}", state.duration_s, state.exit_code)
-            # A run that was killed or timed out says nothing about the candidate (some suites hang now and
-            # then). Check once more before letting it count.
-            # A refusal before anything ran (a guardrail, a stray file) took no time and is not repeated.
-            killed = [s_ for s_ in report.states if s_.actual is StateOutcome.ERROR and s_.duration_s > 0 and
-                      (s_.exit_code is None or s_.exit_code in ENV_ERROR_CODES)]
+            killed = killed_state(report)
             if not killed or not tries_left:
                 break
-            attempt.notes.append(f"the check was repeated: the {killed[0].name} run was killed or timed out "
-                                 f"after {killed[0].duration_s:.0f} s")
+            attempt.notes.append(f"the check was repeated: the {killed.name} run was killed or timed out "
+                                 f"after {killed.duration_s:.0f} s")
         return pkg, report
 
     def _stable_suite(self) -> set[str] | None:
