@@ -32,8 +32,8 @@
 
 | | |
 |---|---|
-| Fail without the feature, pass with it | **9** (9 failed) |
-| Stub control | not run (checked before it existed) |
+| Fail without the feature, pass with it | **9** (9 failed); failed in each of 3 runs |
+| Fail without the feature but pass against a stub that only defines the new names (not counted) | 0 |
 | Pass either way (guard tests: they pin down behaviour that must not change) | 12 |
 | Existing tests that keep passing | **1802** |
 | Existing tests that stop passing | **0** |
@@ -45,9 +45,10 @@ Each state ran in a fresh container with the network switched off.
 
 | State | What runs | Expected | Result | Time |
 |---|---|---|---|---|
-| baseline | the existing suite, untouched | pass | ✅ pass | 7.2 min |
-| reference applied | new tests and the whole suite, with the reference | pass | ✅ pass | 2.0 min |
-| feature removed | the new tests, without the reference | fail | ✅ fail | 13 s |
+| baseline | the existing suite, untouched | pass | ✅ pass | 7.9 min |
+| reference applied | new tests and the whole suite, with the reference | pass | ✅ pass | 4.0 min |
+| feature removed | the new tests, without the reference | fail | ✅ fail | 31 s |
+| stub applied | the new tests, against a stub of the reference that defines its names and does nothing | fail | ✅ fail | 11 s |
 
 Warnings recorded by the check:
 
