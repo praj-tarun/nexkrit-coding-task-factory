@@ -34,7 +34,7 @@ from .repo.analyzer import analyze_repo
 from .repo.loader import fetch_repo, fresh_copy
 from .sandbox.container import Sandbox, SandboxError
 from .sandbox.recipe import load_recipe
-from .validation.pertest import baseline, stable_and_ever, validate_in_container
+from .validation.pertest import baseline, killed_state, stable_and_ever, validate_in_container
 from .validation.report import format_report, summarize
 
 
@@ -235,7 +235,16 @@ def cmd_validate(args, cfg: FactoryConfig) -> int:
     reports = []
     for pkg_dir in map(Path, args.packages):
         pkg = read_package(pkg_dir)
-        report = validate_in_container(pkg, recipe, sandbox, image, base, cfg.workspace_dir, args.runs, args.keep)
+        repeated = None
+        for tries_left in (1, 0):  # a killed run is repeated once, as in generation
+            report = validate_in_container(pkg, recipe, sandbox, image, base, cfg.workspace_dir, args.runs, args.keep)
+            killed = killed_state(report)
+            if not killed or not tries_left:
+                break
+            repeated = f"the {killed.name} run was killed or timed out after {killed.duration_s:.0f} s"
+            print(f"{pkg_dir.name}: repeating the check, {repeated}")
+        if repeated:
+            report.environment = {**(report.environment or {}), "check_repeated": repeated}
         report.wrong_versions = _earlier_grid(pkg_dir)
         write_evidence(report, pkg_dir)
         print(format_report(report))

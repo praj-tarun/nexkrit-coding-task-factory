@@ -1,15 +1,15 @@
 {
   "task_id": "django-oscar-preferred-default-shipping-methods",
   "base_commit": "a5ed3c9c17d4cf6ee18aa9795b493172416ab68b",
-  "valid": false,
+  "valid": true,
   "states": [
     {
       "name": "baseline",
       "expected": "pass",
       "actual": "pass",
       "exit_code": 1,
-      "duration_s": 474.8,
-      "log_tail": "4 run(s) of the untouched suite, recorded 2026-11-29T19:09:16Z for this image; stored result reused. 1802 tests pass in every run and form the regression set; 1 pass in some runs only and 9 in none (both left out). Exit code and counts are those of the last run.",
+      "duration_s": 232.0,
+      "log_tail": "2 run(s) of the untouched suite, recorded 2026-11-30T07:00:52Z for this image; run now. 1803 tests pass in every run and form the regression set; 0 pass in some runs only and 9 in none (both left out). Exit code and counts are those of the last run.",
       "counts": {
         "passed": 1803,
         "failed": 7,
@@ -22,30 +22,168 @@
     {
       "name": "reference_applied",
       "expected": "pass",
-      "actual": "error",
-      "exit_code": null,
-      "duration_s": 903.31,
-      "log_tail": "[a run produced no test results]\n................................................................         [100%]\n=============================== warnings summary ===============================\n../usr/local/lib/python3.12/site-packages/webob/compat.py:5\n  /usr/local/lib/python3.12/site-packages/webob/compat.py:5: DeprecationWarning: 'cgi' is deprecated and slated for removal in Python 3.13\n    from cgi import parse_header\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n64 passed, 1 warning in 0.16s\n/repo/src/oscar/apps/analytics/reports.py:93: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n  queryset = UserRecord._default_manager.select_related().all()\n\nbringing up nodes...\nbringing up nodes...\n\n..............................................FF.FFF.F.F.FFFFFFFF.FFFF.F [  3%]\nF.F.FF.\n[timeout]",
+      "actual": "pass",
+      "exit_code": 1,
+      "duration_s": 251.01,
+      "log_tail": "nge::test_descendant_categories_in_all_products\n  /repo/tests/integration/offer/test_range.py:193: RemovedInTreebeard8Warning: Using Category.add_child() is deprecated. Use Category.objects.add_child(target) instead.\n    grand_child_category = child_category.add_child(name=\"grand-child\")\n\ntests/functional/test_offer.py::TestOfferDetailsPageWithUnicodeSlug::test_url_with_unicode_characters\n  /repo/src/oscar/apps/offer/views.py:34: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n    self.offer = ConditionalOffer.active.select_related().get(\n\ntests/integration/offer/test_range.py::TestPartialRange::test_product_duplicated_in_all_products\n  /repo/tests/integration/offer/test_range.py:216: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category1 = catalogue_models.Category.add_root(name=\"cat1\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_product_duplicated_in_all_products\n  /repo/tests/integration/offer/test_range.py:217: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category2 = catalogue_models.Category.add_root(name=\"cat2\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_product_remove_from_range\n  /repo/tests/integration/offer/test_range.py:235: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category = catalogue_models.Category.add_root(name=\"root\")\n\ntests/integration/offer/test_range.py::TestPartialRange::test_range_is_reordable\n  /repo/tests/integration/offer/test_range.py:263: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    included_category = catalogue_models.Category.add_root(name=\"root\")\n\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category_materialized\n  /repo/tests/integration/offer/test_range.py:344: RemovedInTreebeard8Warning: Using Category.add_root() is deprecated. Use Category.objects.add_root() instead.\n    parent_category = catalogue_models.Category.add_root(name=\"parent\")\n\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category_materialized\n  /repo/tests/integration/offer/test_range.py:345: RemovedInTreebeard8Warning: Using Category.add_child() is deprecated. Use Category.objects.add_child(target) instead.\n    child_category = parent_category.add_child(name=\"child\")\n\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category\ntests/integration/offer/test_range.py::TestRangeQuerySet::test_category_materialized\n  /repo/tests/integration/offer/test_range.py:346: RemovedInTreebeard8Warning: Using Category.add_child() is deprecated. Use Category.objects.add_child(target) instead.\n    grand_child_category = child_category.add_child(name=\"grand-child\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/functional/catalogue/test_catalogue.py::TestProductListView::test_is_public_on\nFAILED tests/integration/catalogue/test_category.py::TestCategoryFactory::test_updating_subtree_when_moving_category_to_new_sibling\nFAILED tests/integration/order/test_creator.py::TestConcurrentOrderPlacement::test_single_usage\nFAILED tests/integration/order/test_creator.py::TestConcurrentOrderPlacement::test_voucher_single_usage\n4 failed, 1870 passed, 2 skipped, 3725 warnings, 104 subtests passed in 121.90s (0:02:01)\n/repo/src/oscar/apps/analytics/reports.py:93: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n  queryset = UserRecord._default_manager.select_related().all()\n",
       "counts": {
-        "passed": 64,
-        "failed": 0,
+        "passed": 1870,
+        "failed": 4,
+        "error": 0,
+        "skipped": 2,
+        "total": 1876
+      },
+      "ok": true
+    },
+    {
+      "name": "feature_removed",
+      "expected": "fail",
+      "actual": "fail",
+      "exit_code": 1,
+      "duration_s": 5.54,
+      "log_tail": "are_rejected_before_lookup[True-False]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences3]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences4]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences5]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences6]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences7]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences8]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences9]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences10]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences11]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences12]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences13]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-first]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-1]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-False]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences3]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences4]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences5]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences6]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences7]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences8]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences9]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences10]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences11]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences12]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences13]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_selection_uses_address_filtered_methods_and_preserves_charge\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_selected_method_includes_shipping_offer_discount\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_preferences_are_consumed_and_other_keywords_forwarded\n53 failed, 11 passed, 1 warning in 0.23s\n/repo/src/oscar/apps/analytics/reports.py:93: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n  queryset = UserRecord._default_manager.select_related().all()\n",
+      "counts": {
+        "passed": 11,
+        "failed": 53,
         "error": 0,
         "skipped": 0,
         "total": 64
       },
-      "ok": false
+      "ok": true
+    },
+    {
+      "name": "stub_applied",
+      "expected": "fail",
+      "actual": "fail",
+      "exit_code": 1,
+      "duration_s": 1.9,
+      "log_tail": "are_rejected_before_lookup[True-False]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences3]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences4]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences5]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences6]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences7]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences8]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences9]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences10]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences11]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences12]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[True-preferences13]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-first]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-1]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-False]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences3]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences4]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences5]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences6]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences7]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences8]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences9]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences10]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences11]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences12]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_invalid_preferences_are_rejected_before_lookup[False-preferences13]\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_selection_uses_address_filtered_methods_and_preserves_charge\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_selected_method_includes_shipping_offer_discount\nFAILED tests/integration/shipping/test_preferred_defaults.py::test_preferences_are_consumed_and_other_keywords_forwarded\n51 failed, 13 passed, 1 warning in 0.38s\n/repo/src/oscar/apps/analytics/reports.py:93: RemovedInDjango2028Warning: Calling select_related() with no arguments is deprecated. Specify the fields to fetch instead.\n  queryset = UserRecord._default_manager.select_related().all()\n",
+      "counts": {
+        "passed": 13,
+        "failed": 51,
+        "error": 0,
+        "skipped": 0,
+        "total": 64
+      },
+      "ok": true
     }
   ],
+  "grading": {
+    "fail_to_pass": [
+      "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences0]",
+      "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences1]",
+      "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences2]",
+      "tests.integration.shipping.test_preferred_default_regressions::test_all_preferences_must_be_valid_before_selection[preferences3]",
+      "tests.integration.shipping.test_preferred_default_regressions::test_four_preferences_choose_earliest_matching_code",
+      "tests.integration.shipping.test_preferred_default_regressions::test_list_subclass_is_a_valid_preference_list",
+      "tests.integration.shipping.test_preferred_default_regressions::test_string_subclass_is_a_valid_matching_preference",
+      "tests.integration.shipping.test_preferred_defaults::test_duplicate_method_codes_choose_first_available_and_repeated_preferences",
+      "tests.integration.shipping.test_preferred_defaults::test_earliest_matching_preference_wins_over_available_order",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-1]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-False]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-first]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences10]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences11]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences12]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences13]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences3]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences4]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences5]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences6]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences7]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences8]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[False-preferences9]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-1]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-False]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-first]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences10]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences11]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences12]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences13]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences3]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences4]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences5]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences6]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences7]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences8]",
+      "tests.integration.shipping.test_preferred_defaults::test_invalid_preferences_are_rejected_before_lookup[True-preferences9]",
+      "tests.integration.shipping.test_preferred_defaults::test_matching_is_exact_case_sensitive_and_does_not_trim[ express]",
+      "tests.integration.shipping.test_preferred_defaults::test_matching_is_exact_case_sensitive_and_does_not_trim[EXPRESS]",
+      "tests.integration.shipping.test_preferred_defaults::test_matching_is_exact_case_sensitive_and_does_not_trim[express ]",
+      "tests.integration.shipping.test_preferred_defaults::test_matching_is_exact_case_sensitive_and_does_not_trim[express]",
+      "tests.integration.shipping.test_preferred_defaults::test_preferences_are_consumed_and_other_keywords_forwarded",
+      "tests.integration.shipping.test_preferred_defaults::test_selected_method_includes_shipping_offer_discount",
+      "tests.integration.shipping.test_preferred_defaults::test_selection_uses_address_filtered_methods_and_preserves_charge",
+      "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-code1]",
+      "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-code2]",
+      "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[list-x]",
+      "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-code1]",
+      "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-code2]",
+      "tests.integration.shipping.test_preferred_defaults::test_valid_preference_lengths_and_containers[tuple-x]",
+      "tests.integration.shipping.test_preferred_defaults::test_whitespace_only_preference_matches_only_identical_code"
+    ],
+    "fail_kinds": {
+      "failed": 51
+    },
+    "new_passing_without_feature": [
+      "tests.integration.shipping.test_preferred_default_regressions::test_five_unmatched_preferences_fall_back_to_first_available",
+      "tests.integration.shipping.test_preferred_defaults::test_no_available_methods_raises_existing_error_with_valid_preferences[None]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_available_methods_raises_existing_error_with_valid_preferences[preferences1]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_available_methods_raises_existing_error_with_valid_preferences[preferences2]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[None]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[preferences1]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[preferences2]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[preferences3]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_matching_or_empty_preferences_fall_back_to_first[preferences4]",
+      "tests.integration.shipping.test_preferred_defaults::test_no_shipping_required_remains_the_only_candidate",
+      "tests.integration.shipping.test_preferred_defaults::test_omitted_preferences_fall_back_to_first"
+    ],
+    "new_skipped_without_feature": [],
+    "new_not_passing": [],
+    "new_skipped_with_reference": [],
+    "new_not_passing_in_suite": [],
+    "pass_to_pass": 1803,
+    "regressions": [],
+    "regressions_solution_only": null,
+    "regressions_not_confirmed": [
+      "tests.functional.catalogue.test_catalogue.TestProductListView::test_is_public_on",
+      "tests.functional.catalogue.test_catalogue.TestProductListView::test_shows_add_to_basket_button_for_available_product"
+    ],
+    "baseline_not_passing": [
+      "tests.integration.catalogue.test_category.TestCategoryFactory::test_updating_subtree_slugs_when_moving_category_to_new_parent",
+      "tests.integration.catalogue.test_category.TestCategoryFactory::test_updating_subtree_when_moving_category_to_new_sibling",
+      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_analytics_event_triggered_only_on_first_view",
+      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_missing_order_id_in_the_session",
+      "tests.integration.checkout.test_views.ThankYouViewTestCase::test_order_id_in_the_session_is_for_a_non_existent_order",
+      "tests.integration.order.test_creator.TestConcurrentOrderPlacement::test_single_usage",
+      "tests.integration.order.test_creator.TestConcurrentOrderPlacement::test_voucher_single_usage"
+    ],
+    "baseline_flaky": [],
+    "new_flaky_without_feature": [],
+    "removed_runs": 3,
+    "passes_against_stub": [
+      "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[delivery]",
+      "tests.integration.shipping.test_preferred_default_regressions::test_prefix_and_suffix_do_not_match_a_method_code[express]"
+    ],
+    "ok": true,
+    "problems": [],
+    "warnings": [
+      "2 new test(s) pass against a stub that only defines the new names; they are not counted as fail-to-pass"
+    ]
+  },
   "environment": {
     "image": "tf-env-django-oscar:a5ed3c9c17d4-bafadcf9",
-    "image_id": "sha256:12d3f70084392c8d810cc506fd0d3036b02ea4be6ace6aa31b29018ea52dc3d7",
+    "image_id": "sha256:0d6932164e26c9c3421c3e761e0a191f2705b910985b65e1ca152c4c22088c6f",
     "base_image": "python:3.12-slim",
     "network": "none",
     "suite_command": "python -m pytest --sqlite -n ${TF_CPUS:-4} --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml",
     "new_tests_command": "python -m pytest --sqlite --timeout=120 -q -p no:cacheprovider --junitxml=.tf/junit.xml tests/integration/shipping/test_preferred_default_regressions.py tests/integration/shipping/test_preferred_defaults.py",
-    "baseline_reused": true,
+    "baseline_reused": false,
     "solution_only_suite_run": false,
-    "tests_diff_changes_beyond_new_tests": []
+    "tests_diff_changes_beyond_new_tests": [],
+    "feature_removed_runs": 3,
+    "stub_control": "ran",
+    "suite_rerun_to_confirm_regressions": true
   },
   "wrong_versions": {
     "versions": [

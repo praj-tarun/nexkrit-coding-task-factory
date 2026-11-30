@@ -47,6 +47,7 @@ def build(root: Path, today: date | None = None, stamp: str | None = None, loade
     loaded = loaded or load_all(root)
     recipes, events, spent = loaded.recipes, loaded.ledger.events, loaded.ledger.spent()
     accepted, rejected = [_row(t) for t in loaded.accepted], [_row(t) for t in loaded.rejected]
+    failed = [_row(t) for t in loaded.failed_recheck]
     by_model: dict[str, float] = {}
     for e in events:
         if e.get("kind") in ("model_call", "model_failure"):
@@ -67,7 +68,8 @@ def build(root: Path, today: date | None = None, stamp: str | None = None, loade
         f"| Accepted tasks | **{len(accepted)}**" + (f" of {target} wanted" if target else "") + " |",
         f"| Repositories with an accepted task | {len(stacks)} of {len(recipes)}: {', '.join(stacks) or 'none'}"
         + (f". **None yet on the main repository ({', '.join(missing)})**" if missing else "") + " |",
-        f"| Candidates so far | {len(accepted) + len(rejected)}: {len(accepted)} accepted, {len(rejected)} rejected |",
+        f"| Candidates so far | {len(accepted) + len(rejected) + len(failed)}: {len(accepted)} accepted, "
+        + (f"{len(failed)} failed a later re-check, " if failed else "") + f"{len(rejected)} rejected |",
         f"| Model spend | **{_money(spent)}**" + (f" of {_money(cap)} ({spent / cap:.0%})" if cap else "") + " |",
         f"| Container time | {container_hours:.1f} hours |", ""]
 
@@ -84,6 +86,9 @@ def build(root: Path, today: date | None = None, stamp: str | None = None, loade
                   f"{t['pass_to_pass']} | {t['grid']} | {t['hunter']} | {_money(t['cost'])} |" for t in accepted]
     else:
         lines.append("None yet.")
+    if failed:
+        lines += ["", "Not counted: " + ", ".join(f"[{cell(t['title'])}](output/tasks/{t['id']}/CARD.md)" for t in failed)
+                  + ". Accepted when made, then a later re-check failed; the card says why."]
     lines += ["", "## Rejected candidates", ""]
     if rejected:
         lines += ["| Candidate | Repository | Stopped at | Why |", "|---|---|---|---|"]
@@ -94,7 +99,7 @@ def build(root: Path, today: date | None = None, stamp: str | None = None, loade
 
     lines += ["", "## By repository", "", "| Repository | Stack | Role | Candidates | Accepted | Model cost |", "|---|---|---|---|---|---|"]
     for name, r in recipes.items():
-        mine = [t for t in accepted + rejected if t["recipe"] == name]
+        mine = [t for t in accepted + rejected + failed if t["recipe"] == name]
         lines.append(f"| {name} | {cell(r.get('stack', ''))} | {cell(r.get('role', ''))} | {len(mine)} | "
                      f"{sum(t in accepted for t in mine)} | {_money(sum(t['cost'] for t in mine))} |")
     if by_model:

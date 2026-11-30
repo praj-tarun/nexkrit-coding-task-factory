@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Repository | [django-oscar/django-oscar](https://github.com/django-oscar/django-oscar/tree/a5ed3c9c17d4cf6ee18aa9795b493172416ab68b) at `a5ed3c9c17d4` (Python, Django, pytest) |
-| Verdict | **Not accepted** |
+| Verdict | **Accepted** |
 | Made by | `gpt-6.1-terra`; manual edits: **0** |
 | Rounds | reference repaired 0×, tests repaired 0×, tests strengthened after the grid 1× |
 | Model cost | **$0.161** over 5 run(s), 4.4 min of model time |
@@ -25,19 +25,19 @@
 
 ## The tests
 
-0 new tests in 2 new file(s) ([tests.diff](tests/tests.diff)):
+64 new tests in 2 new file(s) ([tests.diff](tests/tests.diff)):
 
 - `tests/integration/shipping/test_preferred_default_regressions.py`
 - `tests/integration/shipping/test_preferred_defaults.py`
 
 | | |
 |---|---|
-| Fail without the feature, pass with it | **0** (none) |
-| Stub control | not run (checked before it existed) |
-| Pass either way (guard tests: they pin down behaviour that must not change) | 0 |
-| Existing tests that keep passing | **?** |
+| Fail without the feature, pass with it | **51** (51 failed); failed in each of 3 runs |
+| Fail without the feature but pass against a stub that only defines the new names (not counted) | 2 |
+| Pass either way (guard tests: they pin down behaviour that must not change) | 11 |
+| Existing tests that keep passing | **1803** |
 | Existing tests that stop passing | **0** |
-| Existing tests left out of the check because they were unstable or always failed before the change | 0 unstable, 0 always failing |
+| Existing tests left out of the check because they were unstable or always failed before the change | 0 unstable, 7 always failing |
 
 ## The three-state check
 
@@ -45,8 +45,14 @@ Each state ran in a fresh container with the network switched off.
 
 | State | What runs | Expected | Result | Time |
 |---|---|---|---|---|
-| baseline | the existing suite, untouched | pass | ✅ pass | 7.9 min |
-| reference applied | new tests and the whole suite, with the reference | pass | ❌ error | 15.1 min |
+| baseline | the existing suite, untouched | pass | ✅ pass | 3.9 min |
+| reference applied | new tests and the whole suite, with the reference | pass | ✅ pass | 4.2 min |
+| feature removed | the new tests, without the reference | fail | ✅ fail | 6 s |
+| stub applied | the new tests, against a stub of the reference that defines its names and does nothing | fail | ✅ fail | 2 s |
+
+Warnings recorded by the check:
+
+- 2 new test(s) pass against a stub that only defines the new names; they are not counted as fail-to-pass
 
 ## Wrong versions: do the tests tell a correct solution from a wrong one?
 

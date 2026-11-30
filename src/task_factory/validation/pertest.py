@@ -348,6 +348,13 @@ def _stub_run(pkg: TaskPackage, recipe: Recipe, sandbox: Sandbox, image: str, co
     return run_tests(sandbox, recipe, image, work, command), ""
 
 
+def killed_state(report: ValidationReport) -> StateResult | None:
+    """The first state whose run was killed or timed out. Such a run says nothing about the task (some suites hang
+    now and then), so the check is repeated once. A refusal before anything ran took no time and is not counted."""
+    return next((s for s in report.states if s.actual is StateOutcome.ERROR and s.duration_s > 0 and
+                 (s.exit_code is None or s.exit_code in ENV_ERROR_CODES)), None)
+
+
 def validate_in_container(pkg: TaskPackage, recipe: Recipe, sandbox: Sandbox, image: str, base: Path,
                           workspace: Path, baseline_runs: int = 2, keep_workdirs: bool = False,
                           removed_runs: int = 3, stub_control: bool = True, guardrails: bool = True) -> ValidationReport:

@@ -67,6 +67,31 @@ class DashboardTests(unittest.TestCase):
             self.assertIn(expected, page)
         self.assertNotIn("Model key", page)  # an item that is done is no longer waiting
 
+    def test_a_task_that_failed_its_recheck_is_not_counted_as_accepted(self):
+        from task_factory.cards import write_all
+
+        for path, text in {
+            "output/tasks/shop-shipping/task.toml": '[task]\nid = "shop-shipping"\ntitle = "Preferred shipping"\n',
+            "output/tasks/shop-shipping/generation.json": json.dumps({"cost_usd": 0.16, "stage": "accepted"}),
+            "output/tasks/shop-shipping/validation/evidence.json": json.dumps({"valid": False, "wrong_versions": {
+                "caught": 37, "survived": 0, "discarded": 0, "passed": True}}),
+        }.items():
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text)
+        page = build(self.root, today=date(2026, 11, 30), stamp="x")
+        for expected in ["| Accepted tasks | **1** of 8 wanted |",
+                         "| Candidates so far | 3: 1 accepted, 1 failed a later re-check, 1 rejected |",
+                         "Not counted: [Preferred shipping](output/tasks/shop-shipping/CARD.md).",
+                         "| shop | Python, pytest | main | 2 | 0 | $0.26 |"]:
+            self.assertIn(expected, page)
+        self.assertNotIn("| [Preferred shipping]", page)  # not in the accepted table
+        write_all(self.root)
+        self.assertIn("| Verdict | **Not accepted** |", (self.root / "output/tasks/shop-shipping/CARD.md").read_text())
+        gallery = (self.root / "GALLERY.md").read_text()
+        for expected in ["3 candidates generated, **1 accepted** (33%).", "| failed a later re-check | 1 |",
+                         "| shop | 2 | 0 |"]:
+            self.assertIn(expected, gallery)
+
     def test_an_empty_project_still_gives_a_page(self):
         empty = Path(tempfile.mkdtemp())
         page = build(empty, today=date(2026, 11, 22), stamp="now")
