@@ -1,15 +1,15 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-30 06:56 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-11-30 07:09 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
 | | |
 |---|---|
 | Days to the deadline (6 Dec) | **6** |
-| Accepted tasks | **7** of 8 wanted |
+| Accepted tasks | **8** of 8 wanted |
 | Repositories with an accepted task | 4 of 4: django-oscar, express, flaskr, spring-petclinic |
-| Candidates so far | 11: 7 accepted, 1 failed a later re-check, 3 rejected |
+| Candidates so far | 11: 8 accepted, 3 rejected |
 | Model spend | **$1.14** of $2.00 (57%) |
 | Container time | 2.3 hours |
 
@@ -20,14 +20,13 @@ Each title opens the task's evidence card; [GALLERY.md](GALLERY.md) has all of t
 | Task | Repository | Fail without the feature | Still passing | Wrong versions caught | Hunter | Cost |
 |---|---|---|---|---|---|---|
 | [Accept labelled voucher codes](output/tasks/django-oscar-accept-labelled-voucher-codes/CARD.md) | django-oscar | 9 | 1802 | 22 of 23 | 0 → 10 of 10 | $0.13 |
+| [Preferred default shipping methods](output/tasks/django-oscar-preferred-default-shipping-methods/CARD.md) | django-oscar | 51 | 1803 | 37 of 37 | 0 → 10 of 10 | $0.16 |
 | [Minimal responses for write requests](output/tasks/express-minimal-responses-for-write-requests/CARD.md) | express | 30 | 1282 | 34 of 34 | 0 → 10 of 10 | $0.11 |
 | [Opt-in JSON hijacking prefix](output/tasks/express-opt-in-json-hijacking-prefix/CARD.md) | express | 18 | 1282 | 23 of 23 | 0 → 10 of 10 | $0.12 |
 | [Strict JSONP callback names](output/tasks/express-strict-jsonp-callback-names/CARD.md) | express | 11 | 1282 | 22 of 23 | 0 → 10 of 10 | $0.13 |
 | [Post body character limit](output/tasks/flaskr-post-body-character-limit/CARD.md) | flaskr | 16 | 24 | 32 of 32 | 0 → 10 of 10 | $0.06 |
 | [Keep control characters out of pet names](output/tasks/spring-petclinic-keep-control-characters-out-of-pet-names/CARD.md) | spring-petclinic | 230 | 77 | 24 of 24 | 0 → 10 of 10 | $0.12 |
 | [Prevent duplicate visit bookings](output/tasks/spring-petclinic-prevent-duplicate-visit-bookings/CARD.md) | spring-petclinic | 17 | 77 | 25 of 25 | 0 → 10 of 10 | $0.15 |
-
-Not counted: [Preferred default shipping methods](output/tasks/django-oscar-preferred-default-shipping-methods/CARD.md). Accepted when made, then a later re-check failed; the card says why.
 
 ## Rejected candidates
 
@@ -41,7 +40,7 @@ Not counted: [Preferred default shipping methods](output/tasks/django-oscar-pref
 
 | Repository | Stack | Role | Candidates | Accepted | Model cost |
 |---|---|---|---|---|---|
-| django-oscar | Python, Django, pytest | main | 3 | 1 | $0.30 |
+| django-oscar | Python, Django, pytest | main | 3 | 2 | $0.30 |
 | express | JavaScript, Node.js, mocha | third stack | 3 | 3 | $0.36 |
 | flaskr | Python, Flask, pytest | fast fixture | 3 | 1 | $0.07 |
 | spring-petclinic | Java, Spring Boot, Maven | second stack | 2 | 2 | $0.27 |
