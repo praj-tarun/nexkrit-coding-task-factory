@@ -153,7 +153,7 @@ note = "one day before the deadline"
 [[owner_item]]
 item = "Policy on hand-fixed tasks: ship only unedited ones, or allow edited ones marked on their cards"
 due = "27 Nov"
-state = "open"
+state = "done"
 
 [[owner_item]]
 item = "Look over the accepted tasks and say which may ship"
@@ -163,7 +163,7 @@ state = "open"
 [[owner_item]]
 item = "Decide whether to raise the spending cap: $0.86 is left, roughly six more candidates"
 due = "26 Nov"
-state = "open"
+state = "done"
 
 [[owner_item]]
 item = "Check the Actions minutes left this month (Settings, Billing); a django-oscar run uses about 30"

@@ -1,6 +1,6 @@
 # Status and next steps
 
-**Updated:** 2026-11-30. **Deadline:** 6 Dec 2026 (6 days; submission planned for 5 Dec, code freeze 3 Dec). **Team:** one person.
+**Updated:** 2026-11-30 (owner decisions 21 and 22). **Deadline:** 6 Dec 2026 (6 days; submission planned for 5 Dec, code freeze 3 Dec). **Team:** one person.
 
 For the numbers and the roadmap at a glance see [DASHBOARD.md](../DASHBOARD.md), which is generated; the
 plan behind it is [roadmap.toml](roadmap.toml). This page is the entry point for the detail: where each part of the planning is written down, what state the project is in,
@@ -96,13 +96,13 @@ What django-oscar costs us:
 | 2 | ~~Go-ahead for a Git repository and first commit~~ Done 21 Nov (private repository). Still to do: make it public | Before 5 Dec |
 | 3 | ~~A model API key~~ Done 21 Nov (OpenAI key, in the local `.env`) | |
 | 4 | ~~A spending cap~~ Done 21 Nov: 2 US dollars. Optional: also set a monthly budget on the provider's dashboard, since the cap in code only guards calls made by this project | |
-| 7 | Review the accepted tasks under `output/tasks/` and the two reviewer briefs (`review/panel.md`, written before the grid): ship, ship with a marked manual edit, or regenerate | **Overdue** (was 27 Nov), with item 6 |
-| 9 | Raise the spending cap or not: about $1 is left, roughly seven more candidates. Matters only for a model comparison or extra tasks | **Overdue** (was 26 Nov) |
+| 7 | Review the accepted tasks under `output/tasks/` and the two reviewer briefs (`review/panel.md`, written before the grid): ship as is, drop, or regenerate (decision 21 rules out manual edits) | **Overdue** (was 27 Nov) |
+| 9 | ~~Raise the spending cap or not~~ Decided 30 Nov: keep it at $2 for now ($0.86 left, about six candidates); revisit if the author review rejects more tasks than that replaces. [DECISIONS.md](DECISIONS.md), decision 22 | |
 | 10 | Check the Actions minutes left this month (Settings, Billing); a django-oscar run uses about 30 | **Overdue** (was 25 Nov) |
 | 11 | A key for a second model vendor, for the in-pipeline reviewer panel, or agree to drop it and state it as a limitation | **Due today** (30 Nov) |
 | 8 | ~~Long runs need a machine that stays awake~~ Done 22 Nov: the **Task factory** workflow runs generation and the grid on GitHub Actions (start it from the Actions tab). The model key is a repository secret, added by the owner | |
 | 5 | Your name as team leader, for slide 1 | Before 4 Dec |
-| 6 | Policy on hand-fixed tasks: ship only unedited ones, or mark edited ones (all eight are unedited, the one now not accepted included) | **Overdue** (was 27 Nov) |
+| 6 | ~~Policy on hand-fixed tasks~~ Decided 30 Nov: only unedited tasks ship; a task that fails review is dropped or regenerated, never hand-fixed. [DECISIONS.md](DECISIONS.md), decision 21 | |
 
 ### Build order
 
@@ -116,7 +116,7 @@ From the Judge's plan in [research/IDEAS.md §4](research/IDEAS.md). Dates are t
 | 22–23 Nov | Real model adapter behind the interface; proposer, implementer and test-writer roles; rejected candidates logged with reasons | **Done 21 Nov** |
 | 24 Nov | One invented feature passes the three-state check with no manual edit. Record yield, minutes and cost. **If this fails, cut scope as IDEAS.md describes.** | **Met 21 Nov**, on the Flask app and on django-oscar. Yield, minutes and cost are in §6; the sample is five candidates |
 | 26 Nov | Stub control, reruns of the tests-only state, mutants, first evidence card, three accepted tasks | Grid done 21 Nov (it replaces plain mutants); tasks and evidence cards done. Stub control and reruns done 29 Nov. Re-checked: all eight. Seven still valid; the shipping task lost to a suite hang and needs a local re-check |
-| 27 Nov – 3 Dec | ~~Wrong versions~~, ~~second repository~~ (plus a third), ~~six to eight tasks~~ (eight, 23 Nov), ~~gallery~~ and ~~funnel~~ (24 Nov); ~~requirement-to-test map~~ (29 Nov); still to do: reviewer panel (needs item 11), author review (items 6 and 7), ~~demo mode with a replay option~~ (recorded 29 Nov; `task-factory demo --replay` needs no key), ~~model choice per role~~ (29 Nov, decision 20), ~~cheap guardrails~~ (29 Nov), ~~review fixes~~ (30 Nov); still to do: local re-check of the shipping task | Needs items 6, 7, 11 |
+| 27 Nov – 3 Dec | ~~Wrong versions~~, ~~second repository~~ (plus a third), ~~six to eight tasks~~ (eight, 23 Nov), ~~gallery~~ and ~~funnel~~ (24 Nov); ~~requirement-to-test map~~ (29 Nov); still to do: reviewer panel (needs item 11), author review (item 7), ~~demo mode with a replay option~~ (recorded 29 Nov; `task-factory demo --replay` needs no key), ~~model choice per role~~ (29 Nov, decision 20), ~~cheap guardrails~~ (29 Nov), ~~review fixes~~ (30 Nov); still to do: local re-check of the shipping task | Needs items 7 and 11 |
 | 3 Dec | Code freeze | |
 | 4–5 Dec | Video, deck, technical explanation (reused components, manual-edits log, limitations), clean-clone test, repository made public; submit on 5 Dec (deadline 6 Dec) | Needs items 2 and 5 |
 

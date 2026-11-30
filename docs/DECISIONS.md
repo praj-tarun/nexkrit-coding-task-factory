@@ -171,9 +171,24 @@ of the pipeline. This is stated as a limitation.
 override it per role (the strengthening round follows `--test-model`), and `--wrong-model` sets the wrong-version
 writer, the gap hunter and the judging of survivors. A different choice needs no code change.
 
+## 2026-11-30
+
+### Only unedited tasks ship (decision 21)
+
+The owner's decision (STATUS item 6): a task ships only as the factory made it, with no manual edit. A task that
+fails the author review is dropped or regenerated, never fixed by hand. All eight tasks made so far are unedited,
+so the rule costs nothing today; it keeps "manual edits: 0" on every card true and is the claim the submission
+rests on.
+
+### Spending cap stays at $2 for now (decision 22)
+
+The owner's decision (STATUS item 9): the cap stays at 2 US dollars. $1.14 is spent and $0.86 is left, about six
+more candidates at roughly $0.13 each, enough to replace tasks that fail the author review. Re-checks make no model
+calls, so winning back the django-oscar shipping task costs nothing. To be revisited if the author review rejects
+more tasks than the money left can replace.
+
 ### Still open
 
 The full list with owners is in [STATUS.md](STATUS.md).
 
-- Policy on hand-fixed tasks: ship unedited tasks only, or mark edited ones on their cards.
 - Whether any model access is provided before the finals (the deck's draft text and the event page disagree).
