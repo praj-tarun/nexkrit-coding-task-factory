@@ -1,6 +1,6 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-30 06:34 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-11-30 06:52 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
@@ -81,9 +81,7 @@ Spend by model: `gpt-6.1-terra` $1.10; `gpt-6-luna` $0.04.
 
 ## Waiting on the owner
 
-- **Policy on hand-fixed tasks: ship only unedited ones, or allow edited ones marked on their cards** (by 27 Nov)
 - **Look over the accepted tasks and say which may ship** (by 27 Nov)
-- **Decide whether to raise the spending cap: $0.86 is left, roughly six more candidates** (by 26 Nov)
 - **Check the Actions minutes left this month (Settings, Billing); a django-oscar run uses about 30** (by 25 Nov)
 - **A key for a second model vendor for the reviewer panel, or drop the panel and state it as a limitation** (by 30 Nov)
 - **Team leader name for slide 1** (by 4 Dec)
