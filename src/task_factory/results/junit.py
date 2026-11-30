@@ -66,13 +66,6 @@ def _read(root: ET.Element, results: dict[str, TestOutcome], messages: dict[str,
                 messages.setdefault(tid, (text[0] if text else "")[:limit])
 
 
-def parse_junit(text: str) -> dict[str, TestOutcome]:
-    """Map test id -> outcome for one JUnit XML document. Raises ``ValueError`` on unreadable XML."""
-    results: dict[str, TestOutcome] = {}
-    _read(_root(text), results, {}, 0)
-    return results
-
-
 def read_reports(paths: list[Path], limit: int = 300) -> tuple[dict[str, TestOutcome] | None, dict[str, str]]:
     """Merge several report files (Surefire writes one per test class), each parsed once.
 
@@ -87,11 +80,6 @@ def read_reports(paths: list[Path], limit: int = 300) -> tuple[dict[str, TestOut
         except ValueError:
             return None, {}
     return results, messages
-
-
-def failure_messages(paths: list[Path], limit: int = 300) -> dict[str, str]:
-    """Test id -> first line of its failure or error message."""
-    return read_reports(paths, limit)[1]
 
 
 def summarise(results: dict[str, TestOutcome]) -> dict[str, int]:

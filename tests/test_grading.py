@@ -198,6 +198,13 @@ class DiffAndRecipeTests(unittest.TestCase):
         self.assertIn("the solution diff changes test-runner files: conftest.py",
                       self._refused(DELETE_CONFTEST, "--- /dev/null\n+++ b/tests/test_new.py\n@@ -0,0 +1 @@\n+x = 1\n"))
 
+    def test_a_solution_that_deletes_an_empty_runner_file_is_refused(self):
+        # No ---/+++ lines: the path comes from the `diff --git` header.
+        empty = "diff --git a/conftest.py b/conftest.py\ndeleted file mode 100644\nindex e69de29..0000000\n"
+        solution = "--- a/src/x.py\n+++ b/src/x.py\n@@ -1 +1 @@\n-a = 1\n+a = 2\n" + empty
+        self.assertIn("the solution diff changes test-runner files: conftest.py",
+                      self._refused(solution, "--- /dev/null\n+++ b/tests/test_new.py\n@@ -0,0 +1 @@\n+x = 1\n"))
+
     def test_a_tests_diff_that_deletes_a_source_file_is_refused(self):
         solution = "--- a/src/x.py\n+++ b/src/x.py\n@@ -1 +1 @@\n-a = 1\n+a = 2\n"
         self.assertIn("the tests diff changes files outside the test folders: src/app.py",

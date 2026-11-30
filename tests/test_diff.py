@@ -38,6 +38,34 @@ class DiffReaderTests(unittest.TestCase):
         self.assertEqual(diff.targets(deleted), [])
         self.assertEqual(list(diff.hunks(deleted)), ["a.py"])
 
+    def test_sections_without_minus_plus_lines_take_their_paths_from_the_header(self):
+        added = "diff --git a/empty.py b/empty.py\nnew file mode 100644\nindex 0000000..e69de29\n"
+        deleted = "diff --git a/conftest.py b/conftest.py\ndeleted file mode 100644\nindex e69de29..0000000\n"
+        mode = "diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n"
+        binary = "diff --git a/logo.png b/logo.png\nindex 1111111..2222222 100644\nBinary files a/logo.png and b/logo.png differ\n"
+        self.assertEqual((diff.files(added), diff.targets(added)), (["empty.py"], ["empty.py"]))
+        self.assertEqual((diff.files(deleted), diff.targets(deleted)), (["conftest.py"], []))
+        self.assertEqual((diff.files(mode), diff.targets(mode)), (["run.sh"], ["run.sh"]))
+        self.assertEqual(diff.files(binary), ["logo.png"])
+        both = added + deleted + mode + binary
+        self.assertEqual(diff.files(both), ["conftest.py", "empty.py", "logo.png", "run.sh"])
+        spaced = "diff --git a/my file.py b/my file.py\nnew file mode 100644\nindex 0000000..e69de29\n"
+        self.assertEqual(diff.files(spaced), ["my file.py"])
+
+    def test_quoted_paths_are_unquoted(self):
+        quoted = ('diff --git "a/t\\303\\251st.py" "b/t\\303\\251st.py"\nindex 1..2 100644\n'
+                  '--- "a/t\\303\\251st.py"\n+++ "b/t\\303\\251st.py"\n@@ -1 +1 @@\n-a\n+b\n')
+        self.assertEqual(diff.files(quoted), ["tést.py"])
+        empty = 'diff --git "a/t\\303\\251st.py" "b/t\\303\\251st.py"\nnew file mode 100644\nindex 0..e69de29\n'
+        self.assertEqual(diff.targets(empty), ["tést.py"])
+        tab = 'diff --git "a/x\\ty.py" "b/x\\ty.py"\ndeleted file mode 100644\nindex e69de29..0\n'
+        self.assertEqual((diff.files(tab), diff.targets(tab)), (["x\ty.py"], []))
+
+    def test_a_form_feed_inside_a_changed_line_does_not_split_it(self):
+        text = "--- a/a.py\n+++ b/a.py\n@@ -1 +1,2 @@\n-x = 1\n+x = 2\f# page\n+y z\n"
+        self.assertEqual(diff.changed_lines(text, "+"), ["x = 2\f# page", "y z"])
+        self.assertEqual(diff.changed_lines(text, "-"), ["x = 1"])
+
     def test_size_label(self):
         small = "--- a/a.py\n+++ b/a.py\n@@ -1 +1 @@\n-a = 1\n+a = 2\n"
         self.assertEqual(diff.size_label(small), "easy")

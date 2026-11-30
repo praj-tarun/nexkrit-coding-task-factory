@@ -17,7 +17,10 @@
 
 | Guardrail | Status |
 |---|---|
-| Each matrix state runs in an isolated fresh clone | ✅ |
+| Per-test container check: each state (reference applied, solution only, tests only, stub) gets its own copy of the base commit with only that state's diffs applied, every test command runs in a new container with no network, and outcomes are read per test from the JUnit reports | ✅ |
+| Containers mount the copy's `.git` read-only, and the agents' file tools refuse any path under a `.git` folder, so nothing run in a copy can plant git config (a file monitor, a hook, a filter) for the host to run | ✅ |
+| Host git is hardened (`repo/git.py`, `SAFE_GIT`): no file monitor, hooks, external diff tool or pager, and it does not step into nested repositories (`diff.ignoreSubmodules=all`), so a planted `sub/.git` with its own filter driver never runs | ✅ |
+| A solution or tests diff that adds or changes a nested repository (a gitlink: mode 160000, `Subproject commit`) is refused before anything runs | ✅ |
 | Patch-apply failure → `ERROR`, never a pass/fail | ✅ |
 | Timeout / command-not-found → `ERROR` (an environment problem can't fake the expected FAIL) | ✅ |
 | A baseline with no passing test is refused (broken environment, not a broken suite) | ✅ |
@@ -75,3 +78,7 @@ concentrates on new features; one "changes an existing rule" task is a stretch g
 ## Known limitations (to state honestly in the submission)
 
 - Each repository needs a recipe written by hand (`recipes/*.toml`); nothing sets up an environment on its own.
+- On Linux, files a container writes into a working copy are owned by root, and removing the copy afterwards may
+  leave them behind. This is an accepted trade-off: containers run as the image's own user (root in every
+  recipe), because the setup installed the dependencies as root and a test run may still write there; there is
+  no `--user` flag.

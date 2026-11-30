@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from .cards import Loaded, _cell, _short, _toml, judged, load_all, write_all
+from .cards import Loaded, cell, judged, load_all, read_toml, short, write_all
 
 STATE_MARK = {"done": "✅ done", "in_progress": "🔄 in progress", "todo": "⬜ to do", "blocked": "⛔ blocked"}
 
@@ -42,7 +42,7 @@ def build(root: Path, today: date | None = None, stamp: str | None = None, loade
     """The whole page as Markdown."""
     today = today or datetime.now(timezone.utc).date()
     stamp = stamp or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    plan = _toml(root / "docs" / "roadmap.toml")
+    plan = read_toml(root / "docs" / "roadmap.toml")
     project = plan.get("project") or {}
     loaded = loaded or load_all(root)
     recipes, events, spent = loaded.recipes, loaded.ledger.events, loaded.ledger.spent()
@@ -80,14 +80,14 @@ def build(root: Path, today: date | None = None, stamp: str | None = None, loade
     if accepted:
         lines += ["| Task | Repository | Fail without the feature | Still passing | Wrong versions caught | Hunter | Cost |",
                   "|---|---|---|---|---|---|---|"]
-        lines += [f"| [{_cell(t['title'])}](output/tasks/{t['id']}/CARD.md) | {t['recipe']} | {t['fail_to_pass']} | "
+        lines += [f"| [{cell(t['title'])}](output/tasks/{t['id']}/CARD.md) | {t['recipe']} | {t['fail_to_pass']} | "
                   f"{t['pass_to_pass']} | {t['grid']} | {t['hunter']} | {_money(t['cost'])} |" for t in accepted]
     else:
         lines.append("None yet.")
     lines += ["", "## Rejected candidates", ""]
     if rejected:
         lines += ["| Candidate | Repository | Stopped at | Why |", "|---|---|---|---|"]
-        lines += [f"| {_cell(t['title'])} | {t['recipe']} | {_cell(t['stage'].replace('_', ' '))} | {_cell(_short(t['reason'], 150))} |"
+        lines += [f"| {cell(t['title'])} | {t['recipe']} | {cell(t['stage'].replace('_', ' '))} | {cell(short(t['reason'], 150))} |"
                   for t in rejected]
     else:
         lines.append("None.")
@@ -95,7 +95,7 @@ def build(root: Path, today: date | None = None, stamp: str | None = None, loade
     lines += ["", "## By repository", "", "| Repository | Stack | Role | Candidates | Accepted | Model cost |", "|---|---|---|---|---|---|"]
     for name, r in recipes.items():
         mine = [t for t in accepted + rejected if t["recipe"] == name]
-        lines.append(f"| {name} | {_cell(r.get('stack', ''))} | {_cell(r.get('role', ''))} | {len(mine)} | "
+        lines.append(f"| {name} | {cell(r.get('stack', ''))} | {cell(r.get('role', ''))} | {len(mine)} | "
                      f"{sum(t in accepted for t in mine)} | {_money(sum(t['cost'] for t in mine))} |")
     if by_model:
         lines += ["", "Spend by model: " + "; ".join(f"`{m}` {_money(v)}" for m, v in sorted(by_model.items(), key=lambda kv: -kv[1])) + "."]
@@ -105,14 +105,14 @@ def build(root: Path, today: date | None = None, stamp: str | None = None, loade
         done = sum(m.get("state") == "done" for m in milestones)
         lines += ["", "## Roadmap", "", f"{done} of {len(milestones)} milestones done.", "",
                   "| By | Milestone | State | Note |", "|---|---|---|---|"]
-        lines += [f"| {_cell(m.get('due', ''))} | {_cell(m.get('name', ''))} | {STATE_MARK.get(m.get('state'), m.get('state', ''))} | "
-                  f"{_cell(m.get('note', ''))} |" for m in milestones]
+        lines += [f"| {cell(m.get('due', ''))} | {cell(m.get('name', ''))} | {STATE_MARK.get(m.get('state'), m.get('state', ''))} | "
+                  f"{cell(m.get('note', ''))} |" for m in milestones]
     waiting = [i for i in plan.get("owner_item") or [] if i.get("state") != "done"]
     lines += ["", "## Waiting on the owner", ""]
-    lines += [f"- **{_cell(i.get('item', ''))}**" + (f" (by {i['due']})" if i.get("due") else "") for i in waiting] or ["Nothing."]
+    lines += [f"- **{cell(i.get('item', ''))}**" + (f" (by {i['due']})" if i.get("due") else "") for i in waiting] or ["Nothing."]
     problems = plan.get("problem") or []
     lines += ["", "## Open problems", ""]
-    lines += [f"- {_cell(p.get('text', ''))}" for p in problems] or ["None recorded."]
+    lines += [f"- {cell(p.get('text', ''))}" for p in problems] or ["None recorded."]
     lines += ["", "## Where to look", "",
               "- Every accepted task with its evidence card, and the funnel: [GALLERY.md](GALLERY.md)",
               "- Detail and reasoning: [docs/STATUS.md](docs/STATUS.md) · decisions: [docs/DECISIONS.md](docs/DECISIONS.md)",

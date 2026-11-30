@@ -41,18 +41,18 @@ def _json(path: Path) -> dict:
         return {}
 
 
-def _toml(path: Path) -> dict:
+def read_toml(path: Path) -> dict:
     try:
         return tomllib.loads(path.read_text())
     except (FileNotFoundError, tomllib.TOMLDecodeError):
         return {}
 
 
-def _cell(text: object) -> str:
+def cell(text: object) -> str:
     return " ".join(str(text).split()).replace("|", "\\|")
 
 
-def _short(text: str, limit: int) -> str:
+def short(text: str, limit: int) -> str:
     text = " ".join(str(text).split())
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
@@ -67,7 +67,7 @@ def _test_name(test_id: str) -> str:
 
 def recipes(root: Path) -> dict[str, dict]:
     return {data["name"]: data for path in sorted((root / "recipes").glob("*.toml"))
-            if (data := _toml(path)).get("name")}
+            if (data := read_toml(path)).get("name")}
 
 
 def recipe_of(task_id: str, known: dict[str, dict]) -> str:
@@ -117,7 +117,7 @@ def judged(grid: dict) -> int:
 
 
 def load_task(folder: Path, known: dict[str, dict], totals: dict[str, dict]) -> dict:
-    meta = _toml(folder / "task.toml")
+    meta = read_toml(folder / "task.toml")
     evidence = _json(folder / "validation" / "evidence.json")
     record = _json(folder / "generation.json") or _json(folder / "rejection.json")
     instruction = (folder / "instruction.md").read_text() if (folder / "instruction.md").exists() else ""
@@ -171,7 +171,7 @@ def card(task: dict) -> str:
     stub = env.get("stub_control")
     stub_row = (f"| Fail without the feature but pass against a stub that only defines the new names (not counted) | "
                 f"{len(grading.get('passes_against_stub') or [])} |" if stub == "ran" else
-                f"| Stub control | not run: {_cell(stub)} |" if stub and stub != "off" else
+                f"| Stub control | not run: {cell(stub)} |" if stub and stub != "off" else
                 "| Stub control | not run (checked before it existed) |")
     models = sorted({v for k, v in gen.items() if k.endswith("_model")})
     t = task["totals"]
@@ -181,7 +181,7 @@ def card(task: dict) -> str:
              "Do not edit: it is rebuilt after every factory run.*", "",
              "| | |", "|---|---|",
              f"| Repository | [{source.rstrip('/').split('github.com/')[-1]}]({source.rstrip('/')}/tree/{commit}) at "
-             f"`{commit[:12]}` ({_cell(r.get('stack', repo.get('language', '')))}) |",
+             f"`{commit[:12]}` ({cell(r.get('stack', repo.get('language', '')))}) |",
              f"| Verdict | **{'Accepted' if ev.get('valid') and grid.get('passed', True) else 'Not accepted'}** |",
              f"| Made by | {', '.join(f'`{m}`' for m in models) or 'unknown'}; manual edits: "
              f"**{gen.get('manual_edits', 'not recorded')}** |",
@@ -224,7 +224,7 @@ def card(task: dict) -> str:
         lines.append(f"| {s['name'].replace('_', ' ')} | {what.get(s['name'], '')} | {s['expected']} | {mark} {s['actual']} | "
                      f"{_minutes(s.get('duration_s', 0))} |")
     if grading.get("warnings"):
-        lines += ["", "Warnings recorded by the check:", ""] + [f"- {_cell(w)}" for w in grading["warnings"]]
+        lines += ["", "Warnings recorded by the check:", ""] + [f"- {cell(w)}" for w in grading["warnings"]]
 
     if grid:
         lines += ["", "## Wrong versions: do the tests tell a correct solution from a wrong one?", "",
@@ -244,22 +244,22 @@ def card(task: dict) -> str:
             lines += ["", "The wrong behaviours the models wrote, in the ticket's words:", "",
                       "| Wrong behaviour | Requirement | Result |", "|---|---|---|"]
             for v in written:
-                result = ("caught by `" + _short(_test_name(v["caught_by"][0]), 70) + "`" if v["outcome"] == "caught" and v.get("caught_by")
+                result = ("caught by `" + short(_test_name(v["caught_by"][0]), 70) + "`" if v["outcome"] == "caught" and v.get("caught_by")
                           else {"survived": "**got past the tests**", "discarded": "could not be run"}.get(v["outcome"], v["outcome"]))
                 if v["outcome"] == "survived" and v.get("judged_unobservable"):
                     result += " (judged unobservable)"
-                lines.append(f"| {_cell(v['description'])} | {_cell(v.get('requirement') or '-')} | {result} |")
+                lines.append(f"| {cell(v['description'])} | {cell(v.get('requirement') or '-')} | {result} |")
         survivors = [v for v in grid.get("versions") or [] if v["outcome"] == "survived" and not v.get("description")]
         if survivors:
             lines += ["", "Mechanical changes that got past the tests:", ""]
-            lines += [f"- `{_short(v['change'], 160)}`" for v in survivors]
+            lines += [f"- `{short(v['change'], 160)}`" for v in survivors]
 
     lines += requirement_section(task["instruction"], grid, ev.get("requirement_map"))
 
     notes = rec.get("notes") or []
     if notes:
         lines += ["", "## Statements by the model roles", "",
-                  "Recorded as the roles wrote them; not verified.", ""] + [f"- {_cell(n)}" for n in notes]
+                  "Recorded as the roles wrote them; not verified.", ""] + [f"- {cell(n)}" for n in notes]
     if (task["folder"] / "review" / "panel.md").exists():
         lines += ["", "## Reviewer brief", "",
                   "A panel of reviewer agents looked at an earlier state of this task: [review/panel.md](review/panel.md). "
@@ -272,7 +272,7 @@ def card(task: dict) -> str:
               f"task-factory validate output/tasks/{task['id']} --recipe recipes/{name}.toml", "```", "",
               "Environment: image built from "
               f"`{env.get('base_image', r.get('image', '?'))}`, network `{env.get('network', 'none')}`. "
-              f"New tests: `{_short(env.get('new_tests_command', ''), 160)}`. Whole suite: `{env.get('suite_command', '')}`.", ""]
+              f"New tests: `{short(env.get('new_tests_command', ''), 160)}`. Whole suite: `{env.get('suite_command', '')}`.", ""]
     return "\n".join(lines)
 
 
@@ -305,10 +305,10 @@ def requirement_section(instruction: str, grid: dict, rows: list[dict] | None = 
         if r["judged_unobservable"]:
             aimed += f" ({r['judged_unobservable']} judged unobservable)"
         tests = r["tests"]
-        caught_by = (f"`{_short(_test_name(tests[0]), 60)}`" + (f" and {len(tests) - 1} more" if len(tests) > 1 else "")
+        caught_by = (f"`{short(_test_name(tests[0]), 60)}`" + (f" and {len(tests) - 1} more" if len(tests) > 1 else "")
                      if tests else "-")
         status = r["status"] if r["status"] == "covered" else f"**{r['status']}**"
-        lines.append(f"| {r['n']} | {_cell(_short(r['text'], 110))} | {aimed} | {caught_by} | {status} |")
+        lines.append(f"| {r['n']} | {cell(short(r['text'], 110))} | {aimed} | {caught_by} | {status} |")
     return lines
 
 
@@ -326,12 +326,12 @@ def gallery(loaded: Loaded) -> str:
     for t in accepted:
         files, added, removed = diff.size(t["solution"])
         g, w = t["evidence"].get("grading") or {}, t["evidence"].get("wrong_versions") or {}
-        new = len(g.get("fail_to_pass") or []) + len(g.get("new_passing_without_feature") or [])
-        lines.append(f"| [{_cell(t['title'])}](output/tasks/{t['id']}/CARD.md) | {t['recipe']} | "
-                     f"{_cell(_short(summary_of(t['instruction']), 140))} | {len(files)} file(s), +{added} −{removed} | {new} | "
+        new = sum(len(g.get(k) or []) for k in Grading.NEW_TEST_KEYS)  # counted as the card counts them
+        lines.append(f"| [{cell(t['title'])}](output/tasks/{t['id']}/CARD.md) | {t['recipe']} | "
+                     f"{cell(short(summary_of(t['instruction']), 140))} | {len(files)} file(s), +{added} −{removed} | {new} | "
                      f"{w['caught']} of {judged(w)} | {_covered(t)} | ${t['totals']['cost_usd']:.2f} |" if w else
-                     f"| [{_cell(t['title'])}](output/tasks/{t['id']}/CARD.md) | {t['recipe']} | "
-                     f"{_cell(_short(summary_of(t['instruction']), 140))} | {len(files)} file(s), +{added} −{removed} | {new} | not run | - | "
+                     f"| [{cell(t['title'])}](output/tasks/{t['id']}/CARD.md) | {t['recipe']} | "
+                     f"{cell(short(summary_of(t['instruction']), 140))} | {len(files)} file(s), +{added} −{removed} | {new} | not run | - | "
                      f"${t['totals']['cost_usd']:.2f} |")
 
     total = len(accepted) + len(rejected)
@@ -357,8 +357,8 @@ def gallery(loaded: Loaded) -> str:
         lines += ["", "## Rejected candidates", "", "| Candidate | Repository | Stopped at | Why |", "|---|---|---|---|"]
         for t in rejected:
             stage = STAGE_LABEL.get(t["record"].get("stage", ""), t["record"].get("stage", "?"))
-            lines.append(f"| [{_cell(t['title'])}](output/rejected/{t['id']}/) | {t['recipe']} | {stage} | "
-                         f"{_cell(_short(t['record'].get('reason', ''), 170))} |")
+            lines.append(f"| [{cell(t['title'])}](output/rejected/{t['id']}/) | {t['recipe']} | {stage} | "
+                         f"{cell(short(t['record'].get('reason', ''), 170))} |")
     lines.append("")
     return "\n".join(lines)
 

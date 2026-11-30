@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import shutil
+import signal
 import sys
 import time
 from dataclasses import asdict
@@ -244,6 +245,9 @@ def cmd_validate(args, cfg: FactoryConfig) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # A cancelled CI job gets SIGTERM. As SystemExit it unwinds like Ctrl-C does, so a running container and
+    # the working copies are removed on the way out.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     p = argparse.ArgumentParser(prog="task-factory", description="Coding Task Factory")
     p.add_argument("--config", help="path to factory TOML config")
     sub = p.add_subparsers(dest="command", required=True)

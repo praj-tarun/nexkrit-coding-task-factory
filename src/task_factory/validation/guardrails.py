@@ -67,8 +67,19 @@ def trivial_change(solution_diff: str) -> str | None:
     return None
 
 
-def package_problems(instruction: str, solution_diff: str) -> list[str]:
-    problems = []
+_GITLINK = re.compile(r"^(new file mode 160000|deleted file mode 160000|index \S+ 160000|Subproject commit )",
+                      re.MULTILINE)
+
+
+def gitlink_problems(*diffs: str) -> list[str]:
+    """A nested repository (a gitlink) in any diff. Host git would step into it; no task needs one."""
+    if any(_GITLINK.search(d) for d in diffs):
+        return ["the diff adds or changes a nested git repository (a gitlink), which is not allowed"]
+    return []
+
+
+def package_problems(instruction: str, solution_diff: str, tests_diff: str = "") -> list[str]:
+    problems = gitlink_problems(solution_diff, tests_diff)
     leaks = leaked_lines(instruction, solution_diff)
     if len(leaks) >= LEAK_LINES_TO_REJECT:
         problems.append(f"the ticket contains {len(leaks)} line(s) of the reference word for word, e.g. "
