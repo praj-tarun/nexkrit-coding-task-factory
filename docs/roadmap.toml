@@ -74,7 +74,7 @@ note = "eight on 23 Nov, on all four repositories"
 due = "26 Nov"
 name = "Stub control, and reruns of the tests-only state"
 state = "done"
-note = "29 Nov: stub control for Python, state 3 run three times; all eight tasks re-checked, seven still valid. The django-oscar shipping task lost its verdict when a whole-suite run hung on GitHub's runner"
+note = "29 Nov: stub control for Python, state 3 run three times; all eight tasks re-checked and valid. The django-oscar shipping task lost its verdict when a whole-suite run hung on GitHub's runner, and won it back in a local re-check on 30 Nov"
 
 [[milestone]]
 due = "28 Nov"
@@ -127,12 +127,14 @@ note = "30 Nov: sandbox and git hardening, crash and cleanup handling, one diff 
 [[milestone]]
 due = "2 Dec"
 name = "Win back the django-oscar shipping task: repeat a killed run in the re-check, then re-check it locally"
-state = "todo"
+state = "done"
+note = "30 Nov: accepted again; 51 fail-to-pass, 1,803 still passing, 37 of 37 wrong versions caught"
 
 [[milestone]]
 due = "2 Dec"
 name = "Dashboard and gallery count verdicts, not task folders"
-state = "todo"
+state = "done"
+note = "30 Nov"
 
 [[milestone]]
 due = "3 Dec"
@@ -153,7 +155,7 @@ note = "one day before the deadline"
 [[owner_item]]
 item = "Policy on hand-fixed tasks: ship only unedited ones, or allow edited ones marked on their cards"
 due = "27 Nov"
-state = "open"
+state = "done"
 
 [[owner_item]]
 item = "Look over the accepted tasks and say which may ship"
@@ -163,7 +165,7 @@ state = "open"
 [[owner_item]]
 item = "Decide whether to raise the spending cap: $0.86 is left, roughly six more candidates"
 due = "26 Nov"
-state = "open"
+state = "done"
 
 [[owner_item]]
 item = "Check the Actions minutes left this month (Settings, Billing); a django-oscar run uses about 30"
@@ -189,19 +191,16 @@ state = "open"
 text = "On a two-core GitHub runner a django-oscar re-check lost a block of tests inside the whole suite (22 Nov). After the suite was set to one test worker per CPU, the next cloud run on django-oscar passed every whole-suite check (23 Nov). One clean run makes the worker count the likely cause, not a proven one."
 
 [[problem]]
-text = "django-oscar's suite sometimes hangs until the 15-minute limit; a killed check is repeated once, and since 30 Nov so is a killed baseline run (one hung on GitHub's runner on 29 Nov and stopped a re-check). A re-check does not yet repeat a killed run with the reference: that lost the shipping task its verdict on 29 Nov."
+text = "django-oscar's suite sometimes hangs until the 15-minute limit; a killed check is repeated once, and since 30 Nov so is a killed baseline run (one hung on GitHub's runner on 29 Nov and stopped a re-check). Since 30 Nov a re-check repeats a killed run too."
 
 [[problem]]
 text = "The gate is only as sharp as its wrong versions. Mechanical changes and versions written without sight of the tests were all caught even by tests known to be weak; only the gap hunter exposed them."
 
 [[problem]]
-text = "DASHBOARD.md and GALLERY.md count every task folder as accepted, so they still show eight; the shipping task's card says Not accepted."
-
-[[problem]]
 text = "Yield figures rest on a handful of candidates per repository."
 
 [[problem]]
-text = "Tasks are spread unevenly: three on Express, two on PetClinic, one each on django-oscar (two before the failed re-check) and the Flask fixture."
+text = "Tasks are spread unevenly: three on Express, two each on django-oscar and PetClinic, one on the Flask fixture."
 
 [[problem]]
 text = "A cloud run can fail while building an environment, before any model call (seen once on PetClinic, when a test failed during the dependency download; the build now tolerates that)."
