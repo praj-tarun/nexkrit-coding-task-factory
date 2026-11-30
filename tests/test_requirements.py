@@ -76,6 +76,8 @@ class RequirementMapTests(unittest.TestCase):
         self.assertIn("| 1 | A body may contain at most 5,000 characters. | 2 of 2 caught | `", lines)
         self.assertIn("**partly covered**", lines)
         self.assertEqual(requirement_section(TICKET, {}), [])
+        stored = [{**r, "status": "gap"} for r in requirement_map(TICKET, GRID)]  # the map in evidence.json wins
+        self.assertIn("**0 of 4** requirements covered, 4 gap.", "\n".join(requirement_section(TICKET, GRID, stored)))
 
     def test_the_evidence_file_carries_the_map_when_the_grid_ran(self):
         folder = Path(tempfile.mkdtemp())

@@ -3,7 +3,6 @@
     task-factory analyze  <repo> [--ref REF]
     task-factory generate --recipe recipes/<name>.toml --model MODEL [-n N] [--budget USD]
     task-factory harden   <package_dir>... --recipe recipes/<name>.toml --model MODEL   (wrong-version grid)
-    task-factory validate <package_dir>... --repo <repo>
     task-factory validate <package_dir>... --recipe recipes/<name>.toml   (in containers, per test)
     task-factory env      recipes/<name>.toml [--source PATH] [--runs N]
     task-factory dashboard                          (rebuild DASHBOARD.md, GALLERY.md and every task's CARD.md)
@@ -14,33 +13,34 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
+import signal
 import sys
+import time
 from dataclasses import asdict
+from datetime import datetime, timezone
 from pathlib import Path
 
+from .cards import card_for
 from .config import FactoryConfig, load_env_file
+from .dashboard import write as write_dashboard
 from .generation.pipeline import Factory, GridOptions, Roles, existing_titles, funnel
 from .ledger import Budget, Ledger
 from .llm.client import get_client
 from .llm.recording import RecordingClient, ReplayClient
-from .packaging.writer import read_package, write_evidence, write_package
+from .packaging.writer import read_package, write_evidence
 from .repo.analyzer import analyze_repo
 from .repo.loader import fetch_repo, fresh_copy
 from .sandbox.container import Sandbox, SandboxError
 from .sandbox.recipe import load_recipe
-from .validation.matrix import validate_package
-from .validation.pertest import baseline, validate_in_container
+from .validation.pertest import baseline, stable_and_ever, validate_in_container
 from .validation.report import format_report, summarize
 
 
-def _load_repo(source: str, ref: str | None, cfg: FactoryConfig):
-    path, commit = fetch_repo(source, cfg.workspace_dir, ref)
-    return analyze_repo(path, source, commit, cfg.test_command)
-
-
 def cmd_analyze(args, cfg: FactoryConfig) -> int:
-    profile = _load_repo(args.repo, args.ref, cfg)
+    path, commit = fetch_repo(args.repo, cfg.workspace_dir, args.ref)
+    profile = analyze_repo(path, args.repo, commit)
     d = asdict(profile)
     d["path"] = str(profile.path)
     d["source_files"] = f"{len(profile.source_files)} files"
@@ -55,8 +55,6 @@ def _factory(args, cfg: FactoryConfig, output_dir: Path | None = None):
     With `args.replay` (a recording folder) every role plays back recorded replies; with `args.record` every
     role's live replies are also written there. Only `demo` sets either.
     """
-    import os
-
     load_env_file()
     cap = args.budget if args.budget is not None else float(os.environ.get("TASK_FACTORY_BUDGET_USD", 0))
     if cap <= 0:
@@ -93,20 +91,29 @@ def _show(attempt) -> None:
         print(f"  note: {note}")
 
 
-def cmd_generate(args, cfg: FactoryConfig) -> int:
-    """Generate candidates for one repository and check each. Needs a model key and a spending cap."""
-    factory, recipe, budget, cap = _factory(args, cfg)
+def _attempts(items, make, budget: Budget, cap: float) -> list:
+    """`make(item, attempts so far)` for each item, each shown as it ends; stops when the money runs out."""
     attempts = []
-    for _ in range(args.n):
-        avoid = existing_titles(recipe, cfg.output_dir, Path("examples")) + [a.title for a in attempts if a.title]
-        attempt = factory.generate(list(dict.fromkeys(avoid)))
+    for item in items:
+        attempt = make(item, attempts)
         attempts.append(attempt)
         _show(attempt)
         if attempt.out_of_budget:
             break
     print(funnel(attempts))
     print(f"spent in total ${budget.ledger.spent():.4f} of ${cap:.2f}")
-    return 0 if any(a.accepted for a in attempts) else 1
+    return attempts
+
+
+def cmd_generate(args, cfg: FactoryConfig) -> int:
+    """Generate candidates for one repository and check each. Needs a model key and a spending cap."""
+    factory, recipe, budget, cap = _factory(args, cfg)
+
+    def one(_, done: list):
+        avoid = existing_titles(recipe, cfg.output_dir, Path("examples")) + [a.title for a in done if a.title]
+        return factory.generate(list(dict.fromkeys(avoid)))
+
+    return 0 if any(a.accepted for a in _attempts(range(args.n), one, budget, cap)) else 1
 
 
 def cmd_harden(args, cfg: FactoryConfig) -> int:
@@ -114,15 +121,7 @@ def cmd_harden(args, cfg: FactoryConfig) -> int:
     if args.no_grid:
         raise SystemExit("harden is the grid; it cannot run with --no-grid")
     factory, _, budget, cap = _factory(args, cfg)
-    attempts = []
-    for pkg_dir in map(Path, args.packages):
-        attempt = factory.harden_existing(pkg_dir)
-        attempts.append(attempt)
-        _show(attempt)
-        if attempt.out_of_budget:
-            break
-    print(funnel(attempts))
-    print(f"spent in total ${budget.ledger.spent():.4f} of ${cap:.2f}")
+    attempts = _attempts(map(Path, args.packages), lambda pkg_dir, _: factory.harden_existing(pkg_dir), budget, cap)
     return 0 if all(a.accepted for a in attempts) else 1
 
 
@@ -134,18 +133,12 @@ def cmd_demo(args, cfg: FactoryConfig) -> int:
     either way, so the three states and the wrong-version grid are computed again. Packages go to
     `workspace/demo/output`, never to `output/`, so a demo cannot add to the shipped tasks.
     """
-    import time
-    from datetime import datetime, timezone
-
-    from .cards import card, load_task, recipes, task_totals
-
     if args.record and args.replay:
         raise SystemExit("choose --record or --replay, not both")
     recipe = load_recipe(args.recipe)
     recording = Path(args.recording or Path("demo") / recipe.name)
     demo = cfg.workspace_dir / "demo"
     out = demo / "output"
-    shutil.rmtree(out, ignore_errors=True)
     if args.replay:
         meta_path = recording / "meta.json"
         if not meta_path.exists():
@@ -165,6 +158,7 @@ def cmd_demo(args, cfg: FactoryConfig) -> int:
             raise SystemExit("a live demo needs --model (or use --replay to play back a recording)")
         args.record = str(recording) if args.record else None
 
+    shutil.rmtree(out, ignore_errors=True)
     factory, recipe, budget, cap = _factory(args, cfg, output_dir=out)
     spent_before, started = budget.ledger.spent(), time.monotonic()
     avoid = existing_titles(recipe, cfg.output_dir, Path("examples"))
@@ -188,9 +182,7 @@ def cmd_demo(args, cfg: FactoryConfig) -> int:
             print("note: this recording ends in a rejection; record again for a demo that ships a task")
 
     if attempt.accepted and attempt.package_dir:
-        ledger = Path(args.ledger)
-        events = [json.loads(line) for line in ledger.read_text().splitlines() if line.strip()] if ledger.exists() else []
-        print("\n" + card(load_task(Path(attempt.package_dir), recipes(Path(".")), task_totals(events))))
+        print("\n" + card_for(Path(attempt.package_dir), Path(args.ledger)))
     return 0 if attempt.accepted else 1
 
 
@@ -215,37 +207,15 @@ def cmd_env(args, cfg: FactoryConfig) -> int:
     stored = baseline(sandbox, recipe, image, base, cfg.workspace_dir, args.runs, args.refresh)
     for i, run in enumerate(stored["runs"], 1):
         print(f"baseline run {i}: {run['duration_s']} s, exit {run['exit_code']}, {run['counts']}")
-    passed = [{t for t, o in r["tests"].items() if o == "passed"} for r in stored["runs"]]
-    stable, ever = set.intersection(*passed), set.union(*passed)
+    stable, ever = stable_and_ever([r["tests"] for r in stored["runs"]])
     print(f"stable passing tests: {len(stable)}; flaky: {len(ever - stable)}")
     for test in sorted(ever - stable):
         print(f"  flaky: {test}")
     return 0
 
 
-def cmd_validate(args, cfg: FactoryConfig) -> int:
-    if args.recipe:
-        return _validate_in_containers(args, cfg)
-    if not args.repo:
-        raise SystemExit("validate needs --repo or --recipe")
-    reports = []
-    for pkg_dir in map(Path, args.packages):
-        pkg = read_package(pkg_dir)
-        base, commit = fetch_repo(args.repo, cfg.workspace_dir, pkg.repo.commit)
-        profile = analyze_repo(base, args.repo, commit, cfg.test_command)
-        pkg.repo.test_command = profile.test_command
-        report = validate_package(pkg, base, cfg.workspace_dir, cfg.test_timeout_s, args.keep)
-        write_evidence(report, pkg_dir)
-        print(format_report(report))
-        reports.append(report)
-    print(summarize(reports))
-    return 0 if all(r.valid for r in reports) else 1
-
-
 def cmd_dashboard(args, cfg: FactoryConfig) -> int:
-    from .dashboard import write
-
-    print(f"wrote {write(Path('.'), Path(args.out))}")
+    print(f"wrote {write_dashboard(Path('.'), Path(args.out))}")
     return 0
 
 
@@ -258,7 +228,8 @@ def _earlier_grid(pkg_dir: Path) -> dict | None:
         return None
 
 
-def _validate_in_containers(args, cfg: FactoryConfig) -> int:
+def cmd_validate(args, cfg: FactoryConfig) -> int:
+    """The three-state check in containers, graded per test. The package's wrong-version grid is kept."""
     recipe = load_recipe(args.recipe)
     sandbox, base, image, _ = _environment(recipe, args.source, cfg)
     reports = []
@@ -274,6 +245,9 @@ def _validate_in_containers(args, cfg: FactoryConfig) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # A cancelled CI job gets SIGTERM. As SystemExit it unwinds like Ctrl-C does, so a running container and
+    # the working copies are removed on the way out.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     p = argparse.ArgumentParser(prog="task-factory", description="Coding Task Factory")
     p.add_argument("--config", help="path to factory TOML config")
     sub = p.add_subparsers(dest="command", required=True)
@@ -321,12 +295,11 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--replay", action="store_true", help="play a recording back: no key, no network, no cost")
     m.add_argument("--recording", help="recording folder (default: demo/<recipe name>)")
 
-    v = sub.add_parser("validate", help="run the 3-state validation matrix on packages")
+    v = sub.add_parser("validate", help="run the three-state check on packages, in containers, graded per test")
     v.add_argument("packages", nargs="+")
-    v.add_argument("--repo", help="run on this machine, graded by exit code")
-    v.add_argument("--recipe", help="run in containers, graded per test")
-    v.add_argument("--source", help="with --recipe: clone from here instead of the recipe's URL")
-    v.add_argument("--runs", type=int, default=2, help="with --recipe: baseline runs")
+    v.add_argument("--recipe", required=True)
+    v.add_argument("--source", help="clone from here instead of the recipe's URL")
+    v.add_argument("--runs", type=int, default=2, help="baseline runs")
     v.add_argument("--keep", action="store_true", help="keep per-state working dirs")
 
     e = sub.add_parser("env", help="build a repository's environment image and record its baseline")

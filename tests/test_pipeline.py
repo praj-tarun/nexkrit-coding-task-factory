@@ -62,7 +62,8 @@ class TicketChecks(unittest.TestCase):
         self.assertEqual(size_label((PACKAGE / "solution/solution.diff").read_text()), "medium")  # two files
         one = "--- a/x.py\n+++ b/x.py\n@@ -1 +1,2 @@\n-a\n+b\n+c\n"
         self.assertEqual(size_label(one), "easy")
-        self.assertEqual(size_label(one + "+line\n" * 90), "hard")
+        big = "--- a/x.py\n+++ b/x.py\n@@ -1 +1,91 @@\n a\n" + "+line\n" * 90
+        self.assertEqual(size_label(big), "hard")
 
     def test_titles_of_existing_tasks(self):
         self.assertEqual(existing_titles(RECIPE, ROOT / "examples"), ["Search posts on the blog index"])

@@ -88,7 +88,7 @@ class ScriptedClient:
              max_tokens: int = 4096) -> Reply:
         self.calls.append([dict(m) for m in messages])
         if not self._script:
-            raise RuntimeError("ScriptedClient: the script has no reply left")
+            raise ModelError(f"{self.model}: the script has no reply left")
         entry = self._script.pop(0)
         return entry(messages) if callable(entry) else entry
 
@@ -97,18 +97,8 @@ class ScriptedClient:
         return 0.0
 
 
-class NotConfiguredClient:
-    model = "none"
-
-    def chat(self, system: str, messages: list[Message], tools: Sequence[ToolSpec] = (),
-             max_tokens: int = 4096) -> Reply:
-        raise NotImplementedError("No model is configured. Set [llm] provider and model in config/factory.toml.")
-
-
 def get_client(provider: str | None, model: str | None, **options) -> ModelClient:
     """Build the client for one role. Keys come from the environment, never from files in the repository."""
-    if provider in ("none", "", None):
-        return NotConfiguredClient()
     if provider == "openai":
         from .openai_client import OpenAIClient
         if not model:

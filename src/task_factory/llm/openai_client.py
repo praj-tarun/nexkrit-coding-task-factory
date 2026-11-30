@@ -6,6 +6,7 @@ turn and the model's own output items, reasoning included, are passed back as th
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import ssl
@@ -122,10 +123,14 @@ class OpenAIClient:
                 time.sleep(2 ** attempt)
             try:
                 status, text = self._send(URL, headers, data, self.timeout)
-            except (OSError, TimeoutError) as exc:  # the request may or may not have been billed
+            except (OSError, TimeoutError, http.client.HTTPException) as exc:  # it may or may not have been billed
                 raise ModelError(f"no answer from the model service: {exc}", transient=True) from exc
             if status == 200:
-                return self._reply(json.loads(text))
+                try:
+                    return self._reply(json.loads(text))
+                except (ValueError, KeyError, TypeError, AttributeError) as exc:  # a reply of an unexpected shape
+                    raise ModelError(f"unreadable reply from the model service: {type(exc).__name__}: {exc}; "
+                                     f"{text[:300]}") from exc
             last = f"HTTP {status}: {text[:500]}"
             if status not in RETRY_STATUS:
                 break

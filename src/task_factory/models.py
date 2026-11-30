@@ -36,7 +36,6 @@ class TaskSpec:
     task_type: TaskType
     title: str
     instruction: str  # full markdown body for instruction.md
-    target_files: list[str] = field(default_factory=list)
     difficulty: str = "medium"
     tags: list[str] = field(default_factory=list)
     created_at: str | None = None  # kept when a package is read and written again

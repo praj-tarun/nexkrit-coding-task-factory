@@ -132,7 +132,7 @@ class BuildingWrongVersions(unittest.TestCase):
         s = summarise([v("operator", "caught"), v("operator", "caught"), v("operator", "survived", True),
                        v("model", "caught"), v("model", "survived"), v("model", "discarded")])
         self.assertEqual((s["caught"], s["survived"], s["discarded"], s["survivors_judged_unobservable"]), (3, 2, 1, 1))
-        self.assertEqual((s["caught_rate_raw"], s["caught_rate"]), (0.6, 0.75))
+        self.assertEqual((s["caught_rate_raw"], s["caught_rate"], s["judged"]), (0.6, 0.75, 4))
         self.assertEqual(s["by_kind"]["operator"]["caught_rate"], 1.0)
         self.assertEqual(s["by_kind"]["model"]["caught_rate"], 0.5)
         self.assertIsNone(summarise([v("model", "discarded")])["caught_rate"])

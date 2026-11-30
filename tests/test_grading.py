@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 
 from task_factory.results.junit import TestOutcome as O
 from task_factory.sandbox.recipe import Recipe
-from task_factory.validation.pertest import files_in_diff, grade
-from task_factory.validation.pertest import test_files_in_diff as pick_test_files
+from task_factory.models import RepoProfile, TaskPackage, TaskSpec, TaskType
+from task_factory.validation.pertest import files_in_diff, grade, runnable_tests, validate_in_container
 
 BASE = {"old::a": O.PASSED, "old::b": O.PASSED, "old::broken": O.FAILED}
 
@@ -136,12 +137,78 @@ diff --git a/src/test/java/shop/CartTests.java b/src/test/java/shop/CartTests.ja
 """
 
 
+DELETE_CONFTEST = """\
+diff --git a/conftest.py b/conftest.py
+deleted file mode 100644
+--- a/conftest.py
++++ /dev/null
+@@ -1,2 +0,0 @@
+-import pytest
+--- a/this line is code, not a header
+"""
+DELETE_SOURCE = """\
+diff --git a/src/app.py b/src/app.py
+deleted file mode 100644
+--- a/src/app.py
++++ /dev/null
+@@ -1 +0,0 @@
+-x = 1
+diff --git a/tests/test_new.py b/tests/test_new.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_new.py
+@@ -0,0 +1 @@
++x = 1
+"""
+RENAME = """\
+diff --git a/src/old.py b/src/new.py
+similarity index 100%
+rename from src/old.py
+rename to src/new.py
+"""
+
+
 class DiffAndRecipeTests(unittest.TestCase):
     def test_files_in_diff(self):
         self.assertEqual(files_in_diff(DIFF),
                          ["src/test/java/shop/CartTests.java", "tests/data.sql", "tests/test_new.py"])
-        self.assertEqual(pick_test_files(DIFF), ["tests/test_new.py"])
-        self.assertEqual(pick_test_files(DIFF, "maven"), ["src/test/java/shop/CartTests.java"])
+        self.assertEqual(runnable_tests(self._recipe(), DIFF), ["tests/test_new.py"])
+        self.assertEqual(runnable_tests(self._recipe(target_style="maven"), DIFF), ["src/test/java/shop/CartTests.java"])
+
+    def test_deleted_and_renamed_files_are_in_the_diff(self):
+        self.assertEqual(files_in_diff(DELETE_CONFTEST), ["conftest.py"])
+        self.assertEqual(files_in_diff(DELETE_SOURCE), ["src/app.py", "tests/test_new.py"])
+        self.assertEqual(files_in_diff(RENAME), ["src/new.py", "src/old.py"])
+        self.assertEqual(runnable_tests(self._recipe(), DELETE_SOURCE), ["tests/test_new.py"])
+
+    def _refused(self, solution: str, tests: str) -> str:
+        """Why validate_in_container stops before anything runs."""
+        class NoSandbox:
+            def image_id(self, tag):
+                return "sha256:fake"
+
+        recipe = self._recipe(test_paths=("tests/*",))
+        spec = TaskSpec("t-1", TaskType.NEW_FEATURE, "t", "# t\n")
+        pkg = TaskPackage(spec, RepoProfile(Path("."), "s", recipe.commit), solution, tests, "t")
+        report = validate_in_container(pkg, recipe, NoSandbox(), "img", Path("."), Path("."))
+        self.assertEqual(len(report.states), 1)
+        return report.states[0].log_tail
+
+    def test_a_solution_that_deletes_a_runner_file_is_refused(self):
+        self.assertIn("the solution diff changes test-runner files: conftest.py",
+                      self._refused(DELETE_CONFTEST, "--- /dev/null\n+++ b/tests/test_new.py\n@@ -0,0 +1 @@\n+x = 1\n"))
+
+    def test_a_solution_that_deletes_an_empty_runner_file_is_refused(self):
+        # No ---/+++ lines: the path comes from the `diff --git` header.
+        empty = "diff --git a/conftest.py b/conftest.py\ndeleted file mode 100644\nindex e69de29..0000000\n"
+        solution = "--- a/src/x.py\n+++ b/src/x.py\n@@ -1 +1 @@\n-a = 1\n+a = 2\n" + empty
+        self.assertIn("the solution diff changes test-runner files: conftest.py",
+                      self._refused(solution, "--- /dev/null\n+++ b/tests/test_new.py\n@@ -0,0 +1 @@\n+x = 1\n"))
+
+    def test_a_tests_diff_that_deletes_a_source_file_is_refused(self):
+        solution = "--- a/src/x.py\n+++ b/src/x.py\n@@ -1 +1 @@\n-a = 1\n+a = 2\n"
+        self.assertIn("the tests diff changes files outside the test folders: src/app.py",
+                      self._refused(solution, DELETE_SOURCE))
 
     def _recipe(self, **kw):
         args = dict(name="r", source="s", commit="c" * 40, image="img", setup=("a",), test_command="t",

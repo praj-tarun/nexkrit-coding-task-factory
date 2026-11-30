@@ -102,27 +102,49 @@ class Sandbox:
         done = self._docker("image", "inspect", "--format", "{{.Id}}", tag)
         return done.stdout.strip() if done.returncode == 0 else None
 
+    def _remove(self, name: str) -> None:
+        """Stop and remove a container, if it is there. Never raises: it runs while something else went wrong."""
+        try:
+            self._docker("rm", "-f", name, timeout=60)
+        except (SandboxError, subprocess.TimeoutExpired):
+            pass
+
     def _run_container(self, args: list[str], name: str, timeout: int) -> CmdResult:
         start = time.monotonic()
         try:
             proc = subprocess.run([self.config.docker, *args], capture_output=True, text=True, timeout=timeout)
             return CmdResult(proc.returncode, proc.stdout + proc.stderr, time.monotonic() - start)
         except subprocess.TimeoutExpired as exc:
-            self._docker("kill", name)
+            self._remove(name)
             out = exc.stdout or ""
             if isinstance(out, bytes):
                 out = out.decode(errors="replace")
             return CmdResult(None, out + "\n[timeout]", time.monotonic() - start)
+        except BaseException:
+            # Ctrl-C or any other failure stops the docker client, not the container: remove it as well.
+            self._remove(name)
+            raise
 
     def _base_args(self, name: str, workdir: Path, env: dict[str, str]) -> list[str]:
         cfg = self.config
+        # The container runs as the image's own user, root in every recipe: the setup installed the dependencies
+        # as root (the Maven repository, node_modules, site-packages), and a test run may still write there or
+        # to root's home. On Linux, files a run writes into the copy therefore belong to root, and removing the
+        # copy afterwards may leave them behind.
         # TF_CPUS tells the commands inside how many CPUs they may use, so a recipe can size its parallel
         # test workers to the machine it runs on (four on a laptop, two on a small CI runner).
-        args = ["--name", name, "--cpus", self.cpus(), "--memory", cfg.memory, "--pids-limit", str(cfg.pids),
+        # The label marks every container the factory starts, so leftovers can be found with
+        # `docker ps -a --filter label=task-factory=1`.
+        args = ["--name", name, "--label", "task-factory=1", "--cpus", self.cpus(), "--memory", cfg.memory, "--pids-limit", str(cfg.pids),
                 "-e", f"TF_CPUS={max(1, int(float(self.cpus())))}",
                 "-v", f"{workdir.resolve()}:{REPO_DIR}", "-w", REPO_DIR,
                 # The mounted copy belongs to another user as far as git inside the container can tell.
                 "-e", "GIT_CONFIG_COUNT=1", "-e", "GIT_CONFIG_KEY_0=safe.directory", "-e", "GIT_CONFIG_VALUE_0=*"]
+        dot_git = workdir.resolve() / ".git"
+        if dot_git.exists():
+            # Read-only inside: git on the host later runs in this copy, and a config written here (a file
+            # monitor, a hook) would run on the host. Nothing inside needs to write it.
+            args += ["-v", f"{dot_git}:{REPO_DIR}/.git:ro"]
         for key, value in env.items():
             args += ["-e", f"{key}={value}"]
         return args
@@ -164,7 +186,7 @@ class Sandbox:
             if done.returncode != 0:
                 raise SandboxError(f"docker commit failed: {done.stderr}")
         finally:
-            self._docker("rm", "-f", name)
+            self._remove(name)
         return tag, result
 
     # -- test runs -------------------------------------------------------------------------

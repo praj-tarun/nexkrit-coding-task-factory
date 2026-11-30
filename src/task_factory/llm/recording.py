@@ -16,7 +16,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Sequence
 
-from .client import Message, ModelClient, ModelError, Reply, ToolCall, ToolSpec, Usage
+from .client import Message, ModelClient, ModelError, Reply, ScriptedClient, ToolCall, ToolSpec, Usage
 
 
 def reply_to_dict(reply: Reply) -> dict:
@@ -54,27 +54,20 @@ class RecordingClient:
         return self.inner.worst_case_cost(system, messages, tools, max_tokens)
 
 
-class ReplayClient:
+class ReplayClient(ScriptedClient):
     """Returns the replies recorded in `path`, in order. Runs out loudly rather than inventing one."""
 
     def __init__(self, path: Path, model: str | None = None):
         self.path = Path(path)
         if not self.path.exists():
             raise FileNotFoundError(f"no recording at {self.path}: record one with `task-factory demo --record`")
-        self._replies = [json.loads(line) for line in self.path.read_text().splitlines() if line.strip()]
-        self.model = model or f"replay:{self.path.stem}"
-        self.used = 0
+        replies = [reply_from_dict(json.loads(line)) for line in self.path.read_text().splitlines() if line.strip()]
+        super().__init__(replies, model or f"replay:{self.path.stem}")
 
     def chat(self, system: str, messages: list[Message], tools: Sequence[ToolSpec] = (),
              max_tokens: int = 4096) -> Reply:
-        if self.used >= len(self._replies):  # a ModelError, so the role stops and the candidate is rejected
-            raise ModelError(f"the recording {self.path} has no reply left after {self.used}: "
-                               "the pipeline asked for more than was recorded, so the code or recipe changed "
-                               "since the recording; record it again")
-        reply = reply_from_dict(self._replies[self.used])
-        self.used += 1
-        return reply
-
-    def worst_case_cost(self, system: str, messages: list[Message], tools: Sequence[ToolSpec] = (),
-                        max_tokens: int = 4096) -> float:
-        return 0.0
+        if not self._script:  # a ModelError, so the role stops and the candidate is rejected
+            raise ModelError(f"the recording {self.path} has no reply left after {len(self.calls)}: "
+                             "the pipeline asked for more than was recorded, so the code or recipe changed "
+                             "since the recording; record it again")
+        return super().chat(system, messages, tools, max_tokens)

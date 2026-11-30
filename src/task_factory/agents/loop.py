@@ -36,11 +36,11 @@ def metered_chat(client: ModelClient, system: str, messages: list[Message], tool
     """
     if budget:
         ledger = budget.ledger
-    started = time.monotonic()
     for tries_left in (2, 1, 0):  # a dropped connection (a sleeping laptop, a proxy) is tried again
         worst = client.worst_case_cost(system, messages, tools, max_tokens) if budget else 0.0
         if budget:
             budget.allow(worst)
+        started = time.monotonic()  # the try that answered, without the waits before it
         try:
             reply = client.chat(system, messages, tools, max_tokens)
         except ModelError as exc:

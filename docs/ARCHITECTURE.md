@@ -2,19 +2,25 @@
 
 ## Design principles
 
-1. **Repo-agnostic.** Nothing is hardcoded to one repository. Repo-specific facts (language, test command)
-   come from `repo/analyzer.py` or are overridden in config. *(Judging: implementation & repeatability, 25%)*
-2. **Validation is the source of truth.** Generated tasks are kept only when they pass the 3-state matrix.
-   Each state runs in a fresh clone of the pinned base commit. *(Validity, 25%)*
+1. **Repo-agnostic.** Nothing is hardcoded to one repository. Repo-specific facts (base image, set-up, test
+   commands, which files are tests and which steer the test runner) come from the repository's recipe,
+   `recipes/<name>.toml` (decision 17). *(Judging: implementation & repeatability, 25%)*
+2. **Validation is the source of truth.** Generated tasks are kept only when they pass the three-state check,
+   graded per test. Each state runs in a container, on a fresh copy of the pinned base commit. *(Validity, 25%)*
 3. **Stage boundaries are checkpoints.** propose → implement → test → validate are separate functions, so
    guardrails can sit between them. *(Originality & engineering judgement, 15%)*
-4. **Variation by behaviour.** Strategies target rule, behaviour and interaction changes, not text tweaks. *(Variation, 20%)*
+4. **Variation by behaviour.** Variation comes from the proposer's prompt (`PROPOSER` in
+   `generation/pipeline.py`), which asks for a real product rule with decisions in it, not a text tweak, and
+   from the titles of existing tasks, which it is given to avoid. *(Variation, 20%)*
 
 ## Guardrails (current + planned)
 
 | Guardrail | Status |
 |---|---|
-| Each matrix state runs in an isolated fresh clone | ✅ |
+| Per-test container check: each state (reference applied, solution only, tests only, stub) gets its own copy of the base commit with only that state's diffs applied, every test command runs in a new container with no network, and outcomes are read per test from the JUnit reports | ✅ |
+| Containers mount the copy's `.git` read-only, and the agents' file tools refuse any path under a `.git` folder, so nothing run in a copy can plant git config (a file monitor, a hook, a filter) for the host to run | ✅ |
+| Host git is hardened (`repo/git.py`, `SAFE_GIT`): no file monitor, hooks, external diff tool or pager, and it does not step into nested repositories (`diff.ignoreSubmodules=all`), so a planted `sub/.git` with its own filter driver never runs | ✅ |
+| A solution or tests diff that adds or changes a nested repository (a gitlink: mode 160000, `Subproject commit`) is refused before anything runs | ✅ |
 | Patch-apply failure → `ERROR`, never a pass/fail | ✅ |
 | Timeout / command-not-found → `ERROR` (an environment problem can't fake the expected FAIL) | ✅ |
 | A baseline with no passing test is refused (broken environment, not a broken suite) | ✅ |
@@ -71,5 +77,8 @@ concentrates on new features; one "changes an existing rule" task is a stretch g
 
 ## Known limitations (to state honestly in the submission)
 
-- Validation runs on the host and is not yet sandboxed.
-- The test-command detection heuristic covers common ecosystems only.
+- Each repository needs a recipe written by hand (`recipes/*.toml`); nothing sets up an environment on its own.
+- On Linux, files a container writes into a working copy are owned by root, and removing the copy afterwards may
+  leave them behind. This is an accepted trade-off: containers run as the image's own user (root in every
+  recipe), because the setup installed the dependencies as root and a test run may still write there; there is
+  no `--user` flag.

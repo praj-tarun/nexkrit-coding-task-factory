@@ -47,7 +47,7 @@ def _detect_test_command(repo: Path, language: str) -> tuple[str | None, str | N
     return None, None
 
 
-def analyze_repo(path: Path, source: str, commit: str, test_command: str | None = None) -> RepoProfile:
+def analyze_repo(path: Path, source: str, commit: str) -> RepoProfile:
     files = git("ls-files", cwd=path).splitlines()
     counts: dict[str, int] = {}
     source_files, test_files = [], []
@@ -66,7 +66,7 @@ def analyze_repo(path: Path, source: str, commit: str, test_command: str | None 
         commit=commit,
         language=language,
         framework=framework,
-        test_command=test_command or detected_cmd,
+        test_command=detected_cmd,
         source_files=source_files,
         test_files=test_files,
     )

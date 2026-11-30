@@ -40,17 +40,21 @@ def fresh_copy(base: Path, commit: str, workspace: Path, label: str, history: bo
     workspace, base = workspace.resolve(), base.resolve()  # git runs inside the workspace
     dest = workspace / "runs" / f"{label}-{uuid.uuid4().hex[:8]}"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    if history:
-        git("clone", "--quiet", "--no-hardlinks", str(base), str(dest), cwd=workspace)
-        git("checkout", "--quiet", commit, cwd=dest)
-    else:
-        dest.mkdir()
-        git("init", "--quiet", cwd=dest)
-        # Fetching one commit by its id needs the source to allow it; the base is ours, so allow it there.
-        git("config", "uploadpack.allowAnySHA1InWant", "true", cwd=base)
-        git("fetch", "--quiet", "--depth", "1", "--no-tags", f"file://{base}", commit, cwd=dest)
-        git("checkout", "--quiet", "--detach", "FETCH_HEAD", cwd=dest)
-    # The scratch folder for reports and staged files is made here, by the user running the factory. If a
-    # container made it first it would belong to root on Linux, and nothing more could be staged in it.
-    (dest / ".tf").mkdir(exist_ok=True)
+    try:
+        if history:
+            git("clone", "--quiet", "--no-hardlinks", str(base), str(dest), cwd=workspace)
+            git("checkout", "--quiet", commit, cwd=dest)
+        else:
+            dest.mkdir()
+            git("init", "--quiet", cwd=dest)
+            # Fetching one commit by its id needs the source to allow it; the base is ours, so allow it there.
+            git("config", "uploadpack.allowAnySHA1InWant", "true", cwd=base)
+            git("fetch", "--quiet", "--depth", "1", "--no-tags", f"file://{base}", commit, cwd=dest)
+            git("checkout", "--quiet", "--detach", "FETCH_HEAD", cwd=dest)
+        # The scratch folder for reports and staged files is made here, by the user running the factory. If a
+        # container made it first it would belong to root on Linux, and nothing more could be staged in it.
+        (dest / ".tf").mkdir(exist_ok=True)
+    except BaseException:
+        shutil.rmtree(dest, ignore_errors=True)  # a half-made copy would be left behind for good
+        raise
     return dest

@@ -1,9 +1,13 @@
-"""Factory configuration loaded from a TOML file (see config/factory.example.toml)."""
+"""Factory configuration loaded from a TOML file (see config/factory.example.toml).
+
+Repository facts (test commands, time-outs) live in the recipes (recipes/*.toml); models are chosen on the
+command line.
+"""
 
 from __future__ import annotations
 
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 
@@ -11,32 +15,15 @@ from pathlib import Path
 class FactoryConfig:
     workspace_dir: Path = Path("workspace")
     output_dir: Path = Path("output")
-    num_tasks: int = 5
-    task_types: list[str] = field(
-        default_factory=lambda: ["new_feature", "feature_modification", "bug_fix"]
-    )
-    test_timeout_s: int = 600
-    # Repo overrides: leave empty to let the analyzer auto-detect
-    test_command: str | None = None
-    # LLM settings (provider-agnostic; wired up in llm/client.py)
-    llm_provider: str = "none"
-    llm_model: str | None = None
 
     @classmethod
     def load(cls, path: str | Path | None) -> "FactoryConfig":
-        if path is None:
-            return cls()
-        data = tomllib.loads(Path(path).read_text())
-        factory = data.get("factory", {})
-        repo = data.get("repo", {})
-        llm = data.get("llm", {})
         cfg = cls()
-        for key, value in factory.items():
+        if path is None:
+            return cfg
+        for key, value in tomllib.loads(Path(path).read_text()).get("factory", {}).items():
             if hasattr(cfg, key):
                 setattr(cfg, key, Path(value) if key.endswith("_dir") else value)
-        cfg.test_command = repo.get("test_command") or None
-        cfg.llm_provider = llm.get("provider", cfg.llm_provider)
-        cfg.llm_model = llm.get("model") or None
         return cfg
 
 

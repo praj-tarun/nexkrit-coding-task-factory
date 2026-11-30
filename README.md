@@ -121,7 +121,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 
 ```
 src/task_factory/
-├── cli.py                 # analyze | env | validate | generate
+├── cli.py                 # analyze | env | validate | generate | harden | demo | dashboard
 ├── config.py              # TOML config loader, .env reader
 ├── models.py              # RepoProfile, TaskSpec, TaskPackage, ValidationReport
 ├── ledger.py              # cost and time log, and the spending cap
