@@ -1,6 +1,6 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-29 17:29 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-11-29 19:37 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
@@ -20,7 +20,7 @@ Each title opens the task's evidence card; [GALLERY.md](GALLERY.md) has all of t
 | Task | Repository | Fail without the feature | Still passing | Wrong versions caught | Hunter | Cost |
 |---|---|---|---|---|---|---|
 | [Accept labelled voucher codes](output/tasks/django-oscar-accept-labelled-voucher-codes/CARD.md) | django-oscar | 9 | 1802 | 22 of 23 | 0 → 10 of 10 | $0.13 |
-| [Preferred default shipping methods](output/tasks/django-oscar-preferred-default-shipping-methods/CARD.md) | django-oscar | 53 | 1797 | 37 of 37 | 0 → 10 of 10 | $0.16 |
+| [Preferred default shipping methods](output/tasks/django-oscar-preferred-default-shipping-methods/CARD.md) | django-oscar | 0 | None | 37 of 37 | 0 → 10 of 10 | $0.16 |
 | [Minimal responses for write requests](output/tasks/express-minimal-responses-for-write-requests/CARD.md) | express | 30 | 1282 | 34 of 34 | 0 → 10 of 10 | $0.11 |
 | [Opt-in JSON hijacking prefix](output/tasks/express-opt-in-json-hijacking-prefix/CARD.md) | express | 18 | 1282 | 23 of 23 | 0 → 10 of 10 | $0.12 |
 | [Strict JSONP callback names](output/tasks/express-strict-jsonp-callback-names/CARD.md) | express | 11 | 1282 | 22 of 23 | 0 → 10 of 10 | $0.13 |
@@ -70,7 +70,7 @@ Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
 | 30 Nov | Reviewer panel inside the pipeline, on a different model family | ⬜ to do | needs a key for a second model vendor |
 | 1 Dec | Funnel report: candidates, rejections by reason, cost per accepted task | ✅ done | 24 Nov: in GALLERY.md |
 | 2 Dec | Author review of every task that ships | ⬜ to do | the owner's part |
-| 2 Dec | Demo mode, and the choice of model per role | 🔄 in progress | 29 Nov: `task-factory demo` built, with --record and --replay (no key, no network, no model cost); a first recording on the Flask app is still to make; model choice still to write up |
+| 2 Dec | Demo mode, and the choice of model per role | 🔄 in progress | 29 Nov: `task-factory demo` built, with --record and --replay (no key, no network, no model cost); model choice written up (DECISIONS.md, decision 20); a first recording on the Flask app is still to make |
 | 2 Dec | Cheap guardrails: instruction leakage check, git history stripped from the solver's copy, trivial diffs rejected | ✅ done | 29 Nov: all three, each with tests; none of the eight tasks trips them. Every working copy now holds the base commit alone (the Flask base clone carried 41 later upstream commits) |
 | 3 Dec | Code freeze | ⬜ to do |  |
 | 4 Dec | Deck on the official template, and the demo video | ⬜ to do |  |
@@ -88,7 +88,7 @@ Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
 ## Open problems
 
 - On a two-core GitHub runner a django-oscar re-check lost a block of tests inside the whole suite (22 Nov). After the suite was set to one test worker per CPU, the next cloud run on django-oscar passed every whole-suite check (23 Nov). One clean run makes the worker count the likely cause, not a proven one.
-- django-oscar's suite sometimes hangs until the 15-minute limit; a killed check is repeated once.
+- django-oscar's suite sometimes hangs until the 15-minute limit; a killed check is repeated once, and since 30 Nov so is a killed baseline run (one hung on GitHub's runner on 29 Nov and stopped a re-check).
 - The gate is only as sharp as its wrong versions. Mechanical changes and versions written without sight of the tests were all caught even by tests known to be weak; only the gap hunter exposed them.
 - Yield figures rest on a handful of candidates per repository.
 - Tasks are spread unevenly: three on Express, two each on django-oscar and PetClinic, one on the Flask fixture.
