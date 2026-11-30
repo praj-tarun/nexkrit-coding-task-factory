@@ -1,0 +1,16 @@
+{
+  "recipe": "flaskr",
+  "commit": "49943b5a94413a530761350f04e896f76e8d620e",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "tests": "gpt-6.1-terra",
+    "wrong": "gpt-6.1-terra"
+  },
+  "recorded_at": "2026-11-29T18:45:06Z",
+  "accepted": true,
+  "task": "Preview a post before saving",
+  "reason": "passed the three-state check; the tests catch 27 of 28 wrong versions",
+  "cost_usd": 0.128108,
+  "minutes": 6.7
+}

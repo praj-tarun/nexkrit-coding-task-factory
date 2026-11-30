@@ -10,7 +10,7 @@
 | Accepted tasks | **8** of 8 wanted |
 | Repositories with an accepted task | 4 of 4: django-oscar, express, flaskr, spring-petclinic |
 | Candidates so far | 11: 8 accepted, 3 rejected |
-| Model spend | **$1.01** of $2.00 (50%) |
+| Model spend | **$1.14** of $2.00 (57%) |
 | Container time | 2.3 hours |
 
 ## Accepted tasks
@@ -45,11 +45,11 @@ Each title opens the task's evidence card; [GALLERY.md](GALLERY.md) has all of t
 | flaskr | Python, Flask, pytest | fast fixture | 3 | 1 | $0.07 |
 | spring-petclinic | Java, Spring Boot, Maven | second stack | 2 | 2 | $0.27 |
 
-Spend by model: `gpt-6.1-terra` $0.97; `gpt-6-luna` $0.04.
+Spend by model: `gpt-6.1-terra` $1.10; `gpt-6-luna` $0.04.
 
 ## Roadmap
 
-16 of 22 milestones done.
+17 of 22 milestones done.
 
 | By | Milestone | State | Note |
 |---|---|---|---|

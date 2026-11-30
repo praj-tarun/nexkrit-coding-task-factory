@@ -109,8 +109,8 @@ note = "the owner's part"
 [[milestone]]
 due = "2 Dec"
 name = "Demo mode, and the choice of model per role"
-state = "in_progress"
-note = "29 Nov: `task-factory demo` built, with --record and --replay (no key, no network, no model cost); model choice written up (DECISIONS.md, decision 20); a first recording on the Flask app is still to make"
+state = "done"
+note = "29 Nov: `task-factory demo` with --record and --replay; recorded on GitHub's servers (Flask app, 'Preview a post before saving', accepted, 27 of 28 wrong versions caught, $0.13, 6.7 min); replays with no key in 2.4 min at no model cost. Model choice: DECISIONS.md, decision 20"
 
 [[milestone]]
 due = "2 Dec"
