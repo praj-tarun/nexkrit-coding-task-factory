@@ -9,7 +9,7 @@ on:
       command:
         description: "generate new candidates, harden (wrong-version grid) existing packages, validate them again (no model, no key), or record the demo (one candidate; its replies are saved to demo/<repository>/ for `task-factory demo --replay`)"
         type: choice
-        options: [generate, harden, validate, harbor, demo]
+        options: [generate, harden, validate, harbor, review, demo]
         default: generate
       recipe:
         description: "repository"
@@ -59,6 +59,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -e .
       - name: Build the environment and record the baseline
+        if: inputs.command != 'review'
         run: |
           runs=2; [ "$RECIPE" = django-oscar ] && runs=4
           echo "BASELINE_RUNS=$runs" >> "$GITHUB_ENV"
@@ -66,10 +67,21 @@ jobs:
       - name: Run the factory
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           set -o pipefail
           mkdir -p workspace/logs
-          if [ "$COMMAND" = demo ]; then
+          if [ "$COMMAND" = review ]; then
+            # The reviewer panel on Gemini, another model family: advisory briefs in review/ of each package.
+            [ -n "$PACKAGES" ] || PACKAGES=$(ls -d output/tasks/"$RECIPE"-* 2>/dev/null | tr '\n' ' ')
+            [ -n "$PACKAGES" ] || { echo "::error::no package to review for $RECIPE"; exit 1; }
+            # The panel must not run on the generator's family: a gpt-* model box means the default Gemini model.
+            case "$MODEL" in gemini-*) review_model="$MODEL" ;; *) review_model="gemini-3.8-flash" ;; esac
+            # shellcheck disable=SC2086
+            task-factory review $PACKAGES --recipe "recipes/$RECIPE.toml" --model "$review_model" \
+              --set-out "output/review/$RECIPE-variation.md" \
+              | tee workspace/logs/run.log || echo "::warning::the panel did not finish; see the log"
+          elif [ "$COMMAND" = demo ]; then
             # The package goes to workspace/demo/output, never to output/; the recording and the spend are kept.
             task-factory demo --recipe "recipes/$RECIPE.toml" --model "$MODEL" --record \
               | tee workspace/logs/run.log || echo "::warning::the recorded candidate was not accepted; record again for a demo that ships a task"
@@ -94,7 +106,7 @@ jobs:
       # The organisers' validation matrix, with their tool: `harbor run` with the nop agent (reward 0.0) and
       # with the oracle agent (1.0), on every accepted package of this repository that has Harbor files.
       - name: Harbor check (nop and oracle)
-        if: always() && inputs.command != 'demo'
+        if: always() && inputs.command != 'demo' && inputs.command != 'review'
         run: |
           set -o pipefail
           pkgs=$(ls -d output/tasks/"$RECIPE"-*/ 2>/dev/null | while read -r d; do [ -f "$d/tests/test.sh" ] && echo "${d%/}"; done | tr '\n' ' ')
@@ -116,6 +128,7 @@ jobs:
           if [ -d demo ]; then git add -A demo; fi  # only a demo run makes it, and git add fails on a missing path
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
           used="with $MODEL"; { [ "$COMMAND" = validate ] || [ "$COMMAND" = harbor ]; } && used="(no model)"
+          [ "$COMMAND" = review ] && used="(reviewer panel on Gemini)"
           git commit -q -m "Factory run: $COMMAND on $RECIPE $used (run $GITHUB_RUN_NUMBER)"
           git pull -q --rebase origin "$GITHUB_REF_NAME"
           git push -q origin "HEAD:$GITHUB_REF_NAME"

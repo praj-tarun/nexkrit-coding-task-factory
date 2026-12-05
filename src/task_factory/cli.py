@@ -320,6 +320,38 @@ def cmd_harbor_check(args, cfg: FactoryConfig) -> int:
     return 0 if all_ok else 1
 
 
+def cmd_review(args, cfg: FactoryConfig) -> int:
+    """The reviewer panel (review/panel.py) on accepted packages, on a model family other than the generator's."""
+    from .review.panel import review_package, review_set
+
+    load_env_file()
+    cap = args.budget if args.budget is not None else float(os.environ.get("TASK_FACTORY_BUDGET_USD", 0))
+    if cap <= 0:
+        raise SystemExit("no spending cap: pass --budget or set TASK_FACTORY_BUDGET_USD in .env")
+    budget = Budget(cap, Ledger(Path(args.ledger)))
+    client = get_client(args.provider, args.model)
+    repo = None
+    if args.recipe:
+        recipe = load_recipe(args.recipe)
+        base, _ = fetch_repo(recipe.source, cfg.workspace_dir, recipe.commit)
+        repo = fresh_copy(base, recipe.commit, cfg.workspace_dir, f"{recipe.name}-review")
+    agents = Path(args.agents)
+    pkgs = [Path(p) for p in args.packages]
+    try:
+        for pkg in pkgs:
+            record = review_package(client, pkg, repo, agents, budget=budget)
+            verdicts = ", ".join(f"{k.removeprefix('task-')}: {r.get('verdict')}" for k, r in record["reviews"].items())
+            print(f"{pkg.name}: {verdicts}")
+        if len(pkgs) >= 3 and args.set_out:
+            record = review_set(client, pkgs, agents, Path(args.set_out), budget=budget)
+            print(f"set: {record['review'].get('verdict')} -> {args.set_out}")
+    finally:
+        if repo is not None:
+            shutil.rmtree(repo, ignore_errors=True)
+    print(f"spent so far ${budget.ledger.spent():.4f} of ${cap:.2f}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     # A cancelled CI job gets SIGTERM. As SystemExit it unwinds like Ctrl-C does, so a running container and
     # the working copies are removed on the way out.
@@ -397,11 +429,21 @@ def main(argv: list[str] | None = None) -> int:
     hc.add_argument("--out", default="workspace/harbor-runs", help="where Harbor writes its trial folders")
     hc.add_argument("--timeout", type=int, default=3600, help="seconds per harbor run")
 
+    rv = sub.add_parser("review", help="the reviewer panel on accepted packages (advisory; another model family)")
+    rv.add_argument("packages", nargs="+")
+    rv.add_argument("--recipe", help="give the reviewers the repository files at the base commit")
+    rv.add_argument("--provider", default="gemini")
+    rv.add_argument("--model", default="gemini-3.8-flash")
+    rv.add_argument("--budget", type=float, help="spending cap in US dollars over the whole ledger")
+    rv.add_argument("--ledger", default="ledger/ledger.jsonl")
+    rv.add_argument("--agents", default=".claude/agents", help="folder of the persona files")
+    rv.add_argument("--set-out", help="also review the set for variation and write the brief here")
+
     args = p.parse_args(argv)
     cfg = FactoryConfig.load(args.config)
     handlers = {"analyze": cmd_analyze, "generate": cmd_generate, "harden": cmd_harden, "validate": cmd_validate,
                 "env": cmd_env, "dashboard": cmd_dashboard, "demo": cmd_demo, "harbor": cmd_harbor,
-                "harbor-check": cmd_harbor_check}
+                "harbor-check": cmd_harbor_check, "review": cmd_review}
     return handlers[args.command](args, cfg)
 
 

@@ -104,4 +104,9 @@ def get_client(provider: str | None, model: str | None, **options) -> ModelClien
         if not model:
             raise ValueError("a model name is required")
         return OpenAIClient.from_env(model, **options)
+    if provider == "gemini":
+        from .gemini_client import GeminiClient
+        if not model:
+            raise ValueError("a model name is required")
+        return GeminiClient.from_env(model, **options)
     raise NotImplementedError(f"model provider '{provider}' is not wired up yet")

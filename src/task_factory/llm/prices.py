@@ -31,6 +31,12 @@ PRICES: dict[str, Price] = {
     "gpt-5.4-mini": Price(0.75, 0.075, 4.50),
     "gpt-5.4-nano": Price(0.20, 0.02, 1.25),
     "gpt-5-mini": Price(0.25, 0.025, 2.00),
+    # Google Gemini, read on 2026-12-05 from https://aistudio.google.com/docs/pricing (paid tier, prompts up to
+    # 200,000 tokens; 3.8 Flash at its price until 31 Dec 2026). Used by the reviewer panel (decision 4).
+    "gemini-3.8-flash": Price(0.75, 0.075, 3.75),
+    "gemini-3.5-flash-lite": Price(0.30, 0.03, 2.50),
+    "gemini-3.1-pro-preview": Price(2.00, 0.20, 12.00),
+    "gemini-4-hydrogen": Price(1.50, 0.075, 7.50),
 }
 
 
