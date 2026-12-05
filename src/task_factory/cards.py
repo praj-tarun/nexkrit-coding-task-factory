@@ -15,7 +15,7 @@ import json
 import re
 import statistics
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .ledger import Ledger
@@ -141,6 +141,7 @@ class Loaded:
     ledger: Ledger
     tasks: list[dict]  # every folder under output/tasks, whatever its latest verdict
     rejected: list[dict]
+    not_shipped: list[dict] = field(default_factory=list)  # accepted, kept in examples/*-not-shipped/tasks
 
     @property
     def accepted(self) -> list[dict]:
@@ -161,8 +162,10 @@ def load_all(root: Path) -> Loaded:
     known, ledger = recipes(root), Ledger(root / "ledger" / "ledger.jsonl")
     totals = task_totals(ledger.events)
     folders = lambda kind: [f for f in sorted((root / "output" / kind).glob("*")) if f.is_dir()]
+    unshipped = [f for f in sorted((root / "examples").glob("*-not-shipped/tasks/*")) if f.is_dir()]
     return Loaded(known, ledger, [load_task(f, known, totals) for f in folders("tasks")],
-                  [load_task(f, known, totals) for f in folders("rejected")])
+                  [load_task(f, known, totals) for f in folders("rejected")],
+                  [load_task(f, known, totals) for f in unshipped])
 
 
 def card_for(folder: Path, ledger_path: Path, root: Path = Path(".")) -> str:
@@ -353,22 +356,31 @@ def gallery(loaded: Loaded) -> str:
         lines += ["", "Not counted: " + ", ".join(f"[{cell(t['title'])}](output/tasks/{t['id']}/CARD.md)" for t in failed)
                   + ". Accepted when made, then a later re-check failed; the card says why."]
 
-    total = len(accepted) + len(rejected) + len(failed)
+    unshipped = loaded.not_shipped
+    total = len(accepted) + len(rejected) + len(failed) + len(unshipped)
     stops: dict[str, list[dict]] = {"failed a later re-check": failed} if failed else {}
+    if unshipped:
+        stops["accepted, not shipped (kept in examples/)"] = unshipped
     for t in rejected:
         stops.setdefault(STAGE_LABEL.get(t["record"].get("stage", ""), t["record"].get("stage", "?")), []).append(t)
     lines += ["", "## Funnel", "",
-              f"{total} candidates generated, **{len(accepted)} accepted** ({len(accepted) / total:.0%})." if total else "No candidates yet.", ""]
+              (f"{total} candidates generated, **{len(accepted) + len(unshipped)} accepted** "
+               f"({(len(accepted) + len(unshipped)) / total:.0%})"
+               + (f"; {len(accepted)} shipped in `output/tasks/`." if unshipped else ".")) if total else "No candidates yet.", ""]
     if total:
         lines += ["| Stopped at | Candidates |", "|---|---|"]
         lines += [f"| {stage} | {len(items)} |" for stage, items in sorted(stops.items())]
-        lines.append(f"| accepted | {len(accepted)} |")
+        lines.append(f"| accepted{', shipped' if unshipped else ''} | {len(accepted)} |")
         lines += ["", "| Repository | Candidates | Accepted |", "|---|---|---|"]
         for name in known:
-            mine = [t for t in accepted + rejected + failed if t["recipe"] == name]
-            lines.append(f"| {name} | {len(mine)} | {sum(t in accepted for t in mine)} |")
-        lines += ["", f"- All model spend so far, smoke tests, rejected candidates and re-checks included: **${spent:.2f}**"
-                  + (f", or **${spent / len(accepted):.2f} per accepted task**." if accepted else ".")]
+            mine = [t for t in accepted + rejected + failed + unshipped if t["recipe"] == name]
+            if mine:
+                lines.append(f"| {name} | {len(mine)} | {sum(t in accepted or t in unshipped for t in mine)} |")
+        made = sum(t["totals"]["cost_usd"] for t in accepted + rejected + failed + unshipped)
+        ok = len(accepted) + len(unshipped)
+        lines += ["", f"- Model spend on these {total} candidates, grids and strengthening included: **${made:.2f}**"
+                  + (f", or **${made / ok:.2f} per accepted task**." if ok else "."),
+                  f"- All model spend in the ledger, earlier repositories, smoke tests and reviewer panels included: ${spent:.2f}."]
         if gen_minutes:
             lines.append(f"- Median time to generate and check one candidate: {statistics.median(gen_minutes):.0f} minutes "
                          f"(range {min(gen_minutes):.0f} to {max(gen_minutes):.0f}); a re-check with the grid adds more.")

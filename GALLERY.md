@@ -14,23 +14,21 @@
 
 ## Funnel
 
-7 candidates generated, **5 accepted** (71%).
+14 candidates generated, **12 accepted** (86%); 5 shipped in `output/tasks/`.
 
 | Stopped at | Candidates |
 |---|---|
+| accepted, not shipped (kept in examples/) | 7 |
 | three-state check | 1 |
 | wrong-version grid | 1 |
-| accepted | 5 |
+| accepted, shipped | 5 |
 
 | Repository | Candidates | Accepted |
 |---|---|---|
-| click | 7 | 5 |
-| django-oscar | 0 | 0 |
-| express | 0 | 0 |
-| flaskr | 0 | 0 |
-| spring-petclinic | 0 | 0 |
+| click | 14 | 12 |
 
-- All model spend so far, smoke tests, rejected candidates and re-checks included: **$3.88**, or **$0.78 per accepted task**.
+- Model spend on these 14 candidates, grids and strengthening included: **$2.00**, or **$0.17 per accepted task**.
+- All model spend in the ledger, earlier repositories, smoke tests and reviewer panels included: $3.88.
 - Median time to generate and check one candidate: 5 minutes (range 2 to 22); a re-check with the grid adds more.
 
 ## Rejected candidates
