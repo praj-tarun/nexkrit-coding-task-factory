@@ -248,3 +248,12 @@ The guide does not permit Django, Flask or Java projects. The eight accepted and
 django-oscar, Spring PetClinic, Express and flaskr therefore moved from `output/` to `examples/earlier-stacks/`,
 with a snapshot of their gallery. Now `output/` holds only the click packages, and a judge who runs Harbor over
 `output/tasks/` meets only submission tasks.
+
+### Second click batch, steered away from types.py (decision 29)
+
+The first click run (5 Dec) accepted 8 of 8 candidates, but every reference changes parameter conversion in
+`src/click/types.py` (hex, binary, suffixes, fractions, timestamps, UUIDs, choice prefixes). The guide asks for
+five distinct tasks and says renaming does not count, so the click recipe now tells the proposer to choose
+behaviour elsewhere in click. The owner approved a second batch of six (about $0.70). The five shipped tasks are
+chosen from both batches for spread across code areas; tasks not chosen stay in `output/` with their evidence.
+The recipe change counts as an instruction to a role, not an edit to a task (decision 21).
