@@ -102,6 +102,10 @@ From the wrong-version grid: each model-written wrong version was told which req
 | 5 | Unchanged: answers other than `?`, the accepted yes/no answers and a usable blank default follow the existing… | 7 of 7 caught | `test_guidance_uses_prompt_and_error_stream[False]` and 8 more | covered |
 | 6 | The same guidance is available when an existing boolean option prompt reaches `click.confirm`, including the… | none | - | **no evidence** |
 
+## Reviewer brief
+
+A panel of reviewer agents looked at an earlier state of this task: [review/panel.md](review/panel.md). It predates the wrong-version grid and the strengthened tests.
+
 ## Re-run the evidence
 
 No model key is needed to repeat the three-state check:

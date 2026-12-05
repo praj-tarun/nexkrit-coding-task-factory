@@ -110,6 +110,10 @@ From the wrong-version grid: each model-written wrong version was told which req
 | 6 | Unchanged: successful answers return their processed value; confirmation compares the original and confirmati… | 3 of 3 caught | `test_confirmation_requires_exact_case_and_surrounding_space…` and 2 more | covered |
 | 7 | Unchanged: EOF or keyboard interruption raises `click.Abort` immediately, regardless of the remaining failure… | none | - | **no evidence** |
 
+## Reviewer brief
+
+A panel of reviewer agents looked at an earlier state of this task: [review/panel.md](review/panel.md). It predates the wrong-version grid and the strengthened tests.
+
 ## Re-run the evidence
 
 No model key is needed to repeat the three-state check:

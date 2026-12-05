@@ -109,6 +109,10 @@ Recorded as the roles wrote them; not verified.
 
 - test writer, strengthening: NOT REQUIRED: A negative-signed denominator is invalid, including when both operands are zero-padded.
 
+## Reviewer brief
+
+A panel of reviewer agents looked at an earlier state of this task: [review/panel.md](review/panel.md). It predates the wrong-version grid and the strengthened tests.
+
 ## Re-run the evidence
 
 No model key is needed to repeat the three-state check:

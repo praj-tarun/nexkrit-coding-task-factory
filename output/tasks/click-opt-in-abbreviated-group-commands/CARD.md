@@ -108,6 +108,10 @@ From the wrong-version grid: each model-written wrong version was told which req
 | 7 | If there are no candidates, or the token is empty, retain the existing unknown-command behavior and suggestio… | none | - | **no evidence** |
 | 8 | During resilient parsing, a unique abbreviation resolves normally; an ambiguous abbreviation returns `(None,… | 2 of 2 caught | `test_resolve_command_resilient_unique_ambiguous_and_unmatch…` and 4 more | covered |
 
+## Reviewer brief
+
+A panel of reviewer agents looked at an earlier state of this task: [review/panel.md](review/panel.md). It predates the wrong-version grid and the strengthened tests.
+
 ## Re-run the evidence
 
 No model key is needed to repeat the three-state check:

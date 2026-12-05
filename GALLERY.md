@@ -30,7 +30,7 @@
 | flaskr | 0 | 0 |
 | spring-petclinic | 0 | 0 |
 
-- All model spend so far, smoke tests, rejected candidates and re-checks included: **$3.14**, or **$0.63 per accepted task**.
+- All model spend so far, smoke tests, rejected candidates and re-checks included: **$3.72**, or **$0.74 per accepted task**.
 - Median time to generate and check one candidate: 5 minutes (range 2 to 22); a re-check with the grid adds more.
 
 ## Rejected candidates
