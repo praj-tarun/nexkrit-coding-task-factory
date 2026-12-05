@@ -255,5 +255,7 @@ The first click run (5 Dec) accepted 8 of 8 candidates, but every reference chan
 `src/click/types.py` (hex, binary, suffixes, fractions, timestamps, UUIDs, choice prefixes). The guide asks for
 five distinct tasks and says renaming does not count, so the click recipe now tells the proposer to choose
 behaviour elsewhere in click. The owner approved a second batch of six (about $0.70). The five shipped tasks are
-chosen from both batches for spread across code areas; tasks not chosen stay in `output/` with their evidence.
+chosen from both batches for spread across code areas; tasks not chosen move to `examples/click-not-shipped/` with their evidence, so `output/tasks/` holds exactly the five. The
+second run (6 candidates, $1.08) accepted 4 and rejected 2; the five shipped are its 4 plus *Fraction input for
+float parameters* from the first run.
 The recipe change counts as an instruction to a role, not an edit to a task (decision 21).

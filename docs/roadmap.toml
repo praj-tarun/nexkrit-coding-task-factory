@@ -200,7 +200,7 @@ text = "The gate is only as sharp as its wrong versions. Mechanical changes and 
 text = "Yield figures rest on a handful of candidates per repository."
 
 [[problem]]
-text = "Tasks are spread unevenly: three on Express, two each on django-oscar and PetClinic, one on the Flask fixture."
+text = "Left to itself, the proposer kept to one file on click: all eight first-run tasks changed types.py. A recipe hint fixed the spread in the second run; the factory has no automatic check for it."
 
 [[problem]]
 text = "A cloud run can fail while building an environment, before any model call (seen once on PetClinic, when a test failed during the dependency download; the build now tolerates that)."
@@ -222,5 +222,6 @@ note = "packaging/harbor.py; task-factory harbor-check runs after every cloud ru
 [[milestone]]
 due = "5 Dec"
 name = "Five distinct click tasks accepted, each passing Harbor's nop and oracle runs"
-state = "in_progress"
+state = "done"
+note = "5 Dec: two runs, 14 candidates, 12 accepted, 2 rejected; five shipped for spread (decision 29), seven kept in examples/click-not-shipped/"
 note = "generation running on GitHub Actions"
