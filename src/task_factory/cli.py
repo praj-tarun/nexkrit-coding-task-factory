@@ -26,8 +26,8 @@ from .cards import card_for
 from .config import FactoryConfig, load_env_file
 from .dashboard import write as write_dashboard
 from .generation.pipeline import Factory, GridOptions, Roles, existing_titles, funnel
-from .ledger import Budget, Ledger
-from .llm.client import get_client
+from .ledger import Budget, BudgetExceeded, Ledger
+from .llm.client import ModelError, get_client
 from .llm.recording import RecordingClient, ReplayClient
 from .packaging.harbor import HarborExportError, export_harbor
 from .packaging.writer import read_package, write_evidence
@@ -296,6 +296,9 @@ def cmd_harbor_check(args, cfg: FactoryConfig) -> int:
     oracle agent (1.0 expected), on each package. Needs docker and the harbor command (pip install "harbor==0.25.*")."""
     import subprocess
 
+    if shutil.which("harbor") is None:
+        raise SystemExit('task-factory: error: the harbor command is not installed: pip install "harbor==0.25.*" '
+                         "(it also needs docker)")
     expected = {"nop": 0.0, "oracle": 1.0}
     all_ok = True
     for pkg_dir in map(Path, args.packages):
@@ -322,7 +325,7 @@ def cmd_harbor_check(args, cfg: FactoryConfig) -> int:
 
 def cmd_review(args, cfg: FactoryConfig) -> int:
     """The reviewer panel (review/panel.py) on accepted packages, on a model family other than the generator's."""
-    from .llm.client import ModelError
+
     from .review.panel import review_package, review_set
 
     load_env_file()
@@ -368,29 +371,36 @@ def main(argv: list[str] | None = None) -> int:
     # A cancelled CI job gets SIGTERM. As SystemExit it unwinds like Ctrl-C does, so a running container and
     # the working copies are removed on the way out.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
-    p = argparse.ArgumentParser(prog="task-factory", description="Coding Task Factory")
+    p = argparse.ArgumentParser(
+        prog="task-factory", formatter_class=argparse.RawDescriptionHelpFormatter,
+        description="Coding Task Factory: turns a repository into validated coding tasks (Harbor 0.25 format).",
+        epilog="Check the shipped tasks without a model key (needs docker):\n"
+               "  task-factory env recipes/click.toml\n"
+               "  task-factory validate output/tasks/click-* --recipe recipes/click.toml\n"
+               "  task-factory harbor-check output/tasks/click-*      # needs: pip install \"harbor==0.25.*\"\n"
+               "harbor writes a package's Harbor files; harbor-check runs Harbor's nop and oracle agents on it.")
     p.add_argument("--config", help="path to factory TOML config")
     sub = p.add_subparsers(dest="command", required=True)
 
     a = sub.add_parser("analyze", help="inspect a repository")
-    a.add_argument("repo")
-    a.add_argument("--ref")
+    a.add_argument("repo", help="a git URL or a local path")
+    a.add_argument("--ref", help="branch, tag or commit to inspect")
 
     def model_options(q, demo: bool = False) -> None:
         if demo:
             q.add_argument("--recipe", default="recipes/flaskr.toml", help="default: the Flask app, about 3 minutes")
         else:
-            q.add_argument("--recipe", required=True)
+            q.add_argument("--recipe", required=True, help="the target repository's recipe, e.g. recipes/click.toml")
         q.add_argument("--source", help="clone from here instead of the recipe's URL")
-        q.add_argument("--provider", default="openai")
+        q.add_argument("--provider", default="openai", help="model vendor (default: openai)")
         q.add_argument("--model", required=not demo, help="model for every role unless overridden below")
-        q.add_argument("--proposer-model")
-        q.add_argument("--implementer-model")
-        q.add_argument("--test-model")
+        q.add_argument("--proposer-model", help="override --model for the proposer")
+        q.add_argument("--implementer-model", help="override --model for the implementer")
+        q.add_argument("--test-model", help="override --model for the test writer")
         q.add_argument("--wrong-model", help="model that writes wrong versions and judges survivors")
         q.add_argument("--effort", default="low", help="reasoning effort passed to the model")
         q.add_argument("--budget", type=float, help="spending cap in US dollars over the whole ledger")
-        q.add_argument("--ledger", default="ledger/ledger.jsonl")
+        q.add_argument("--ledger", default="ledger/ledger.jsonl", help="cost ledger (every model call is priced and logged here)")
         q.add_argument("--repairs", type=int, default=1, help="repair rounds per side")
         q.add_argument("--runs", type=int, default=2, help="baseline runs")
         q.add_argument("--keep", action="store_true", help="keep working copies")
@@ -406,7 +416,7 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("-n", type=int, default=1, help="number of candidates to try")
 
     h = sub.add_parser("harden", help="run the wrong-version grid on existing packages and strengthen their tests")
-    h.add_argument("packages", nargs="+")
+    h.add_argument("packages", nargs="+", help="task package folders, e.g. output/tasks/click-*")
     model_options(h)
 
     m = sub.add_parser("demo", help="generate and check one task end to end, live or from a recording")
@@ -416,38 +426,38 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--recording", help="recording folder (default: demo/<recipe name>)")
 
     v = sub.add_parser("validate", help="run the three-state check on packages, in containers, graded per test")
-    v.add_argument("packages", nargs="+")
-    v.add_argument("--recipe", required=True)
+    v.add_argument("packages", nargs="+", help="task package folders, e.g. output/tasks/click-*")
+    v.add_argument("--recipe", required=True, help="the target repository's recipe, e.g. recipes/click.toml")
     v.add_argument("--source", help="clone from here instead of the recipe's URL")
     v.add_argument("--runs", type=int, default=2, help="baseline runs")
     v.add_argument("--keep", action="store_true", help="keep per-state working dirs")
 
     e = sub.add_parser("env", help="build a repository's environment image and record its baseline")
-    e.add_argument("recipe")
+    e.add_argument("recipe", help="recipe file, e.g. recipes/click.toml")
     e.add_argument("--source", help="clone from here instead of the recipe's URL")
-    e.add_argument("--runs", type=int, default=2)
+    e.add_argument("--runs", type=int, default=2, help="baseline suite runs; unstable tests leave the regression set (default: 2)")
     e.add_argument("--rebuild", action="store_true", help="build the image again")
     e.add_argument("--refresh", action="store_true", help="run the baseline again")
 
     d = sub.add_parser("dashboard", help="rebuild DASHBOARD.md, GALLERY.md and the evidence cards")
-    d.add_argument("--out", default="DASHBOARD.md")
+    d.add_argument("--out", default="DASHBOARD.md", help="where to write the dashboard (GALLERY.md and the cards are rebuilt too)")
 
     hb = sub.add_parser("harbor", help="add the Harbor 0.25 files to checked packages (no container, no model)")
-    hb.add_argument("packages", nargs="+")
-    hb.add_argument("--recipe", required=True)
+    hb.add_argument("packages", nargs="+", help="task package folders, e.g. output/tasks/click-*")
+    hb.add_argument("--recipe", required=True, help="the target repository's recipe, e.g. recipes/click.toml")
 
     hc = sub.add_parser("harbor-check", help="run `harbor run` with the nop and oracle agents on packages")
-    hc.add_argument("packages", nargs="+")
+    hc.add_argument("packages", nargs="+", help="task package folders, e.g. output/tasks/click-*")
     hc.add_argument("--out", default="workspace/harbor-runs", help="where Harbor writes its trial folders")
     hc.add_argument("--timeout", type=int, default=3600, help="seconds per harbor run")
 
     rv = sub.add_parser("review", help="the reviewer panel on accepted packages (advisory; another model family)")
-    rv.add_argument("packages", nargs="+")
+    rv.add_argument("packages", nargs="+", help="task package folders, e.g. output/tasks/click-*")
     rv.add_argument("--recipe", help="give the reviewers the repository files at the base commit")
-    rv.add_argument("--provider", default="gemini")
-    rv.add_argument("--model", default="gemini-3.8-flash")
+    rv.add_argument("--provider", default="gemini", help="model vendor for the panel (default: gemini)")
+    rv.add_argument("--model", default="gemini-3.8-flash", help="panel model (default: gemini-3.8-flash)")
     rv.add_argument("--budget", type=float, help="spending cap in US dollars over the whole ledger")
-    rv.add_argument("--ledger", default="ledger/ledger.jsonl")
+    rv.add_argument("--ledger", default="ledger/ledger.jsonl", help="cost ledger (every model call is priced and logged here)")
     rv.add_argument("--agents", default=".claude/agents", help="folder of the persona files")
     rv.add_argument("--set-out", help="also review the set for variation and write the brief here")
     rv.add_argument("--redo", action="store_true", help="review packages that already have a brief again")
@@ -457,7 +467,15 @@ def main(argv: list[str] | None = None) -> int:
     handlers = {"analyze": cmd_analyze, "generate": cmd_generate, "harden": cmd_harden, "validate": cmd_validate,
                 "env": cmd_env, "dashboard": cmd_dashboard, "demo": cmd_demo, "harbor": cmd_harbor,
                 "harbor-check": cmd_harbor_check, "review": cmd_review}
-    return handlers[args.command](args, cfg)
+    try:
+        return handlers[args.command](args, cfg)
+    except (SandboxError, ModelError, BudgetExceeded, FileNotFoundError) as e:
+        # One line for a known failure (docker not running, a model refusing, the cap reached, a missing file);
+        # TASK_FACTORY_DEBUG=1 shows the whole traceback.
+        if os.environ.get("TASK_FACTORY_DEBUG"):
+            raise
+        print(f"task-factory: error: {e}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
