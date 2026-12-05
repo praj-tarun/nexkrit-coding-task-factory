@@ -192,3 +192,46 @@ more tasks than the money left can replace.
 The full list with owners is in [STATUS.md](STATUS.md).
 
 - Whether any model access is provided before the finals (the deck's draft text and the event page disagree).
+
+## 2026-12-05
+
+### The submission's tasks come from pallets/click (decision 23)
+
+The organisers' participant guide (received 5 Dec, `docs/Innodata AI Hackathon - Participant Submission Process
+and Guidelines.docx`) settles what was open in [HACKATHON.md](HACKATHON.md) §4. Teams choose **exactly one** of
+three starter repositories: `pallets/click` (Python, pytest), `colinhacks/zod` (TypeScript, vitest) or
+`open-source-parsers/jsoncpp` (C++, CMake and ctest). Projects in Django, Flask or Java are not permitted, and the
+factory must produce five substantively different tasks from the one repository.
+
+The owner chose **click**, at release 8.5.1 (`57292a92a56908efe3fd1e5bfaaea4a658181aa8`). It is the same stack as
+the factory's Python work, so every check carries over unchanged, including the stub control, which so far exists
+only for Python. zod needs a new test-report setup and a heavier image. jsoncpp would be the pipeline's first C++
+repository, with the slowest builds. Recipe: [recipes/click.toml](../recipes/click.toml).
+
+The eight tasks on django-oscar, Express, PetClinic and the Flask app stay in the repository as evidence that the
+pipeline is not fitted to one stack. They are not the submission's sample tasks.
+
+### Task packages follow Harbor 0.25 (decision 24)
+
+The guide makes Harbor 0.25 the task interface. Judges run `harbor run -a nop`, which must give reward 0.0, and
+`harbor run -a oracle`, which must give 1.0. The reward is 0.0 if any regression test fails; otherwise it is the
+share of feature tests that pass. Accepted packages now also get `environment/Dockerfile`, `solution/solve.sh`,
+`tests/test.sh`, `tests/fail_to_pass.json`, `tests/pass_to_pass.json` and Harbor's sections in `task.toml`
+(`packaging/harbor.py`). The lists come from the factory's own per-test check:
+- **Fail-to-pass:** new tests that fail without the feature.
+- **Pass-to-pass:** the stable existing suite, plus new tests that pass either way.
+
+`task-factory harbor-check` runs both Harbor agents, and the Task factory workflow runs it after every run.
+
+### Spending cap raised to $5 (decision 25)
+
+The owner raised the cap from $2 to $5 so that click can get enough candidates for five accepted tasks, plus the
+reviewer panel. This replaces decision 22.
+
+### The reviewer panel runs on Gemini (decision 26)
+
+The owner added a `GEMINI_API_KEY` repository secret. `task-factory review` runs the four task reviewers and the
+variation curator on Gemini (`gemini-3.8-flash`), a different model family from the generator. Each reviewer's
+instructions are its persona file in `.claude/agents/`. The same files drove the Claude Code panel that reviewed the
+eight earlier tasks on 5 Dec; its notes are in `workspace/panel/`, which is not committed. The panel is advisory, as
+decision 4 says: it writes `review/panel.md` and never edits, moves, accepts or rejects a package.

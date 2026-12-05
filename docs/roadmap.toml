@@ -4,8 +4,8 @@
 [project]
 name = "Coding Task Factory"
 deadline = "2026-12-06"
-budget_usd = 2.00
-target_tasks = 8
+budget_usd = 5.00
+target_tasks = 13  # 8 on the earlier stacks, plus 5 on click for the submission
 
 [[milestone]]
 due = "21 Nov"
@@ -91,8 +91,8 @@ note = "29 Nov: tickets already carry an Interface section; the map comes from t
 [[milestone]]
 due = "30 Nov"
 name = "Reviewer panel inside the pipeline, on a different model family"
-state = "todo"
-note = "needs a key for a second model vendor"
+state = "in_progress"
+note = "built 5 Dec on Gemini (task-factory review); to run on the click tasks"
 
 [[milestone]]
 due = "1 Dec"
@@ -175,12 +175,12 @@ state = "open"
 [[owner_item]]
 item = "A key for a second model vendor for the reviewer panel, or drop the panel and state it as a limitation"
 due = "30 Nov"
-state = "open"
+state = "done"
 
 [[owner_item]]
 item = "Team leader name for slide 1"
 due = "4 Dec"
-state = "open"
+state = "done"
 
 [[owner_item]]
 item = "Say when the repository may be made public"
@@ -204,3 +204,23 @@ text = "Tasks are spread unevenly: three on Express, two each on django-oscar an
 
 [[problem]]
 text = "A cloud run can fail while building an environment, before any model call (seen once on PetClinic, when a test failed during the dependency download; the build now tolerates that)."
+
+# 5 Dec: the organisers' guide requires one of three starter repositories and the Harbor 0.25 interface
+# (decisions 23 and 24 in DECISIONS.md).
+
+[[milestone]]
+due = "5 Dec"
+name = "Submission repository chosen: pallets/click at 8.5.1, with its recipe"
+state = "done"
+
+[[milestone]]
+due = "5 Dec"
+name = "Task packages exported to Harbor 0.25, with a nop and oracle check"
+state = "done"
+note = "packaging/harbor.py; task-factory harbor-check runs after every cloud run"
+
+[[milestone]]
+due = "5 Dec"
+name = "Five distinct click tasks accepted, each passing Harbor's nop and oracle runs"
+state = "in_progress"
+note = "generation running on GitHub Actions"

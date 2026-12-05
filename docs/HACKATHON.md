@@ -8,6 +8,32 @@
 >
 > Quotes come word for word from the event page. Lines marked *(explainer)* come from the session notes.
 
+> **The organisers' participant guide arrived on 5 Dec** ([raw/participant-guide.txt](raw/participant-guide.txt)).
+> Where it differs from the sections below, the guide wins:
+> - **Repository:** exactly one of `pallets/click`, `colinhacks/zod` or `open-source-parsers/jsoncpp`. Django,
+>   Flask, FastAPI, React, Java and Kotlin projects are not permitted. We use click (decision 23).
+> - **Base commit:** a real, recent, stable commit (a release tag is ideal) where the suite passes. Record the
+>   40-character hash in `task.toml` as `base_commit`. Generated features must not exist upstream.
+> - **Tasks:** five substantively different tasks from the one repository. They must be new features or changes
+>   to existing behaviour, never bug fixes.
+> - **Interface:** Harbor 0.25 (`pip install "harbor==0.25.*"`), decision 24. A package holds:
+>   - `instruction.md`
+>   - `solution/` (a patch)
+>   - `tests/`, with `fail_to_pass.json` and `pass_to_pass.json`
+>   - `environment/Dockerfile`
+>   - `task.toml`
+> - **Validation:** `harbor run -p <task> -a nop -k 1 -o <out> --no-delete -y` must give 0.0, and the same with
+>   `-a oracle` must give 1.0. The reward is 0.0 if any regression test fails; otherwise it is the share of
+>   feature tests that pass. A null reward means the environment crashed.
+> - **Deliverables:**
+>   - runnable source code
+>   - sample task packages tagged to their starting commits
+>   - validation evidence: logs, metrics, failure cases and manual fixes; mutation testing is "strongly recommended"
+>   - a technical explanation: design decisions, assumptions, reused components, model choices and variation strategy
+>   - a walkthrough video
+> - **Judging:** submissions are run in a standardised Docker environment, and automated reliability counts for
+>   more than manual corrections. Every tool and model used must be declared. Finalists present live on 20 Dec.
+
 ---
 
 ## 1. Key dates & logistics
