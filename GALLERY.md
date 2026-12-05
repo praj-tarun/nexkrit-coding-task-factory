@@ -6,6 +6,14 @@
 
 | Task | Repository | What it asks for | Reference | New tests | Wrong versions caught | Requirements covered | Cost |
 |---|---|---|---|---|---|---|---|
+| [Binary literals for integer parameters](output/tasks/click-binary-literals-for-integer-parameters/CARD.md) | click | CLI users working with bit masks need to enter binary values directly instead of converting them to decimal first. | 1 file(s), +25 −0 | 135 | 33 of 33 | 6 of 6 | $0.12 |
+| [Decimal quantity suffixes for integers](output/tasks/click-decimal-quantity-suffixes-for-integers/CARD.md) | click | CLI users entering large counts need a compact, unambiguous notation that also works for integer options with range checks. | 1 file(s), +18 −0 | 133 | 30 of 30 | 5 of 5 | $0.10 |
+| [Explicit prefix selection for choices](output/tasks/click-explicit-prefix-selection-for-choices/CARD.md) | click | Users of commands with `click.Choice` sometimes remember the beginning of a long choice but not its full spelling. | 1 file(s), +20 −5 | 33 | 30 of 30 | 5 of 6 | $0.10 |
+| [Fraction input for float parameters](output/tasks/click-fraction-input-for-float-parameters/CARD.md) | click | Command users often think of ratios as fractions, but currently must calculate a decimal before passing one to a float option or argument. | 1 file(s), +24 −0 | 149 | 30 of 30 | 6 of 6 | $0.12 |
+| [Fractional seconds in default DateTime input](output/tasks/click-fractional-seconds-in-default-datetime-input/CARD.md) | click | CLI users often paste timestamps with subsecond precision from logs. | 1 file(s), +17 −1 | 176 | 29 of 29 | 5 of 5 | $0.12 |
+| [Hexadecimal input for integer parameters](output/tasks/click-hexadecimal-input-for-integer-parameters/CARD.md) | click | CLI users often copy numeric masks and identifiers written in hexadecimal. | 1 file(s), +14 −0 | 109 | 27 of 27 | 6 of 6 | $0.11 |
+| [Unix timestamps for DateTime parameters](output/tasks/click-unix-timestamps-for-datetime-parameters/CARD.md) | click | CLI users sometimes receive timestamps as Unix seconds rather than formatted dates. | 1 file(s), +26 −1 | 95 | 42 of 44 | 5 of 6 | $0.13 |
+| [URL-safe UUID input](output/tasks/click-url-safe-uuid-input/CARD.md) | click | CLI users who copy UUIDs into URLs or configuration often encounter their compact URL-safe Base64 representation. | 1 file(s), +19 −0 | 49 | 27 of 29 | 3 of 5 | $0.11 |
 | [Accept labelled voucher codes](output/tasks/django-oscar-accept-labelled-voucher-codes/CARD.md) | django-oscar | Shoppers sometimes copy a voucher together with its “Voucher:” label from a promotion. | 1 file(s), +15 −7 | 21 | 22 of 23 | 5 of 6 | $0.13 |
 | [Preferred default shipping methods](output/tasks/django-oscar-preferred-default-shipping-methods/CARD.md) | django-oscar | A storefront integrating Oscar needs to nominate preferred shipping methods for a basket estimate while still falling back safely when a pr… | 1 file(s), +20 −2 | 64 | 37 of 37 | 7 of 8 | $0.16 |
 | [Minimal responses for write requests](output/tasks/express-minimal-responses-for-write-requests/CARD.md) | express | API clients sometimes need only confirmation that a write succeeded, not the representation returned by the route. | 1 file(s), +21 −0 | 65 | 34 of 34 | 7 of 7 | $0.11 |
@@ -17,21 +25,22 @@
 
 ## Funnel
 
-11 candidates generated, **8 accepted** (73%).
+19 candidates generated, **16 accepted** (84%).
 
 | Stopped at | Candidates |
 |---|---|
 | three-state check | 3 |
-| accepted | 8 |
+| accepted | 16 |
 
 | Repository | Candidates | Accepted |
 |---|---|---|
+| click | 8 | 8 |
 | django-oscar | 3 | 2 |
 | express | 3 | 3 |
 | flaskr | 3 | 1 |
 | spring-petclinic | 2 | 2 |
 
-- All model spend so far, smoke tests, rejected candidates and re-checks included: **$1.14**, or **$0.14 per accepted task**.
+- All model spend so far, smoke tests, rejected candidates and re-checks included: **$2.06**, or **$0.13 per accepted task**.
 - Median time to generate and check one candidate: 5 minutes (range 2 to 22); a re-check with the grid adds more.
 
 ## Rejected candidates

@@ -1,0 +1,28 @@
+{
+  "attempt": "a-4919f2aa",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 30 of 30 wrong versions",
+  "task_id": "click-decimal-quantity-suffixes-for-integers",
+  "title": "Decimal quantity suffixes for integers",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "30/30 caught",
+  "notes": [],
+  "cost_usd": 0.103533,
+  "model_seconds": 103.73,
+  "container_seconds": 183.24,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/click-decimal-quantity-suffixes-for-integers",
+  "recipe": "click",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": []
+}

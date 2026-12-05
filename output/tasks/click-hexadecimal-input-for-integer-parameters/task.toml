@@ -1,0 +1,60 @@
+schema_version = "1.4"
+
+[task]
+id = "click-hexadecimal-input-for-integer-parameters"
+title = "Hexadecimal input for integer parameters"
+type = "new_feature"
+difficulty = "easy"
+tags = ["generated", "click"]
+created_at = "2026-12-05T10:07:01+00:00"
+name = "nexkrit/click-hexadecimal-input-for-integer-parameters"
+description = "Hexadecimal input for integer parameters"
+
+[metadata]
+repository = "https://github.com/pallets/click"
+base_commit = "57292a92a56908efe3fd1e5bfaaea4a658181aa8"
+license = "BSD-3-Clause"
+category = "feature_request"
+language = "python"
+difficulty = "easy"
+fail_to_pass_tests = 58
+pass_to_pass_tests = 2461
+generated_by = "task-factory (Coding Task Factory, team NEXKRIT)"
+
+[repository]
+source = "https://github.com/pallets/click"
+base_commit = "57292a92a56908efe3fd1e5bfaaea4a658181aa8"
+language = "python"
+framework = "pytest"
+
+[tests]
+feature_command = "python -m pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml tests/test_hex_integer.py tests/test_hex_integer_additional_cases.py tests/test_hex_integer_sources.py"
+regression_command = "python -m pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml"
+must_pass = "every test run by feature_command, and every test of regression_command that passed before the change"
+
+[verifier]
+timeout_sec = 1200.0
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[generation]
+proposer_model = "gpt-6.1-terra"
+implementer_model = "gpt-6.1-terra"
+test_writer_model = "gpt-6.1-terra"
+wrong_version_writer_model = "gpt-6.1-terra"
+attempt = "a-14c59d51"
+repair_rounds = 0
+test_repair_rounds = 0
+tests_removed_in_repair = 0
+strengthening_rounds = 1
+manual_edits = 0
+model_cost_usd = 0.112967
+model_seconds = 123.08
+container_seconds = 170.86

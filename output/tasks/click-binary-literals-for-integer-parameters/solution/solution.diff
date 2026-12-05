@@ -1,0 +1,43 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..f9cb2bf 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,6 +4,7 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+@@ -737,6 +738,30 @@ class IntParamType(_NumberParamTypeBase[t.SupportsInt | t.SupportsIndex, int]):
+     name = "integer"
+     _number_class = int
+ 
++    def convert(
++        self,
++        value: t.SupportsInt | t.SupportsIndex,
++        param: Parameter | None,
++        ctx: Context | None,
++    ) -> int:
++        if isinstance(value, str):
++            stripped = str.strip(value)
++            unsigned = stripped[1:] if stripped[:1] in ("+", "-") else stripped
++
++            if unsigned.startswith(("0b", "0B")):
++                if re.fullmatch(r"[01]+(?:_[01]+)*", unsigned[2:]):
++                    return int(stripped, 2)
++
++                self.fail(
++                    _("{value!r} is not a valid {number_type}.").format(
++                        value=value, number_type=self.name
++                    ),
++                    param,
++                    ctx,
++                )
++
++        return super().convert(value, param, ctx)
++
+     def __repr__(self) -> str:
+         return "INT"
+ 

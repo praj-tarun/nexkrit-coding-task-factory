@@ -1,0 +1,42 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..53a5cc9 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,6 +4,7 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+@@ -769,6 +770,29 @@ class FloatParamType(_NumberParamTypeBase[t.SupportsFloat | t.SupportsIndex, flo
+     name = "float"
+     _number_class = float
+ 
++    def convert(
++        self,
++        value: t.SupportsFloat | t.SupportsIndex,
++        param: Parameter | None,
++        ctx: Context | None,
++    ) -> float:
++        if isinstance(value, str) and "/" in value:
++            match = re.fullmatch(r"([+-]?[0-9]{1,9})/([0-9]{1,9})", value.strip())
++            if match is not None:
++                numerator, denominator = match.groups()
++                if int(denominator) != 0:
++                    return int(numerator) / int(denominator)
++
++            self.fail(
++                _("{value!r} is not a valid {number_type}.").format(
++                    value=value, number_type=self.name
++                ),
++                param,
++                ctx,
++            )
++
++        return super().convert(value, param, ctx)
++
+     def __repr__(self) -> str:
+         return "FLOAT"
+ 

@@ -1,17 +1,17 @@
 # Coding Task Factory: progress
 
-*Generated 2026-11-30 07:12 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-12-05 10:48 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
 | | |
 |---|---|
-| Days to the deadline (6 Dec) | **6** |
-| Accepted tasks | **8** of 8 wanted |
-| Repositories with an accepted task | 4 of 4: django-oscar, express, flaskr, spring-petclinic |
-| Candidates so far | 11: 8 accepted, 3 rejected |
-| Model spend | **$1.14** of $2.00 (57%) |
-| Container time | 2.3 hours |
+| Days to the deadline (6 Dec) | **1** |
+| Accepted tasks | **16** of 13 wanted |
+| Repositories with an accepted task | 5 of 5: click, django-oscar, express, flaskr, spring-petclinic |
+| Candidates so far | 19: 16 accepted, 3 rejected |
+| Model spend | **$2.06** of $5.00 (41%) |
+| Container time | 2.7 hours |
 
 ## Accepted tasks
 
@@ -19,6 +19,14 @@ Each title opens the task's evidence card; [GALLERY.md](GALLERY.md) has all of t
 
 | Task | Repository | Fail without the feature | Still passing | Wrong versions caught | Hunter | Cost |
 |---|---|---|---|---|---|---|
+| [Binary literals for integer parameters](output/tasks/click-binary-literals-for-integer-parameters/CARD.md) | click | 67 | 2410 | 33 of 33 | 0 → 10 of 10 | $0.12 |
+| [Decimal quantity suffixes for integers](output/tasks/click-decimal-quantity-suffixes-for-integers/CARD.md) | click | 78 | 2410 | 30 of 30 | 1 → 10 of 10 | $0.10 |
+| [Explicit prefix selection for choices](output/tasks/click-explicit-prefix-selection-for-choices/CARD.md) | click | 21 | 2410 | 30 of 30 | 0 → 10 of 10 | $0.10 |
+| [Fraction input for float parameters](output/tasks/click-fraction-input-for-float-parameters/CARD.md) | click | 43 | 2410 | 30 of 30 | 0 → 10 of 10 | $0.12 |
+| [Fractional seconds in default DateTime input](output/tasks/click-fractional-seconds-in-default-datetime-input/CARD.md) | click | 48 | 2410 | 29 of 29 | 0 → 10 of 10 | $0.12 |
+| [Hexadecimal input for integer parameters](output/tasks/click-hexadecimal-input-for-integer-parameters/CARD.md) | click | 58 | 2410 | 27 of 27 | 0 → 10 of 10 | $0.11 |
+| [Unix timestamps for DateTime parameters](output/tasks/click-unix-timestamps-for-datetime-parameters/CARD.md) | click | 78 | 2410 | 42 of 44 | 0 → 10 of 10 | $0.13 |
+| [URL-safe UUID input](output/tasks/click-url-safe-uuid-input/CARD.md) | click | 42 | 2410 | 27 of 29 | 0 → 8 of 10 | $0.11 |
 | [Accept labelled voucher codes](output/tasks/django-oscar-accept-labelled-voucher-codes/CARD.md) | django-oscar | 9 | 1802 | 22 of 23 | 0 → 10 of 10 | $0.13 |
 | [Preferred default shipping methods](output/tasks/django-oscar-preferred-default-shipping-methods/CARD.md) | django-oscar | 51 | 1803 | 37 of 37 | 0 → 10 of 10 | $0.16 |
 | [Minimal responses for write requests](output/tasks/express-minimal-responses-for-write-requests/CARD.md) | express | 30 | 1282 | 34 of 34 | 0 → 10 of 10 | $0.11 |
@@ -40,16 +48,17 @@ Each title opens the task's evidence card; [GALLERY.md](GALLERY.md) has all of t
 
 | Repository | Stack | Role | Candidates | Accepted | Model cost |
 |---|---|---|---|---|---|
+| click | Python, click, pytest | submission | 8 | 8 | $0.92 |
 | django-oscar | Python, Django, pytest | main | 3 | 2 | $0.30 |
 | express | JavaScript, Node.js, mocha | third stack | 3 | 3 | $0.36 |
 | flaskr | Python, Flask, pytest | fast fixture | 3 | 1 | $0.07 |
 | spring-petclinic | Java, Spring Boot, Maven | second stack | 2 | 2 | $0.27 |
 
-Spend by model: `gpt-6.1-terra` $1.10; `gpt-6-luna` $0.04.
+Spend by model: `gpt-6.1-terra` $2.02; `gpt-6-luna` $0.04.
 
 ## Roadmap
 
-20 of 25 milestones done.
+22 of 28 milestones done.
 
 | By | Milestone | State | Note |
 |---|---|---|---|
@@ -67,7 +76,7 @@ Spend by model: `gpt-6.1-terra` $1.10; `gpt-6-luna` $0.04.
 | 26 Nov | Stub control, and reruns of the tests-only state | ✅ done | 29 Nov: stub control for Python, state 3 run three times; all eight tasks re-checked and valid. The django-oscar shipping task lost its verdict when a whole-suite run hung on GitHub's runner, and won it back in a local re-check on 30 Nov |
 | 28 Nov | Evidence card per task, and a task gallery | ✅ done | 24 Nov: CARD.md in each task folder, GALLERY.md at the top |
 | 29 Nov | Interface section with a requirement-to-test map in each task | ✅ done | 29 Nov: tickets already carry an Interface section; the map comes from the wrong-version grid. 47 of 52 requirements covered across the eight tasks, 2 partly covered, 3 with no wrong version aimed at them, no gaps |
-| 30 Nov | Reviewer panel inside the pipeline, on a different model family | ⬜ to do | needs a key for a second model vendor |
+| 30 Nov | Reviewer panel inside the pipeline, on a different model family | 🔄 in progress | built 5 Dec on Gemini (task-factory review); to run on the click tasks |
 | 1 Dec | Funnel report: candidates, rejections by reason, cost per accepted task | ✅ done | 24 Nov: in GALLERY.md |
 | 2 Dec | Author review of every task that ships | ⬜ to do | the owner's part |
 | 2 Dec | Demo mode, and the choice of model per role | ✅ done | 29 Nov: `task-factory demo` with --record and --replay; recorded on GitHub's servers (Flask app, 'Preview a post before saving', accepted, 27 of 28 wrong versions caught, $0.13, 6.7 min); replays with no key in 2.4 min at no model cost. Model choice: DECISIONS.md, decision 20 |
@@ -78,13 +87,14 @@ Spend by model: `gpt-6.1-terra` $1.10; `gpt-6-luna` $0.04.
 | 3 Dec | Code freeze | ⬜ to do |  |
 | 4 Dec | Deck on the official template, and the demo video | ⬜ to do |  |
 | 5 Dec | Clean-clone test, repository made public, submission | ⬜ to do | one day before the deadline |
+| 5 Dec | Submission repository chosen: pallets/click at 8.5.1, with its recipe | ✅ done |  |
+| 5 Dec | Task packages exported to Harbor 0.25, with a nop and oracle check | ✅ done | packaging/harbor.py; task-factory harbor-check runs after every cloud run |
+| 5 Dec | Five distinct click tasks accepted, each passing Harbor's nop and oracle runs | 🔄 in progress | generation running on GitHub Actions |
 
 ## Waiting on the owner
 
 - **Look over the accepted tasks and say which may ship** (by 27 Nov)
 - **Check the Actions minutes left this month (Settings, Billing); a django-oscar run uses about 30** (by 25 Nov)
-- **A key for a second model vendor for the reviewer panel, or drop the panel and state it as a limitation** (by 30 Nov)
-- **Team leader name for slide 1** (by 4 Dec)
 - **Say when the repository may be made public** (by 5 Dec)
 
 ## Open problems

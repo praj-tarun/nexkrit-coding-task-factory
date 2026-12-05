@@ -1,0 +1,180 @@
+diff --git a/tests/test_datetime_fractional.py b/tests/test_datetime_fractional.py
+new file mode 100644
+index 0000000..a094f49
+--- /dev/null
++++ b/tests/test_datetime_fractional.py
+@@ -0,0 +1,131 @@
++import datetime
++
++import click
++import pytest
++
++
++DEFAULT_FORMATS = ["%Y-%m-%d", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S"]
++
++
++@pytest.mark.parametrize("formats", [None, [], ()])
++@pytest.mark.parametrize("separator", ["T", " "])
++@pytest.mark.parametrize("fraction", ["1", "12", "123", "1234", "12345", "123456"])
++def test_default_formats_accept_one_to_six_fraction_digits(formats, separator, fraction):
++    typ = click.DateTime(formats=formats)
++    value = f"2025-04-03{separator}12:30:45.{fraction}"
++    expected = datetime.datetime(2025, 4, 3, 12, 30, 45, int(fraction.ljust(6, "0")))
++    assert typ(value) == expected
++    assert typ(value=value, param=None, ctx=None) == expected
++
++
++def test_implicit_default_accepts_fractional_string_subclass():
++    class Timestamp(str):
++        pass
++
++    assert click.DateTime()(Timestamp("2025-04-03T12:30:45.12")) == datetime.datetime(
++        2025, 4, 3, 12, 30, 45, 120000
++    )
++
++
++@pytest.mark.parametrize("separator", ["T", " "])
++@pytest.mark.parametrize(
++    "value",
++    [
++        "2025-04-03{sep}12:30:45.",
++        "2025-04-03{sep}12:30:45.1234567",
++        "2025-04-03{sep}12:30:45.12345678901234567890",
++        "2025-02-29{sep}12:30:45.1",
++        "2025-04-03{sep}24:30:45.1",
++        "2025-04-03{sep}12:60:45.1",
++        "2025-04-03{sep}12:30:60.1",
++        " 2025-04-03{sep}12:30:45.1",
++        "2025-04-03{sep}12:30:45.1 ",
++        "2025-04-03{sep}12:30:45.1Z",
++        "2025-04-03{sep}12:30:45.1+00:00",
++        "2025-4-03{sep}12:30:45.1",
++        "2025-04-3{sep}12:30:45.1",
++        "025-04-03{sep}12:30:45.1",
++        "2025-04-03{sep}2:30:45.1",
++        "2025-04-03{sep}12:3:45.1",
++        "2025-04-03{sep}12:30:5.1",
++        "2025-04-03{sep}12:30:45.١",
++        "２０２５-04-03{sep}12:30:45.1",
++    ],
++)
++@pytest.mark.parametrize("formats", [None, [], ()])
++def test_fractional_syntax_rejects_invalid_values(separator, value, formats):
++    with pytest.raises(click.BadParameter):
++        click.DateTime(formats=formats)(value.format(sep=separator))
++
++
++def test_fractional_syntax_rejects_lowercase_t_and_non_ascii_space():
++    for separator in ("t", "\t", "  ", "\u00a0"):
++        with pytest.raises(click.BadParameter):
++            click.DateTime()(f"2025-04-03{separator}12:30:45.1")
++
++
++def test_existing_instance_formats_take_precedence_over_fractional_fallback():
++    typ = click.DateTime()
++    typ.formats = ["%Y-%d-%mT%H:%M:%S.%f"]
++    assert typ("2025-04-03T12:30:45.12") == datetime.datetime(
++        2025, 3, 4, 12, 30, 45, 120000
++    )
++
++
++@pytest.mark.parametrize("formats", [list, tuple])
++def test_explicit_formats_alone_apply_in_order(formats):
++    typ = click.DateTime(formats(["%Y-%d-%mT%H:%M:%S.%f", "%Y-%m-%dT%H:%M:%S.%f"]))
++    assert typ("2025-04-03T12:30:45.12") == datetime.datetime(2025, 3, 4, 12, 30, 45, 120000)
++    only_date = click.DateTime(formats(["%Y-%m-%d"]))
++    with pytest.raises(click.BadParameter):
++        only_date("2025-04-03T12:30:45.12")
++    assert only_date("2025-04-03") == datetime.datetime(2025, 4, 3)
++
++
++def test_datetime_instances_and_none_are_unchanged():
++    class DateTimeSubclass(datetime.datetime):
++        pass
++
++    typ = click.DateTime()
++    for value in (datetime.datetime(2025, 4, 3), DateTimeSubclass(2025, 4, 3)):
++        assert typ(value) is value
++        assert typ(value=value, param=None, ctx=None) is value
++    assert typ(None) is None
++    assert typ(value=None, param=None, ctx=None) is None
++    with pytest.raises(TypeError):
++        typ(123)
++
++
++def test_default_formats_and_invalid_message_remain_unchanged(runner):
++    typ = click.DateTime()
++    assert typ.formats == DEFAULT_FORMATS
++    assert typ.to_info_dict() == {"param_type": "DateTime", "name": "datetime", "formats": DEFAULT_FORMATS}
++    with pytest.raises(click.BadParameter) as exc:
++        typ("2015-09")
++    assert exc.value.message == "'2015-09' does not match the formats '%Y-%m-%d', '%Y-%m-%dT%H:%M:%S', '%Y-%m-%d %H:%M:%S'."
++
++    @click.command()
++    @click.option("--when", type=typ)
++    def cli(when):
++        click.echo(when.isoformat(sep=" "))
++
++    result = runner.invoke(cli, ["--help"])
++    assert "--when [%Y-%m-%d|%Y-%m-%dT%H:%M:%S|%Y-%m-%d %H:%M:%S]" in result.output
++    result = runner.invoke(cli, ["--when=2025-04-03T12:30:45.1234567"])
++    assert result.exit_code == 2
++    assert "does not match the formats" in result.output
++    result = runner.invoke(cli, ["--when=2025-04-03T12:30:45.12"])
++    assert result.exit_code == 0
++    assert result.output == "2025-04-03 12:30:45.120000\n"
++    assert typ.formats == DEFAULT_FORMATS
++
++
++def test_fractional_input_works_for_arguments(runner):
++    @click.command()
++    @click.argument("when", type=click.DateTime())
++    def cli(when):
++        click.echo(when.isoformat(sep=" "))
++
++    result = runner.invoke(cli, ["2025-04-03 12:30:45.000001"])
++    assert result.exit_code == 0
++    assert result.output == "2025-04-03 12:30:45.000001\n"
+diff --git a/tests/test_datetime_fractional_boundaries.py b/tests/test_datetime_fractional_boundaries.py
+new file mode 100644
+index 0000000..0e8efda
+--- /dev/null
++++ b/tests/test_datetime_fractional_boundaries.py
+@@ -0,0 +1,37 @@
++import datetime
++
++import click
++import pytest
++
++
++@pytest.mark.parametrize("separator", ["T", " "])
++@pytest.mark.parametrize(
++    ("value", "expected"),
++    [
++        ("2025-12-03{sep}12:30:45.12", datetime.datetime(2025, 12, 3, 12, 30, 45, 120000)),
++        ("2025-04-03{sep}12:30:45.000000", datetime.datetime(2025, 4, 3, 12, 30, 45)),
++        ("2024-02-29{sep}12:30:45.12", datetime.datetime(2024, 2, 29, 12, 30, 45, 120000)),
++        ("2025-04-03{sep}00:00:00.12", datetime.datetime(2025, 4, 3, 0, 0, 0, 120000)),
++    ],
++)
++def test_fractional_timestamp_preserves_valid_date_time_and_microseconds(separator, value, expected):
++    assert click.DateTime()(value.format(sep=separator)) == expected
++
++
++@pytest.mark.parametrize("separator", ["T", " "])
++@pytest.mark.parametrize("suffix", ["12345678", "12+01:00", "12\t", "12z"])
++def test_fractional_timestamp_rejects_excess_precision_suffixes_and_whitespace(separator, suffix):
++    with pytest.raises(click.BadParameter):
++        click.DateTime()(f"2025-04-03{separator}12:30:45.{suffix}")
++
++
++def test_fractional_timestamp_rejects_lowercase_t_with_two_fraction_digits():
++    with pytest.raises(click.BadParameter):
++        click.DateTime()("2025-04-03t12:30:45.12")
++
++
++def test_empty_range_of_formats_uses_default_fractional_fallback():
++    typ = click.DateTime(formats=range(0))
++    assert typ("2025-04-03T12:30:45.12") == datetime.datetime(
++        2025, 4, 3, 12, 30, 45, 120000
++    )

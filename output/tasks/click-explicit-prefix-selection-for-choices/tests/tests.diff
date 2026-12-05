@@ -1,0 +1,201 @@
+diff --git a/tests/test_choice_prefix.py b/tests/test_choice_prefix.py
+new file mode 100644
+index 0000000..e0a62f1
+--- /dev/null
++++ b/tests/test_choice_prefix.py
+@@ -0,0 +1,143 @@
++import enum
++
++import click
++import pytest
++
++
++def test_exact_match_precedes_prefix_even_with_marker():
++    choice = click.Choice(["alpha*", "alpha-long"])
++    assert choice.convert("alpha*", None, None) == "alpha*"
++    choice = click.Choice(["Alpha*", "alpha-long"], case_sensitive=False)
++    assert choice.convert(value="ALPHA*", param=None, ctx=None) == "Alpha*"
++
++
++def test_unique_prefix_returns_original_choice_by_position_and_keyword():
++    class Values(enum.Enum):
++        ALPHA = 1
++        BETA = 2
++
++    choice = click.Choice(Values)
++    assert choice.convert("ALP*", None, None) is Values.ALPHA
++    assert choice.convert(value="BET*", param=None, ctx=None) is Values.BETA
++
++
++def test_string_subclass_is_a_prefix_request():
++    class Text(str):
++        pass
++
++    assert click.Choice(["alpha", "beta"]).convert(Text("alp*"), None, None) == "alpha"
++
++
++def test_non_string_is_not_a_prefix_request():
++    class Value:
++        def __str__(self):
++            return "alp*"
++
++    with pytest.raises(click.BadParameter):
++        click.Choice(["alpha", "beta"]).convert(Value(), None, None)
++
++
++def test_prefix_uses_case_sensitivity_and_context_normalizer():
++    choice = click.Choice(["Alpha-One", "Beta-Two"], case_sensitive=False)
++    assert choice.convert("ALP*", None, None) == "Alpha-One"
++    with pytest.raises(click.BadParameter):
++        click.Choice(["Alpha-One", "Beta-Two"]).convert("alp*", None, None)
++    ctx = click.Context(click.Command("cli"), token_normalize_func=lambda s: s.replace("_", "-").lower())
++    assert click.Choice(["Alpha-One", "Beta-Two"]).convert("ALPHA_*", None, ctx) == "Alpha-One"
++
++
++def test_prefix_uses_normalize_choice_override():
++    class DashChoice(click.Choice):
++        def normalize_choice(self, choice, ctx):
++            return str(choice).replace("_", "-").lower()
++
++    assert DashChoice(["Alpha-One", "Beta-Two"]).convert("ALPHA_*", None, None) == "Alpha-One"
++
++
++def test_only_final_star_is_removed_and_whitespace_is_preserved():
++    choice = click.Choice(["a*bcd", "abcde", " alpha"])
++    assert choice.convert("a*b*", None, None) == "a*bcd"
++    assert choice.convert(" al*", None, None) == " alpha"
++    for value in ("a*c*", "abc *", "abc* ", "Abc*"):
++        with pytest.raises(click.BadParameter):
++            choice.convert(value, None, None)
++    assert click.Choice(["a*long", "alpha"]).convert("a**", None, None) == "a*long"
++
++
++@pytest.mark.parametrize("value", ["*", "z*", "al*", "alpha", " alp*", "ALP*"])
++def test_empty_missing_ambiguous_and_ordinary_values_use_existing_failure(value):
++    choice = click.Choice(["alpha-long", "alpine", "beta"])
++    with pytest.raises(click.BadParameter) as exc:
++        choice.convert(value, None, None)
++    assert exc.value.message == choice.get_invalid_choice_message(value, None)
++
++
++def test_normalized_empty_prefix_is_ineligible():
++    ctx = click.Context(click.Command("cli"), token_normalize_func=lambda s: s.strip())
++    with pytest.raises(click.BadParameter):
++        click.Choice(["alpha"]).convert("  *", None, ctx)
++
++
++def test_normalized_collisions_count_mapping_entries():
++    choice = click.Choice(["Alpha", "ALPHA", "beta"], case_sensitive=False)
++    with pytest.raises(click.BadParameter) as exc:
++        choice.convert("alp*", None, None)
++    assert exc.value.message == choice.get_invalid_choice_message("alp*", None)
++    assert choice.convert("alpha", None, None) == "Alpha"
++
++
++@pytest.mark.parametrize("source", ["option", "argument", "environment", "default", "prompt"])
++def test_unique_prefix_is_converted_from_all_value_sources(runner, source):
++    choices = click.Choice(["alpha", "alpine", "beta"])
++    if source == "argument":
++        decorator = click.argument("method", type=choices)
++    else:
++        kwargs = {"type": choices}
++        if source == "environment":
++            kwargs["envvar"] = "METHOD"
++        elif source == "default":
++            kwargs["default"] = "bet*"
++        elif source == "prompt":
++            kwargs["prompt"] = True
++        decorator = click.option("--method", **kwargs)
++
++    @click.command()
++    @decorator
++    def cli(method):
++        click.echo(f"selected={method}")
++
++    args = {"option": ["--method=bet*"], "argument": ["bet*"]}.get(source, [])
++    env = {"METHOD": "bet*"} if source == "environment" else {}
++    result = runner.invoke(cli, args, env=env, input="bet*\n" if source == "prompt" else None)
++    assert result.exit_code == 0, result.output
++    assert "selected=beta\n" in result.output
++
++
++def test_ambiguous_option_reports_existing_usage_error(runner):
++    @click.command()
++    @click.option("--method", type=click.Choice(["alpha", "alpine", "beta"]))
++    def cli(method):
++        click.echo(method)
++
++    result = runner.invoke(cli, ["--method=al*"])
++    assert result.exit_code == 2
++    assert result.output.splitlines()[-1] == "Error: Invalid value for '--method': 'al*' is not one of 'alpha', 'alpine', 'beta'."
++    result = runner.invoke(cli, ["--method=alpha*"])
++    assert result.exit_code == 0
++    assert result.output == "alpha\n"
++
++
++def test_help_and_shell_completion_remain_unchanged(runner):
++    @click.command()
++    @click.option("--method", type=click.Choice(["alpha", "alpine", "beta"]))
++    def cli(method):
++        pass
++
++    result = runner.invoke(cli, ["--help"], terminal_width=80)
++    assert "--method [alpha|alpine|beta]" in result.output
++    env = {"_CLI_COMPLETE": "bash_complete", "COMP_WORDS": "cli --method al", "COMP_CWORD": "2"}
++    result = runner.invoke(cli, env=env)
++    assert result.output == "plain,alpha\nplain,alpine\n"
++    env["COMP_WORDS"] = "cli --method al*"
++    result = runner.invoke(cli, env=env)
++    assert result.output == "\n"
+diff --git a/tests/test_choice_prefix_edge_cases.py b/tests/test_choice_prefix_edge_cases.py
+new file mode 100644
+index 0000000..244c410
+--- /dev/null
++++ b/tests/test_choice_prefix_edge_cases.py
+@@ -0,0 +1,46 @@
++import click
++import pytest
++
++
++@pytest.mark.parametrize(
++    ("choice", "value"),
++    [
++        pytest.param("alpha", "a*", id="one-character"),
++        pytest.param("x" * 101 + "end", "x" * 101 + "*", id="long-prefix"),
++        pytest.param("line\nbreak", "line\nb*", id="newline"),
++        pytest.param("café-long", "café*", id="non-ascii"),
++        pytest.param("tab\tvalue", "tab\tv*", id="tab"),
++        pytest.param("12345", "12*", id="digit"),
++        pytest.param("path/to/value", "path/to*", id="slash"),
++    ],
++)
++def test_unique_nonempty_prefix_returns_original_choice(choice, value):
++    choices = click.Choice([choice, "other"])
++    assert choices.convert(value, None, None) == choice
++
++
++def test_unique_prefix_in_mapping_with_more_than_100_entries():
++    choices = click.Choice([f"item-{i:03d}" for i in range(101)] + ["unique-value"])
++    assert choices.convert(value="unique*", param=None, ctx=None) == "unique-value"
++
++
++def test_three_matching_mapping_entries_are_ambiguous():
++    choices = click.Choice(["alpha", "alpine", "albatross", "beta"])
++    with pytest.raises(click.BadParameter) as exc:
++        choices.convert("al*", None, None)
++    assert exc.value.message == choices.get_invalid_choice_message("al*", None)
++
++
++def test_only_one_of_three_final_stars_is_removed():
++    choices = click.Choice(["a**long", "alpha"])
++    assert choices.convert("a***", None, None) == "a**long"
++
++
++def test_prefix_preserves_trailing_nonbreaking_space():
++    choices = click.Choice(["alpha-long", "beta"])
++    with pytest.raises(click.BadParameter) as exc:
++        choices.convert("alpha\u00a0*", None, None)
++    assert exc.value.message == choices.get_invalid_choice_message("alpha\u00a0*", None)
++    assert click.Choice(["alpha\u00a0long", "beta"]).convert(
++        "alpha\u00a0*", None, None
++    ) == "alpha\u00a0long"

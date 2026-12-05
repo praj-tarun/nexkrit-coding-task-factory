@@ -1,0 +1,28 @@
+{
+  "attempt": "a-b64a945e",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 30 of 30 wrong versions",
+  "task_id": "click-explicit-prefix-selection-for-choices",
+  "title": "Explicit prefix selection for choices",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "30/30 caught",
+  "notes": [],
+  "cost_usd": 0.102937,
+  "model_seconds": 117.16,
+  "container_seconds": 149.71,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/click-explicit-prefix-selection-for-choices",
+  "recipe": "click",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": []
+}

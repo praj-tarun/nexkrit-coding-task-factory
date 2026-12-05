@@ -1,0 +1,28 @@
+{
+  "attempt": "a-14d836d5",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 29 of 29 wrong versions",
+  "task_id": "click-fractional-seconds-in-default-datetime-input",
+  "title": "Fractional seconds in default DateTime input",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "29/29 caught",
+  "notes": [],
+  "cost_usd": 0.123411,
+  "model_seconds": 131.45,
+  "container_seconds": 232.64,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/click-fractional-seconds-in-default-datetime-input",
+  "recipe": "click",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": []
+}

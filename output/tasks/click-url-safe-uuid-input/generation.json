@@ -1,0 +1,28 @@
+{
+  "attempt": "a-1ac91c26",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 27 of 29 wrong versions",
+  "task_id": "click-url-safe-uuid-input",
+  "title": "URL-safe UUID input",
+  "repair_rounds": 1,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "27/29 caught",
+  "notes": [],
+  "cost_usd": 0.108208,
+  "model_seconds": 117.79,
+  "container_seconds": 184.56,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/click-url-safe-uuid-input",
+  "recipe": "click",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": []
+}

@@ -1,0 +1,36 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..658c489 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -469,11 +469,26 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+                 if normalized == normed_value
+             )
+         except StopIteration:
+-            self.fail(
+-                self.get_invalid_choice_message(value=value, ctx=ctx),
+-                param=param,
+-                ctx=ctx,
+-            )
++            pass
++
++        if isinstance(value, str) and value.endswith("*"):
++            prefix = self.normalize_choice(choice=value[:-1], ctx=ctx)
++
++            if prefix:
++                matches = [
++                    original
++                    for original, normalized in normalized_mapping.items()
++                    if normalized.startswith(prefix)
++                ]
++
++                if len(matches) == 1:
++                    return matches[0]
++
++        self.fail(
++            self.get_invalid_choice_message(value=value, ctx=ctx),
++            param=param,
++            ctx=ctx,
++        )
+ 
+     def get_invalid_choice_message(self, value: t.Any, ctx: Context | None) -> str:
+         """Get the error message when the given choice is invalid.

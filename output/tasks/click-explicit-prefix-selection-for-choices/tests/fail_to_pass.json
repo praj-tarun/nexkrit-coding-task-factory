@@ -1,0 +1,23 @@
+[
+  "tests.test_choice_prefix::test_ambiguous_option_reports_existing_usage_error",
+  "tests.test_choice_prefix::test_only_final_star_is_removed_and_whitespace_is_preserved",
+  "tests.test_choice_prefix::test_prefix_uses_case_sensitivity_and_context_normalizer",
+  "tests.test_choice_prefix::test_prefix_uses_normalize_choice_override",
+  "tests.test_choice_prefix::test_string_subclass_is_a_prefix_request",
+  "tests.test_choice_prefix::test_unique_prefix_is_converted_from_all_value_sources[argument]",
+  "tests.test_choice_prefix::test_unique_prefix_is_converted_from_all_value_sources[default]",
+  "tests.test_choice_prefix::test_unique_prefix_is_converted_from_all_value_sources[environment]",
+  "tests.test_choice_prefix::test_unique_prefix_is_converted_from_all_value_sources[option]",
+  "tests.test_choice_prefix::test_unique_prefix_is_converted_from_all_value_sources[prompt]",
+  "tests.test_choice_prefix::test_unique_prefix_returns_original_choice_by_position_and_keyword",
+  "tests.test_choice_prefix_edge_cases::test_only_one_of_three_final_stars_is_removed",
+  "tests.test_choice_prefix_edge_cases::test_prefix_preserves_trailing_nonbreaking_space",
+  "tests.test_choice_prefix_edge_cases::test_unique_nonempty_prefix_returns_original_choice[digit]",
+  "tests.test_choice_prefix_edge_cases::test_unique_nonempty_prefix_returns_original_choice[long-prefix]",
+  "tests.test_choice_prefix_edge_cases::test_unique_nonempty_prefix_returns_original_choice[newline]",
+  "tests.test_choice_prefix_edge_cases::test_unique_nonempty_prefix_returns_original_choice[non-ascii]",
+  "tests.test_choice_prefix_edge_cases::test_unique_nonempty_prefix_returns_original_choice[one-character]",
+  "tests.test_choice_prefix_edge_cases::test_unique_nonempty_prefix_returns_original_choice[slash]",
+  "tests.test_choice_prefix_edge_cases::test_unique_nonempty_prefix_returns_original_choice[tab]",
+  "tests.test_choice_prefix_edge_cases::test_unique_prefix_in_mapping_with_more_than_100_entries"
+]

@@ -1,0 +1,28 @@
+{
+  "attempt": "a-b29c299d",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 42 of 44 wrong versions",
+  "task_id": "click-unix-timestamps-for-datetime-parameters",
+  "title": "Unix timestamps for DateTime parameters",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "42/44 caught",
+  "notes": [],
+  "cost_usd": 0.133553,
+  "model_seconds": 142.59,
+  "container_seconds": 242.66,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/click-unix-timestamps-for-datetime-parameters",
+  "recipe": "click",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": []
+}

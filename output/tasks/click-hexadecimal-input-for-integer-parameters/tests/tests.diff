@@ -1,0 +1,205 @@
+diff --git a/tests/test_hex_integer.py b/tests/test_hex_integer.py
+new file mode 100644
+index 0000000..e97d481
+--- /dev/null
++++ b/tests/test_hex_integer.py
+@@ -0,0 +1,132 @@
++import pytest
++
++import click
++
++
++class TextSubclass(str):
++    pass
++
++
++@pytest.mark.parametrize("type_", [click.INT, click.IntRange()])
++@pytest.mark.parametrize(
++    ("value", "expected"),
++    [("0x0", 0), ("0Xff", 255), (" \t+0xAb9\n", 2745),
++     ("-0X10", -16), (TextSubclass("0x2A"), 42), ("0x123456789abcdef", 81985529216486895)],
++)
++@pytest.mark.parametrize("keyword", [False, True])
++def test_hex_strings_convert_to_signed_integers(type_, value, expected, keyword):
++    if keyword:
++        result = type_.convert(value=value, param=None, ctx=None)
++    else:
++        result = type_.convert(value, None, None)
++    assert result == expected
++    assert type(result) is int
++
++
++@pytest.mark.parametrize("type_, label", [(click.INT, "integer"), (click.IntRange(), "integer range")])
++@pytest.mark.parametrize("value", ["0x", "  -0X  ", "0x1g", "0x_1", "0x1_2", "0x 1", "0x1 2", "0x１", "0x1.0"])
++def test_invalid_hex_is_rejected_with_original_repr(type_, label, value):
++    with pytest.raises(click.BadParameter) as exc:
++        type_.convert(value, None, None)
++    assert exc.value.message == f"{value!r} is not a valid {label}."
++
++
++@pytest.mark.parametrize("type_", [click.INT, click.IntRange()])
++@pytest.mark.parametrize("value", [b"0x10", bytearray(b"0x10")])
++def test_bytes_do_not_receive_hex_interpretation(type_, value):
++    with pytest.raises(click.BadParameter):
++        type_.convert(value, None, None)
++
++
++def test_hex_options_arguments_environment_and_defaults(runner):
++    @click.command()
++    @click.option("--value", type=int)
++    @click.option("--env-value", type=int, envvar="HEX_TEST_VALUE")
++    @click.option("--default-value", type=int, default="0x2a")
++    @click.argument("arg", type=int)
++    def cli(value, env_value, default_value, arg):
++        click.echo(f"{value!r} {env_value!r} {default_value!r} {arg!r}")
++
++    result = runner.invoke(cli, ["--value=0xFF", "--", "-0x10"], env={"HEX_TEST_VALUE": "0XAB"})
++    assert result.exit_code == 0
++    assert result.output == "255 171 42 -16\n"
++
++
++def test_hex_prompt_and_retry_after_invalid_input(runner):
++    @click.command()
++    def cli():
++        value = click.prompt("Value", type=int)
++        click.echo(f"result={value!r}")
++
++    result = runner.invoke(cli, input="0x_1\n0xFF\n")
++    assert result.exit_code == 0
++    assert "'0x_1' is not a valid integer." in result.output
++    assert "result=255\n" in result.output
++
++
++def test_invalid_hex_option_uses_parameter_error(runner):
++    @click.command()
++    @click.option("--value", type=int)
++    def cli(value):
++        click.echo(value)
++
++    result = runner.invoke(cli, ["--value=0x1g"])
++    assert result.exit_code == 2
++    assert "Invalid value for '--value'" in result.output
++    assert "'0x1g' is not a valid integer." in result.output
++
++
++@pytest.mark.parametrize("value, expected", [("0x0", 0), ("0xA", 10), ("0x9", 9)])
++def test_hex_range_inclusive_bounds(value, expected):
++    assert click.IntRange(0, 10).convert(value, None, None) == expected
++
++
++@pytest.mark.parametrize("value, message", [("0xB", "11 is not in the range 0<=x<=10."), ("0xFFFF", "65535 is not in the range 0<=x<=10."), ("-0x1", "-1 is not in the range 0<=x<=10.")])
++def test_hex_range_rejects_values_outside_bounds(value, message):
++    with pytest.raises(click.BadParameter) as exc:
++        click.IntRange(0, 10).convert(value, None, None)
++    assert exc.value.message == message
++
++
++@pytest.mark.parametrize("value, expected", [("0xB", 10), ("0xFFFF", 10), ("-0x1", 0), ("-0xFFFF", 0)])
++def test_hex_range_clamps_outside_values(value, expected):
++    assert click.IntRange(min=0, max=10, clamp=True).convert(value=value, param=None, ctx=None) == expected
++
++
++@pytest.mark.parametrize("value", ["0x0", "0xA"])
++def test_hex_range_open_boundaries_reject_endpoints(value):
++    with pytest.raises(click.BadParameter) as exc:
++        click.IntRange(0, 10, min_open=True, max_open=True).convert(value, None, None)
++    number = 0 if value == "0x0" else 10
++    assert exc.value.message == f"{number} is not in the range 0<x<10."
++
++
++@pytest.mark.parametrize("value, expected", [("0x0", 1), ("0xA", 9), ("0x1", 1), ("0x9", 9)])
++def test_hex_range_open_boundaries_clamp_to_inside(value, expected):
++    assert click.IntRange(0, 10, min_open=True, max_open=True, clamp=True).convert(value, None, None) == expected
++
++
++def test_invalid_hex_conversion_precedes_range_and_clamp():
++    with pytest.raises(click.BadParameter) as exc:
++        click.IntRange(0, 10, clamp=True).convert(" 0x1g ", None, None)
++    assert exc.value.message == "' 0x1g ' is not a valid integer range."
++
++
++@pytest.mark.parametrize("type_", [click.INT, click.IntRange()])
++@pytest.mark.parametrize("value, expected", [("  +12 ", 12), ("-10", -10), (42, 42), (3.9, 3), (b"12", 12)])
++def test_non_hex_integer_conversion_is_unchanged(type_, value, expected):
++    assert type_.convert(value, None, None) == expected
++
++
++@pytest.mark.parametrize("type_, label", [(click.INT, "integer"), (click.IntRange(), "integer range")])
++@pytest.mark.parametrize("value", ["0b10", "0o10", "not a number"])
++def test_non_hex_invalid_conversion_is_unchanged(type_, label, value):
++    with pytest.raises(click.BadParameter) as exc:
++        type_.convert(value, None, None)
++    assert exc.value.message == f"{value!r} is not a valid {label}."
++
++
++def test_float_conversion_does_not_accept_hex():
++    with pytest.raises(click.BadParameter):
++        click.FLOAT.convert("0x10", None, None)
++    assert click.FLOAT.convert("12.5", None, None) == 12.5
+diff --git a/tests/test_hex_integer_additional_cases.py b/tests/test_hex_integer_additional_cases.py
+new file mode 100644
+index 0000000..f416591
+--- /dev/null
++++ b/tests/test_hex_integer_additional_cases.py
+@@ -0,0 +1,36 @@
++import pytest
++
++import click
++
++
++@pytest.mark.parametrize("type_", [click.INT, click.IntRange()])
++@pytest.mark.parametrize(
++    ("value", "expected"),
++    [
++        ("0x00FF", 255),
++        ("-0x0", 0),
++        ("\u00a00xFF\u00a0", 255),
++        ("\r0xFF\r", 255),
++        ("+0XFF", 255),
++        ("0x123456789abcdef0123456789", int("123456789abcdef0123456789", 16)),
++    ],
++)
++def test_hex_accepts_leading_zeros_signs_whitespace_and_unlimited_digits(type_, value, expected):
++    result = type_.convert(value, None, None)
++    assert result == expected
++    assert type(result) is int
++
++
++@pytest.mark.parametrize("type_", [click.INT, click.IntRange()])
++def test_non_hex_leading_zero_decimal_remains_decimal(type_):
++    assert type_.convert("010", None, None) == 10
++
++
++@pytest.mark.parametrize(
++    ("type_", "label"), [(click.INT, "integer"), (click.IntRange(), "integer range")]
++)
++@pytest.mark.parametrize("value", ["0xa_b", "0x1\t2", "0x12z", "+0x"])
++def test_hex_rejects_entire_invalid_value_with_original_repr(type_, label, value):
++    with pytest.raises(click.BadParameter) as exc:
++        type_.convert(value, None, None)
++    assert exc.value.message == f"{value!r} is not a valid {label}."
+diff --git a/tests/test_hex_integer_sources.py b/tests/test_hex_integer_sources.py
+new file mode 100644
+index 0000000..0e2e465
+--- /dev/null
++++ b/tests/test_hex_integer_sources.py
+@@ -0,0 +1,19 @@
++import pytest
++
++import click
++
++
++@pytest.mark.parametrize("source", ["option", "argument", "environment", "default"])
++def test_hex_integer_parameter_sources_independently(runner, source):
++    @click.command()
++    @click.option("--value", type=int, envvar="TEST_HEX_SOURCE", default="0x2a" if source == "default" else None)
++    @click.argument("arg", type=int, required=False)
++    def cli(value, arg):
++        click.echo(f"{value!r} {arg!r}")
++
++    args = {"option": ["--value=0xFF"], "argument": ["0xFF"], "environment": [], "default": []}[source]
++    env = {"TEST_HEX_SOURCE": "0xFF" if source == "environment" else None}
++    expected = {"option": "255 None\n", "argument": "None 255\n", "environment": "255 None\n", "default": "42 None\n"}[source]
++    result = runner.invoke(cli, args, env=env)
++    assert result.exit_code == 0
++    assert result.output == expected
