@@ -322,6 +322,7 @@ def cmd_harbor_check(args, cfg: FactoryConfig) -> int:
 
 def cmd_review(args, cfg: FactoryConfig) -> int:
     """The reviewer panel (review/panel.py) on accepted packages, on a model family other than the generator's."""
+    from .llm.client import ModelError
     from .review.panel import review_package, review_set
 
     load_env_file()
@@ -337,9 +338,20 @@ def cmd_review(args, cfg: FactoryConfig) -> int:
         repo = fresh_copy(base, recipe.commit, cfg.workspace_dir, f"{recipe.name}-review")
     agents = Path(args.agents)
     pkgs = [Path(p) for p in args.packages]
+    failed = 0
     try:
         for pkg in pkgs:
-            record = review_package(client, pkg, repo, agents, budget=budget)
+            # A package that already has a brief is skipped, so a run cut short (a vendor quota, say) can be
+            # finished without paying for the briefs it already wrote. --redo reviews it again.
+            if (pkg / "review" / "panel.json").exists() and not args.redo:
+                print(f"{pkg.name}: already reviewed, skipped (--redo to review again)")
+                continue
+            try:
+                record = review_package(client, pkg, repo, agents, budget=budget)
+            except ModelError as e:
+                failed += 1
+                print(f"{pkg.name}: review failed: {str(e)[:300]}")
+                continue
             verdicts = ", ".join(f"{k.removeprefix('task-')}: {r.get('verdict')}" for k, r in record["reviews"].items())
             print(f"{pkg.name}: {verdicts}")
         if len(pkgs) >= 3 and args.set_out:
@@ -349,7 +361,7 @@ def cmd_review(args, cfg: FactoryConfig) -> int:
         if repo is not None:
             shutil.rmtree(repo, ignore_errors=True)
     print(f"spent so far ${budget.ledger.spent():.4f} of ${cap:.2f}")
-    return 0
+    return 1 if failed else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -438,6 +450,7 @@ def main(argv: list[str] | None = None) -> int:
     rv.add_argument("--ledger", default="ledger/ledger.jsonl")
     rv.add_argument("--agents", default=".claude/agents", help="folder of the persona files")
     rv.add_argument("--set-out", help="also review the set for variation and write the brief here")
+    rv.add_argument("--redo", action="store_true", help="review packages that already have a brief again")
 
     args = p.parse_args(argv)
     cfg = FactoryConfig.load(args.config)

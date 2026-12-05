@@ -118,6 +118,46 @@ class PanelTests(unittest.TestCase):
         self.assertIn("Distinct.", out.read_text())
 
 
+class ReviewCommandTests(unittest.TestCase):
+    """`task-factory review` finishes a run that was cut short without paying for briefs already written."""
+
+    def run_review(self, root: Path, pkgs: list[Path], replies: list, redo: bool = False):
+        import argparse
+        from unittest import mock
+        from task_factory import cli
+        client = ScriptedClient(replies, model="gemini-3.8-flash")
+        args = argparse.Namespace(budget=5.0, ledger=str(root / "l.jsonl"), provider="gemini",
+                                  model="gemini-3.8-flash", recipe=None, agents=str(AGENTS),
+                                  packages=[str(p) for p in pkgs], set_out=str(root / "variation.md"), redo=redo)
+        with mock.patch.object(cli, "get_client", return_value=client):
+            return cli.cmd_review(args, None)
+
+    def set_reply(self, messages) -> Reply:
+        return Reply("", (ToolCall("c", "submit_review", {"verdict": "no concerns", "tasks": [], "too_similar": [],
+                                                           "missing": [], "summary": "Distinct."}),))
+
+    def test_reviewed_packages_are_skipped_and_the_set_still_reviewed(self):
+        root = Path(tempfile.mkdtemp())
+        pkgs = [make_package(root, f"cli-{i}") for i in range(3)]
+        for done in pkgs[:2]:
+            (done / "review").mkdir()
+            (done / "review" / "panel.json").write_text('{"kept": true}')
+        # Four persona calls for the one new package, then one for the set; a sixth call would fail.
+        code = self.run_review(root, pkgs, [review_reply] * 4 + [self.set_reply])
+        self.assertEqual(code, 0)
+        self.assertEqual((pkgs[0] / "review" / "panel.json").read_text(), '{"kept": true}')
+        self.assertTrue((pkgs[2] / "review" / "panel.md").exists())
+        self.assertIn("Distinct.", (root / "variation.md").read_text())
+
+    def test_redo_reviews_a_package_again(self):
+        root = Path(tempfile.mkdtemp())
+        pkgs = [make_package(root, "cli-0")]
+        (pkgs[0] / "review").mkdir()
+        (pkgs[0] / "review" / "panel.json").write_text('{"kept": true}')
+        self.assertEqual(self.run_review(root, pkgs, [review_reply] * 4, redo=True), 0)
+        self.assertNotEqual((pkgs[0] / "review" / "panel.json").read_text(), '{"kept": true}')
+
+
 class GeminiClientTests(unittest.TestCase):
     def test_tool_call_reply_and_cost(self):
         sent = {}

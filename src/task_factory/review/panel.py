@@ -152,7 +152,7 @@ def _one(client: ModelClient, system: str, prompt: str, tool: ToolSpec, *, budge
 
 
 def review_package(client: ModelClient, pkg: Path, repo: Path | None, agents_dir: Path, *, budget,
-                   max_tokens: int = 8000) -> dict:
+                   max_tokens: int = 16000) -> dict:
     reviews = {}
     for name in PERSONAS:
         reviews[name] = _one(client, persona(name, agents_dir), material(name, pkg, repo), SUBMIT_REVIEW,
@@ -191,7 +191,7 @@ def panel_markdown(record: dict) -> str:
 
 
 def review_set(client: ModelClient, pkgs: list[Path], agents_dir: Path, out: Path, *, budget,
-               max_tokens: int = 8000) -> dict:
+               max_tokens: int = 16000) -> dict:
     blocks = []
     for pkg in pkgs:
         solution = _read(pkg / "solution" / "solution.diff")
