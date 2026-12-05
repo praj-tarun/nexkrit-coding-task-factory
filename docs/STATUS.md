@@ -1,14 +1,24 @@
 # Status and next steps
 
-**Updated:** 5 Dec 2026 (decisions 23–28). **Deadline:** 6 Dec 2026 (submission planned for 5 Dec).
+**Updated:** 5 Dec 2026 (decisions 23–30). **Deadline:** 6 Dec 2026.
 
 > **5 Dec in brief.** The organisers' guide requires one of three starter repositories and the Harbor 0.25
 > interface. The submission's tasks therefore come from **pallets/click 8.5.1** (decision 23), exported to Harbor
-> (decision 24). The first click run (5 Dec) accepted 8 of 8 candidates, each with Harbor nop 0.0 and oracle
-> 1.0, at $0.92. All eight change parameter conversion in `types.py`, too alike to count as five distinct tasks,
-> so a second batch of six, steered to other parts of click, is running. The earlier-stack tasks below are kept
-> in `examples/earlier-stacks/` as evidence of portability (decision 28). Sections 2–6 below describe the
-> state on 30 Nov and are kept as history. **Team:** two people, Tarun Prajapati (leader) and Shubham Jain (decision 27).
+> (decision 24).
+>
+> - **First run:** accepted 8 of 8 candidates, but all eight changed parameter conversion in `types.py`.
+> - **Second run:** a batch of six, steered elsewhere, accepted 4 and rejected 2 ($1.08).
+> - **Shipped:** five tasks chosen for spread (decision 29), each with Harbor nop 0.0 and oracle 1.0. The other
+>   seven accepted tasks are in `examples/click-not-shipped/`.
+> - **Spend:** the 14 click candidates cost $2.00 of model calls.
+> - **Reviews:** a reviewer panel on Gemini reviewed all five and the set.
+> - **Fix after review:** the final review found that click's pager tests failed in our environment without
+>   `less`. The environment now installs it, and the five tasks were checked again (decision 30).
+> - **Earlier tasks:** the tasks made before the guide arrived are in `examples/earlier-stacks/` (decision 28).
+>
+> Live figures: [DASHBOARD.md](../DASHBOARD.md) and [GALLERY.md](../GALLERY.md). **Sections 2–6 below describe
+> the state on 30 Nov and are kept as history**; their figures (a $2 cap, eight tasks on four repositories)
+> are out of date. **Team:** two people, Tarun Prajapati (leader) and Shubham Jain (decision 27).
 
 For the numbers and the roadmap at a glance see [DASHBOARD.md](../DASHBOARD.md), which is generated; the
 plan behind it is [roadmap.toml](roadmap.toml). This page is the entry point for the detail: where each part of the planning is written down, what state the project is in,

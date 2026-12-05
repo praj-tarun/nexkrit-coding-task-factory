@@ -1,6 +1,6 @@
 # Coding Task Factory: progress
 
-*Generated 2026-12-05 13:21 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-12-05 13:25 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
@@ -61,7 +61,7 @@ Spend by model: `gpt-6.1-terra` $3.10; `gemini-3.8-flash` $0.72; `gpt-6-luna` $0
 
 ## Roadmap
 
-24 of 28 milestones done.
+25 of 28 milestones done.
 
 | By | Milestone | State | Note |
 |---|---|---|---|
@@ -87,18 +87,16 @@ Spend by model: `gpt-6.1-terra` $3.10; `gemini-3.8-flash` $0.72; `gpt-6-luna` $0
 | 30 Nov | Three rounds of review fixes | ✅ done | 30 Nov: sandbox and git hardening, crash and cleanup handling, one diff reader, dead code removed; a killed baseline run is repeated once |
 | 2 Dec | Win back the django-oscar shipping task: repeat a killed run in the re-check, then re-check it locally | ✅ done | 30 Nov: accepted again; 51 fail-to-pass, 1,803 still passing, 37 of 37 wrong versions caught |
 | 2 Dec | Dashboard and gallery count verdicts, not task folders | ✅ done | 30 Nov |
-| 3 Dec | Code freeze | ⬜ to do |  |
-| 4 Dec | Deck on the official template, and the demo video | ⬜ to do |  |
-| 5 Dec | Clean-clone test, repository made public, submission | ⬜ to do | one day before the deadline |
+| 3 Dec | Code freeze | ✅ done | held loosely: after 3 Dec only the move to click and Harbor, and fixes from the final review on 5 Dec |
+| 4 Dec | Deck on the official template, and the demo video | 🔄 in progress | deck built from the template with the click figures; video to record (script in docs/VIDEO.md) |
+| 5 Dec | Clean-clone test, repository made public, submission | 🔄 in progress | 5 Dec: repository public; a fresh anonymous clone installs, runs and has no broken links. Submission on Hack2skill to do |
 | 5 Dec | Submission repository chosen: pallets/click at 8.5.1, with its recipe | ✅ done |  |
 | 5 Dec | Task packages exported to Harbor 0.25, with a nop and oracle check | ✅ done | packaging/harbor.py; task-factory harbor-check runs after every cloud run |
 | 5 Dec | Five distinct click tasks accepted, each passing Harbor's nop and oracle runs | ✅ done | 5 Dec: two runs, 14 candidates, 12 accepted, 2 rejected; five shipped for spread (decision 29), seven kept in examples/click-not-shipped/ |
 
 ## Waiting on the owner
 
-- **Look over the accepted tasks and say which may ship** (by 27 Nov)
-- **Check the Actions minutes left this month (Settings, Billing); a django-oscar run uses about 30** (by 25 Nov)
-- **Say when the repository may be made public** (by 5 Dec)
+- **Author review: read the five click tasks and say which may ship** (by 5 Dec)
 
 ## Open problems
 

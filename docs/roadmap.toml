@@ -139,18 +139,20 @@ note = "30 Nov"
 [[milestone]]
 due = "3 Dec"
 name = "Code freeze"
-state = "todo"
+state = "done"
+note = "held loosely: after 3 Dec only the move to click and Harbor, and fixes from the final review on 5 Dec"
 
 [[milestone]]
 due = "4 Dec"
 name = "Deck on the official template, and the demo video"
-state = "todo"
+state = "in_progress"
+note = "deck built from the template with the click figures; video to record (script in docs/VIDEO.md)"
 
 [[milestone]]
 due = "5 Dec"
 name = "Clean-clone test, repository made public, submission"
-state = "todo"
-note = "one day before the deadline"
+state = "in_progress"
+note = "5 Dec: repository public; a fresh anonymous clone installs, runs and has no broken links. Submission on Hack2skill to do"
 
 [[owner_item]]
 item = "Policy on hand-fixed tasks: ship only unedited ones, or allow edited ones marked on their cards"
@@ -158,8 +160,8 @@ due = "27 Nov"
 state = "done"
 
 [[owner_item]]
-item = "Look over the accepted tasks and say which may ship"
-due = "27 Nov"
+item = "Author review: read the five click tasks and say which may ship"
+due = "5 Dec"
 state = "open"
 
 [[owner_item]]
@@ -170,7 +172,8 @@ state = "done"
 [[owner_item]]
 item = "Check the Actions minutes left this month (Settings, Billing); a django-oscar run uses about 30"
 due = "25 Nov"
-state = "open"
+state = "done"
+note = "moot once the repository is public: Actions minutes are free for public repositories"
 
 [[owner_item]]
 item = "A key for a second model vendor for the reviewer panel, or drop the panel and state it as a limitation"
@@ -185,7 +188,7 @@ state = "done"
 [[owner_item]]
 item = "Say when the repository may be made public"
 due = "5 Dec"
-state = "open"
+state = "done"
 
 [[problem]]
 text = "On a two-core GitHub runner a django-oscar re-check lost a block of tests inside the whole suite (22 Nov). After the suite was set to one test worker per CPU, the next cloud run on django-oscar passed every whole-suite check (23 Nov). One clean run makes the worker count the likely cause, not a proven one."
