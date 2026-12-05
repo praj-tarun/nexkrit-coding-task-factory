@@ -7,8 +7,8 @@ slide 10.
 
 Open these tabs before recording:
 1. The GitHub repository, branch `main`, showing the README.
-2. Actions → Task factory → the click `generate` run (expanded log).
-3. `output/tasks/<a click task>/instruction.md` on GitHub.
+2. Actions → Task factory → the second click `generate` run, run 13 (expanded log).
+3. `output/tasks/click-opt-in-abbreviated-group-commands/instruction.md` on GitHub (short, clear ticket).
 4. The same task's `CARD.md`.
 5. The same task's `validation/harbor.json`.
 6. `GALLERY.md`.
