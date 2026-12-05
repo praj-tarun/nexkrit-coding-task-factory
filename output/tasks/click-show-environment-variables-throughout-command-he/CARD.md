@@ -119,6 +119,10 @@ Recorded as the roles wrote them; not verified.
 
 - implementer, repair round 1: UNFAIR: The failing test forbids the automatic help option's eligible environment annotation, contrary to the ticket's option-wide rules.
 
+## Reviewer brief
+
+A panel of reviewer agents looked at an earlier state of this task: [review/panel.md](review/panel.md). It predates the wrong-version grid and the strengthened tests.
+
 ## Re-run the evidence
 
 No model key is needed to repeat the three-state check:
