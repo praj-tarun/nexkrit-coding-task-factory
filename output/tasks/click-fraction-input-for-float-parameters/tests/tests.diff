@@ -1,0 +1,176 @@
+diff --git a/tests/test_fraction_input.py b/tests/test_fraction_input.py
+new file mode 100644
+index 0000000..5dc196f
+--- /dev/null
++++ b/tests/test_fraction_input.py
+@@ -0,0 +1,116 @@
++import pytest
++
++import click
++
++
++class StringSubclass(str):
++    pass
++
++
++@pytest.mark.parametrize("number_type", [click.FLOAT, click.FloatRange()])
++@pytest.mark.parametrize(
++    ("value", "expected"),
++    [(" -3/4 ", -0.75), ("+0003/0004", 0.75), ("0/9", 0.0),
++     ("999999999/999999999", 1.0), ("1/999999999", 1 / 999999999),
++     (StringSubclass("\t1/2\n"), 0.5)],
++)
++def test_fraction_syntax_and_nine_digit_operands(number_type, value, expected):
++    result = number_type.convert(value, None, None)
++    assert type(result) is float
++    assert result == expected
++    assert number_type.convert(value=value, param=None, ctx=None) == expected
++
++
++@pytest.mark.parametrize("number_type,name", [(click.FLOAT, "float"), (click.FloatRange(), "float range"), (click.FloatRange(0, 1, clamp=True), "float range")])
++@pytest.mark.parametrize("value", [
++    "/1", "1/", "/", "1/+2", "1/-2", "1/2/3", "1.0/2", "1/2.0",
++    "١/2", "1/２", "1 /2", "1/ 2", "+ 1/2", "1/0", " 1/000 ",
++    "0000000000/1", "1/0000000001", "123456789012345678901234567890/1",
++    "1/123456789012345678901234567890", "prefix1/2", "1/2suffix",
++])
++def test_invalid_fraction_original_value_and_conversion_precedence(number_type, name, value):
++    with pytest.raises(click.BadParameter) as exc_info:
++        number_type.convert(value, None, None)
++    assert exc_info.value.message == f"{value!r} is not a valid {name}."
++    with pytest.raises(click.BadParameter) as exc_info:
++        number_type.convert(value=value, param=None, ctx=None)
++    assert exc_info.value.message == f"{value!r} is not a valid {name}."
++
++
++@pytest.mark.parametrize("value,expected", [("0/1", 0.0), ("1/1", 1.0), ("1/2", 0.5)])
++def test_fraction_range_inclusive_bounds(value, expected):
++    assert click.FloatRange(0.0, 1.0).convert(value, None, None) == expected
++
++
++@pytest.mark.parametrize("number_type,value,expected", [
++    (click.FloatRange(0.0, 1.0), "3/2", "1.5 is not in the range 0.0<=x<=1.0."),
++    (click.FloatRange(0.0, 1.0), "-1/2", "-0.5 is not in the range 0.0<=x<=1.0."),
++    (click.FloatRange(0.0, 1.0, min_open=True), "0/1", "0.0 is not in the range 0.0<x<=1.0."),
++    (click.FloatRange(0.0, 1.0, max_open=True), "1/1", "1.0 is not in the range 0.0<=x<1.0."),
++])
++def test_fraction_range_errors_report_converted_float(number_type, value, expected):
++    with pytest.raises(click.BadParameter) as exc_info:
++        number_type.convert(value, None, None)
++    assert exc_info.value.message == expected
++
++
++def test_fraction_range_open_bounds_accept_interior():
++    assert click.FloatRange(0, 1, min_open=True, max_open=True).convert("1/2", None, None) == 0.5
++
++
++@pytest.mark.parametrize("value,expected", [("-1/2", 0.0), ("3/2", 1.0), ("1/2", 0.5)])
++def test_fraction_range_clamps_converted_value(value, expected):
++    number_type = click.FloatRange(min=0.0, max=1.0, clamp=True)
++    assert number_type.convert(value, None, None) == expected
++
++
++@pytest.mark.parametrize("number_type", [click.FLOAT, click.FloatRange()])
++def test_non_fraction_float_conversion_unchanged(number_type):
++    assert number_type.convert(" 1.25 ", None, None) == 1.25
++    assert number_type.convert(2, None, None) == 2.0
++    with pytest.raises(click.BadParameter) as exc_info:
++        number_type.convert("", None, None)
++    assert exc_info.value.message == f"'' is not a valid {number_type.name}."
++
++
++@pytest.mark.parametrize("number_type", [click.INT, click.IntRange()])
++@pytest.mark.parametrize("value", ["1/2", " 1/1 "])
++def test_integer_types_do_not_accept_fractions(number_type, value):
++    with pytest.raises(click.BadParameter):
++        number_type.convert(value, None, None)
++
++
++@pytest.mark.parametrize("number_type", [float, click.FLOAT, click.FloatRange(0.0, 1.0)])
++@pytest.mark.parametrize("kind", ["option", "argument"])
++@pytest.mark.parametrize("source", ["command_line", "environment"])
++def test_command_parameters_accept_fractions_from_command_line_and_environment(runner, number_type, kind, source):
++    param = (click.option("--ratio", type=number_type, envvar="FRACTION_TEST_RATIO")
++             if kind == "option" else click.argument("ratio", type=number_type, envvar="FRACTION_TEST_RATIO"))
++
++    @click.command()
++    @param
++    def cmd(ratio):
++        click.echo(repr(ratio))
++
++    args = (["--ratio", "3/4"] if kind == "option" else ["3/4"]) if source == "command_line" else []
++    result = runner.invoke(cmd, args, env={"FRACTION_TEST_RATIO": "3/4" if source == "environment" else None})
++    assert result.exit_code == 0
++    assert result.output == "0.75\n"
++
++
++@pytest.mark.parametrize("kind", ["option", "argument"])
++@pytest.mark.parametrize("source", ["command_line", "environment"])
++def test_invalid_command_fraction_has_normal_parameter_error(runner, kind, source):
++    param = (click.option("--ratio", type=click.FloatRange(0, 1, clamp=True), envvar="FRACTION_TEST_RATIO")
++             if kind == "option" else click.argument("ratio", type=click.FloatRange(0, 1, clamp=True), envvar="FRACTION_TEST_RATIO"))
++
++    @click.command()
++    @param
++    def cmd(ratio):
++        click.echo(ratio)
++
++    args = (["--ratio", "1/0"] if kind == "option" else ["1/0"]) if source == "command_line" else []
++    result = runner.invoke(cmd, args, env={"FRACTION_TEST_RATIO": "1/0" if source == "environment" else None})
++    assert result.exit_code == 2
++    assert ("--ratio" if kind == "option" else "RATIO") in result.output
++    assert "'1/0' is not a valid float range." in result.output
+diff --git a/tests/test_fraction_input_regressions.py b/tests/test_fraction_input_regressions.py
+new file mode 100644
+index 0000000..d4376d6
+--- /dev/null
++++ b/tests/test_fraction_input_regressions.py
+@@ -0,0 +1,48 @@
++import pytest
++
++import click
++
++
++@pytest.mark.parametrize("number_type", [click.FLOAT, click.FloatRange()])
++@pytest.mark.parametrize(
++    ("value", "expected"),
++    [
++        ("\u2003-3/4\u2003", -0.75),
++        ("\u00a01/2\u00a0", 0.5),
++        ("-0003/0004", -0.75),
++        ("1234567/23", 1234567 / 23),
++    ],
++)
++def test_fraction_strips_unicode_whitespace_and_converts_operands(number_type, value, expected):
++    assert number_type.convert(value, None, None) == expected
++    assert number_type.convert(value=value, param=None, ctx=None) == expected
++
++
++@pytest.mark.parametrize(
++    ("number_type", "name"),
++    [(click.FLOAT, "float"), (click.FloatRange(), "float range"),
++     (click.FloatRange(0, 1, clamp=True), "float range")],
++)
++@pytest.mark.parametrize(
++    "value",
++    [
++        "12345678901/1",
++        "1/12345678901",
++        "1\t/2",
++        "1/\t2",
++        "1\r/2",
++        "1/\r2",
++        "٣/2",
++        "1/٣",
++        "1/+0002",
++        "-0003/-0004",
++        "\u00a01/0\u00a0",
++    ],
++)
++def test_invalid_fraction_preserves_original_input_and_precedes_range(number_type, name, value):
++    with pytest.raises(click.BadParameter) as exc_info:
++        number_type.convert(value, None, None)
++    assert exc_info.value.message == f"{value!r} is not a valid {name}."
++    with pytest.raises(click.BadParameter) as exc_info:
++        number_type.convert(value=value, param=None, ctx=None)
++    assert exc_info.value.message == f"{value!r} is not a valid {name}."

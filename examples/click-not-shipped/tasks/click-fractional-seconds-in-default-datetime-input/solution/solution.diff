@@ -1,0 +1,50 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..9c04004 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,6 +4,7 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+@@ -532,7 +533,8 @@ class DateTime(ParamType[datetime]):
+     consequently defines the format strings which are allowed.
+ 
+     Parsing is tried using each format, in order, and the first format which
+-    parses successfully is used.
++    parses successfully is used. With the default formats, timestamps with
++    1 to 6 fractional second digits are also accepted.
+ 
+     :param formats: A list or tuple of date format strings, in the order in
+                     which they should be tried. Defaults to
+@@ -545,6 +547,7 @@ class DateTime(ParamType[datetime]):
+     formats: cabc.Sequence[str]
+ 
+     def __init__(self, formats: cabc.Sequence[str] | None = None):
++        self._default_formats = not formats
+         self.formats = formats or [
+             "%Y-%m-%d",
+             "%Y-%m-%dT%H:%M:%S",
+@@ -575,6 +578,19 @@ class DateTime(ParamType[datetime]):
+             if converted is not None:
+                 return converted
+ 
++        if (
++            self._default_formats
++            and isinstance(value, str)
++            and re.fullmatch(
++                r"[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{1,6}",
++                value,
++            )
++        ):
++            converted = self._try_to_convert_date(value, f"%Y-%m-%d{value[10]}%H:%M:%S.%f")
++
++            if converted is not None:
++                return converted
++
+         formats_str = ", ".join(map(repr, self.formats))
+         self.fail(
+             ngettext(

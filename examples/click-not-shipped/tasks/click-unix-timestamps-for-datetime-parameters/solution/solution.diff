@@ -1,0 +1,52 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..6771976 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -9,6 +9,8 @@ import sys
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
++from datetime import timezone
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -532,7 +534,11 @@ class DateTime(ParamType[datetime]):
+     consequently defines the format strings which are allowed.
+ 
+     Parsing is tried using each format, in order, and the first format which
+-    parses successfully is used.
++    parses successfully is used. If no format matches, a string starting with
++    ``@unix:`` followed by 1 to 12 ASCII digits is interpreted as whole Unix
++    seconds in UTC. Values from 0 (the Unix epoch) through 253402300799 (the
++    last whole second of year 9999) are accepted, returning a timezone-aware
++    datetime in UTC. Configured formats take precedence over this syntax.
+ 
+     :param formats: A list or tuple of date format strings, in the order in
+                     which they should be tried. Defaults to
+@@ -575,6 +581,25 @@ class DateTime(ParamType[datetime]):
+             if converted is not None:
+                 return converted
+ 
++        if isinstance(value, str) and value.startswith("@unix:"):
++            digits = value[6:]
++            if (
++                1 <= len(digits) <= 12
++                and all("0" <= digit <= "9" for digit in digits)
++                and int(digits) <= 253402300799
++            ):
++                return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(
++                    seconds=int(digits)
++                )
++            self.fail(
++                _(
++                    "Unix timestamp must be 1 to 12 ASCII digits between 0 and"
++                    " 253402300799."
++                ),
++                param,
++                ctx,
++            )
++
+         formats_str = ", ".join(map(repr, self.formats))
+         self.fail(
+             ngettext(

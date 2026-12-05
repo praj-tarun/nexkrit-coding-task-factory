@@ -1,6 +1,14 @@
 # Status and next steps
 
-**Updated:** 2026-11-30 (owner decisions 21 and 22). **Deadline:** 6 Dec 2026 (6 days; submission planned for 5 Dec, code freeze 3 Dec). **Team:** one person.
+**Updated:** 5 Dec 2026 (decisions 23–28). **Deadline:** 6 Dec 2026 (submission planned for 5 Dec).
+
+> **5 Dec in brief.** The organisers' guide requires one of three starter repositories and the Harbor 0.25
+> interface. The submission's tasks therefore come from **pallets/click 8.5.1** (decision 23), exported to Harbor
+> (decision 24). The first click run (5 Dec) accepted 8 of 8 candidates, each with Harbor nop 0.0 and oracle
+> 1.0, at $0.92. All eight change parameter conversion in `types.py`, too alike to count as five distinct tasks,
+> so a second batch of six, steered to other parts of click, is running. The earlier-stack tasks below are kept
+> in `examples/earlier-stacks/` as evidence of portability (decision 28). Sections 2–6 below describe the
+> state on 30 Nov and are kept as history. **Team:** two people, Tarun Prajapati (leader) and Shubham Jain (decision 27).
 
 For the numbers and the roadmap at a glance see [DASHBOARD.md](../DASHBOARD.md), which is generated; the
 plan behind it is [roadmap.toml](roadmap.toml). This page is the entry point for the detail: where each part of the planning is written down, what state the project is in,
@@ -89,6 +97,10 @@ What django-oscar costs us:
 ## 4. Next steps
 
 ### Needed from the team owner
+
+As of 5 Dec, the open items are: author review of the click tasks, the walkthrough video (script in
+[VIDEO.md](VIDEO.md)), making the repository public, and submitting on Hack2skill. The cap is $5 (decision 25);
+the Gemini key is in place (decision 26); the team leader is Tarun Prajapati. The table below is as of 30 Nov.
 
 | # | Item | When |
 |---|---|---|

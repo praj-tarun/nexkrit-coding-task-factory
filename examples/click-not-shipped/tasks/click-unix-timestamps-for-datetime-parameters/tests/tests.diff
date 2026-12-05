@@ -1,0 +1,249 @@
+diff --git a/tests/test_datetime_unix.py b/tests/test_datetime_unix.py
+new file mode 100644
+index 0000000..650cefb
+--- /dev/null
++++ b/tests/test_datetime_unix.py
+@@ -0,0 +1,148 @@
++import datetime
++
++import click
++import pytest
++
++
++ERROR = "Unix timestamp must be 1 to 12 ASCII digits between 0 and 253402300799."
++UTC = datetime.timezone.utc
++
++
++class Text(str):
++    pass
++
++
++class DateTimeSubclass(datetime.datetime):
++    pass
++
++
++@pytest.mark.parametrize(
++    ("value", "expected"),
++    [
++        ("@unix:0", datetime.datetime(1970, 1, 1, tzinfo=UTC)),
++        (Text("@unix:1"), datetime.datetime(1970, 1, 1, 0, 0, 1, tzinfo=UTC)),
++        ("@unix:000000000001", datetime.datetime(1970, 1, 1, 0, 0, 1, tzinfo=UTC)),
++        ("@unix:86400", datetime.datetime(1970, 1, 2, tzinfo=UTC)),
++        ("@unix:253402300799", datetime.datetime(9999, 12, 31, 23, 59, 59, tzinfo=UTC)),
++    ],
++)
++@pytest.mark.parametrize("keyword", [False, True])
++def test_unix_seconds_are_aware_utc_datetimes(value, expected, keyword):
++    typ = click.DateTime()
++    if keyword:
++        result = typ.convert(value=value, param=None, ctx=None)
++    else:
++        result = typ.convert(value, None, None)
++    assert result == expected
++    assert result.tzinfo is UTC
++
++
++INVALID = [
++    "@unix:", "@unix:-1", "@unix:+1", "@unix:1.0", "@unix: 1",
++    "@unix:1 ", "@unix:1\n", "@unix:١", "@unix:１", "@unix:1a",
++    "@unix:0000000000000", "@unix:" + "0" * 1000,
++    "@unix:253402300800", "@unix:999999999999",
++]
++
++
++@pytest.mark.parametrize("value", INVALID)
++def test_invalid_prefixed_suffix_has_the_single_unix_error(value):
++    with pytest.raises(click.BadParameter) as exc:
++        click.DateTime().convert(value, None, None)
++    assert exc.value.message == ERROR
++
++
++@pytest.mark.parametrize("kind", ["option", "argument"])
++@pytest.mark.parametrize("value", INVALID)
++def test_invalid_unix_option_and_argument_do_not_invoke_callback(runner, kind, value):
++    called = []
++
++    @click.command()
++    def cli(when):
++        called.append(when)
++
++    if kind == "option":
++        cli = click.option("--when", type=click.DateTime())(cli)
++        args = ["--when", value]
++    else:
++        cli = click.argument("when", type=click.DateTime())(cli)
++        args = [value]
++
++    result = runner.invoke(cli, args)
++    assert result.exit_code == 2
++    assert ERROR in result.output
++    assert called == []
++
++
++@pytest.mark.parametrize("kind", ["option", "argument"])
++def test_unix_option_and_argument_deliver_utc_to_callback(runner, kind):
++    received = []
++
++    @click.command()
++    def cli(when):
++        received.append(when)
++
++    if kind == "option":
++        cli = click.option("--when", type=click.DateTime())(cli)
++        args = ["--when", "@unix:1"]
++    else:
++        cli = click.argument("when", type=click.DateTime())(cli)
++        args = ["@unix:1"]
++    result = runner.invoke(cli, args)
++    assert result.exit_code == 0
++    assert received == [datetime.datetime(1970, 1, 1, 0, 0, 1, tzinfo=UTC)]
++    assert received[0].tzinfo is UTC
++
++
++def test_configured_format_wins_even_for_invalid_unix_suffix():
++    typ = click.DateTime(formats=["@unix:%Y-%m-%d"])
++    assert typ.convert("@unix:2020-03-04", None, None) == datetime.datetime(2020, 3, 4)
++    assert typ.convert("@unix:1", None, None) == datetime.datetime(1970, 1, 1, 0, 0, 1, tzinfo=UTC)
++    overlapping = click.DateTime(formats=["@unix:%S"])
++    assert overlapping.convert("@unix:1", None, None) == datetime.datetime(1900, 1, 1, 0, 0, 1)
++
++
++def test_custom_formats_keep_their_order():
++    typ = click.DateTime(formats=["%d/%m/%Y", "%m/%d/%Y"])
++    assert typ.convert("01/02/2020", None, None) == datetime.datetime(2020, 2, 1)
++
++
++@pytest.mark.parametrize("value", ["unix:1", "x@unix:1", "@Unix:1", " @unix:1", "@unix :1", "1", "1700000000"])
++def test_only_exact_prefix_uses_unix_conversion(value):
++    typ = click.DateTime(formats=["%Y-%m-%d"])
++    with pytest.raises(click.BadParameter) as exc:
++        typ.convert(value, None, None)
++    assert exc.value.message == f"{value!r} does not match the format '%Y-%m-%d'."
++
++
++def test_datetime_instances_and_subclasses_are_returned_unchanged():
++    for value in (datetime.datetime(2020, 1, 2), DateTimeSubclass(2020, 1, 2, tzinfo=UTC)):
++        assert click.DateTime().convert(value, None, None) is value
++
++
++@pytest.mark.parametrize("value", [b"@unix:1", bytearray(b"@unix:1"), 1])
++def test_non_strings_are_not_interpreted_as_unix_timestamps(value):
++    with pytest.raises((TypeError, click.BadParameter)):
++        click.DateTime().convert(value, None, None)
++
++
++def test_help_metavars_and_info_dict_remain_unchanged(runner):
++    typ = click.DateTime(formats=["%Y-%m-%d"])
++
++    @click.command()
++    @click.option("--when", type=typ)
++    @click.argument("other", type=typ)
++    def cli(when, other):
++        pass
++
++    result = runner.invoke(cli, ["--help"])
++    assert result.exit_code == 0
++    assert "--when [%Y-%m-%d]" in result.output
++    assert "[%Y-%m-%d]" in result.output.splitlines()[0]
++    assert typ.to_info_dict() == {"param_type": "DateTime", "name": "datetime", "formats": ["%Y-%m-%d"]}
++
++
++def test_public_datetime_documentation_describes_unix_syntax_and_utc():
++    doc = click.DateTime.__doc__.lower()
++    assert "@unix:" in doc
++    assert "utc" in doc
+diff --git a/tests/test_datetime_unix_additional.py b/tests/test_datetime_unix_additional.py
+new file mode 100644
+index 0000000..5633ca8
+--- /dev/null
++++ b/tests/test_datetime_unix_additional.py
+@@ -0,0 +1,89 @@
++import datetime
++import re
++
++import click
++import pytest
++
++
++ERROR = "Unix timestamp must be 1 to 12 ASCII digits between 0 and 253402300799."
++
++
++@pytest.mark.parametrize(
++    "value",
++    [
++        "@unix:" + "0" * 14,
++        "@unix:+2",
++        "@unix:-0",
++        "@unix:1\t",
++        "@unix:۱۲",
++        "@unix:1.00",
++        "@unix:1_0",
++    ],
++)
++def test_unix_suffix_rejects_non_digits_and_more_than_twelve_digits(value):
++    with pytest.raises(click.BadParameter) as exc:
++        click.DateTime().convert(value, None, None)
++    assert exc.value.message == ERROR
++
++
++@pytest.mark.parametrize("kind", ["option", "argument"])
++@pytest.mark.parametrize(
++    "value", ["@unix:" + "0" * 14, "@unix:+2", "@unix:-0", "@unix:1\t", "@unix:۱۲", "@unix:1.00", "@unix:1_0"]
++)
++def test_invalid_unix_suffix_in_either_parameter_does_not_invoke_callback(runner, kind, value):
++    called = []
++
++    @click.command()
++    def cli(when):
++        called.append(when)
++
++    if kind == "option":
++        cli = click.option("--when", type=click.DateTime())(cli)
++        args = ["--when", value]
++    else:
++        cli = click.argument("when", type=click.DateTime())(cli)
++        args = [value]
++
++    result = runner.invoke(cli, args)
++    assert result.exit_code == 2
++    assert ERROR in result.output
++    assert called == []
++
++
++def test_uppercase_unix_prefix_remains_a_format_mismatch():
++    with pytest.raises(click.BadParameter) as exc:
++        click.DateTime(formats=["%Y-%m-%d"]).convert("@UNIX:1", None, None)
++    assert exc.value.message == "'@UNIX:1' does not match the format '%Y-%m-%d'."
++
++
++@pytest.mark.parametrize("keyword", [False, True])
++def test_forty_two_unix_seconds_are_forty_two_seconds_after_epoch(keyword):
++    typ = click.DateTime()
++    if keyword:
++        result = typ.convert(value="@unix:42", param=None, ctx=None)
++    else:
++        result = typ.convert("@unix:42", None, None)
++    assert result == datetime.datetime(1970, 1, 1, 0, 0, 42, tzinfo=datetime.timezone.utc)
++    assert result.tzinfo is datetime.timezone.utc
++
++
++def test_public_documentation_describes_unix_boundaries_and_suffix_length():
++    doc = click.DateTime.__doc__.lower()
++    # Numeric tokens are checked independently of prose, punctuation, and markup.
++    numbers = set(re.findall(r"(?<!\d)\d+(?!\d)", doc.replace(",", "")))
++    assert "0" in numbers
++    assert "1" in numbers or "one" in doc
++    assert "12" in numbers or "twelve" in doc
++    assert "253402300799" in numbers
++    assert "9999" in numbers
++
++
++def test_public_documentation_describes_configured_format_precedence():
++    doc = click.DateTime.__doc__.lower()
++    paragraphs = re.split(r"\n\s*\n", doc)
++    assert any(
++        "@unix:" in paragraph
++        and "format" in paragraph
++        and any(word in paragraph for word in ("first", "before", "precedence", "priority", "prior", "after", "instead", "wins"))
++        for paragraph in paragraphs
++    )

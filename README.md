@@ -3,17 +3,26 @@
 Innodata AI Hackathon, **Track 1**. A reusable pipeline that turns a real software repository into
 **validated, testable coding tasks** for evaluating AI coding systems.
 
+> **Judges, start here:** [SUBMISSION.md](SUBMISSION.md), the technical explanation. The sample tasks are
+> `output/tasks/click-*/`: Harbor 0.25 packages on **pallets/click 8.5.1** (`57292a92a56908efe3fd1e5bfaaea4a658181aa8`).
+> To check one, run `harbor run -p output/tasks/<id> -a oracle` (reward 1.0) and `-a nop` (reward 0.0).
+>
 > **Progress at a glance:** [DASHBOARD.md](DASHBOARD.md) · **every task with its evidence card:** [GALLERY.md](GALLERY.md). Both are rebuilt after every factory run.
-> **Start here:** [status and next steps](docs/STATUS.md) · [decisions](docs/DECISIONS.md) · [deck plan](docs/DECK.md)
+> **Detail:** [status and next steps](docs/STATUS.md) · [decisions](docs/DECISIONS.md) · [deck plan](docs/DECK.md)
 > Hackathon brief, dates and judging criteria: [docs/HACKATHON.md](docs/HACKATHON.md)
 > Architecture & roadmap: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 > SWE-bench research & how we reference it: [docs/SWE_BENCH.md](docs/SWE_BENCH.md) · Related work / task formats: [docs/RELATED_WORK.md](docs/RELATED_WORK.md)
 > Research: [state of the art](docs/research/SOTA.md) · [build options and plan](docs/research/IDEAS.md) · [reviewer critique](docs/research/REVIEW.md) · [fact check](docs/research/VERIFIED.md) · [judge scoring](docs/research/JUDGE.md)
 
-**Status (21 Nov 2026):** the pipeline generates and checks tasks end to end on three stacks: django-oscar
-(Python), Spring PetClinic (Java) and Express (JavaScript). A candidate is accepted only if the three-state check
-holds and its tests catch at least 80% of deliberately wrong versions of the reference. Results, open gaps and
-what is still missing: [docs/STATUS.md](docs/STATUS.md).
+**Status (5 Dec 2026):** the submission's tasks come from **pallets/click**, one of the three starter
+repositories the organisers allow. They are exported in the Harbor 0.25 format and checked with Harbor's nop and
+oracle agents. A candidate is accepted only if:
+- the three-state check holds, per test;
+- its tests catch at least 80% of deliberately wrong versions of the reference.
+
+The same pipeline produced eight tasks earlier on django-oscar (Python), Spring PetClinic (Java), Express
+(JavaScript) and the Flask tutorial app. They are kept as evidence that it is not fitted to one stack. Results,
+open gaps and what is still missing: [docs/STATUS.md](docs/STATUS.md).
 
 ## Pipeline
 
@@ -55,20 +64,27 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
 # Build a repository's environment image and record its baseline (needs docker; network for this step only)
-task-factory env recipes/flaskr.toml
+task-factory env recipes/click.toml
 
-# Check a task package in containers, graded per test
-task-factory validate examples/handwritten/flaskr-post-search --recipe recipes/flaskr.toml
+# Check task packages in containers, graded per test (no model key); writes the Harbor files too
+task-factory validate output/tasks/click-* --recipe recipes/click.toml
+
+# The organisers' check: Harbor's nop agent must score 0.0 and its oracle agent 1.0
+pip install "harbor==0.25.*"
+task-factory harbor-check output/tasks/click-*        # or: harbor run -p output/tasks/<id> -a oracle -k 1 -o out --no-delete -y
 
 # Generate candidates and check each one (needs a model key and a spending cap, see below)
-task-factory generate --recipe recipes/flaskr.toml --model gpt-6.1-terra -n 3
+task-factory generate --recipe recipes/click.toml --model gpt-6.1-terra -n 8
 
 # Run the wrong-version grid on a package that already exists, and strengthen its tests
-task-factory harden output/tasks/<id> --recipe recipes/<name>.toml --model gpt-6.1-terra
+task-factory harden output/tasks/<id> --recipe recipes/click.toml --model gpt-6.1-terra
+
+# Reviewer panel on a second model family (needs GEMINI_API_KEY); advisory briefs in review/
+task-factory review output/tasks/click-* --recipe recipes/click.toml --set-out output/review/click-variation.md
 ```
 
-Repositories with a recipe: django-oscar (Python, pytest), Spring PetClinic (Java, Maven), Express (JavaScript,
-mocha) and the Flask tutorial app. A new repository needs one recipe file: image, set-up command, test
+Repositories with a recipe: **click** (Python, pytest; the submission), django-oscar (Python, pytest), Spring
+PetClinic (Java, Maven), Express (JavaScript, mocha) and the Flask tutorial app. A new repository needs one recipe file: image, set-up command, test
 commands, where the tests live.
 
 Generation reads two values from a local `.env` file, which is never committed (see `.env.example`): the
@@ -108,8 +124,11 @@ Long runs do not need a developer machine. In the repository's **Actions** tab c
 builds the environment, generates and checks, and commits `output/` and the ledger back; transcripts are kept
 as a downloadable artifact for 14 days. It needs one repository secret, `OPENAI_API_KEY`. A third command,
 `validate`, checks existing tasks again under the current checker; it makes no model call and needs no key.
-A fourth, `demo`, records one candidate for `task-factory demo --replay` and commits the recording. Pull before working
-locally afterwards. A second workflow, **CI**, runs the factory's own tests on every push.
+A fourth, `demo`, records one candidate for `task-factory demo --replay` and commits the recording. `harbor`
+re-checks packages and writes their Harbor files. `review` runs the reviewer panel on Gemini and needs a second
+secret, `GEMINI_API_KEY`. After every command except `demo` and `review`, the run also checks each package of that
+repository with Harbor itself: nop must give 0.0 and oracle 1.0. The rewards go into `validation/harbor.json`.
+Pull before working locally afterwards. A second workflow, **CI**, runs the factory's own tests on every push.
 
 Run the factory's own tests. The container tests are skipped when docker or the `flaskr` image is missing.
 
@@ -121,7 +140,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 
 ```
 src/task_factory/
-├── cli.py                 # analyze | env | validate | generate | harden | demo | dashboard
+├── cli.py                 # analyze | env | validate | generate | harden | harbor | harbor-check | review | demo | dashboard
 ├── config.py              # TOML config loader, .env reader
 ├── models.py              # RepoProfile, TaskSpec, TaskPackage, ValidationReport
 ├── ledger.py              # cost and time log, and the spending cap
@@ -133,7 +152,8 @@ src/task_factory/
 ├── llm/                   # one model interface for every role, a scripted stand-in, OpenAI adapter, prices
 ├── agents/                # agent loop and the file/search/test tools a role may use
 ├── generation/            # the pipeline: proposer, implementer, test writer, repair rounds, grid roles, funnel
-└── packaging/             # write/read task packages
+├── review/                # reviewer panel on a second model family (Gemini), advisory
+└── packaging/             # write/read task packages; harbor.py: Harbor 0.25 export
 recipes/                   # one TOML file per target repository
 examples/handwritten/      # hand-written task used to exercise the checker
 .github/workflows/         # CI (own tests) and the one-click factory run

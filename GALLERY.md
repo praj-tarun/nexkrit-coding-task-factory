@@ -6,38 +6,36 @@
 
 | Task | Repository | What it asks for | Reference | New tests | Wrong versions caught | Requirements covered | Cost |
 |---|---|---|---|---|---|---|---|
-| [Accept labelled voucher codes](output/tasks/django-oscar-accept-labelled-voucher-codes/CARD.md) | django-oscar | Shoppers sometimes copy a voucher together with its “Voucher:” label from a promotion. | 1 file(s), +15 −7 | 21 | 22 of 23 | 5 of 6 | $0.13 |
-| [Preferred default shipping methods](output/tasks/django-oscar-preferred-default-shipping-methods/CARD.md) | django-oscar | A storefront integrating Oscar needs to nominate preferred shipping methods for a basket estimate while still falling back safely when a pr… | 1 file(s), +20 −2 | 64 | 37 of 37 | 7 of 8 | $0.16 |
-| [Minimal responses for write requests](output/tasks/express-minimal-responses-for-write-requests/CARD.md) | express | API clients sometimes need only confirmation that a write succeeded, not the representation returned by the route. | 1 file(s), +21 −0 | 65 | 34 of 34 | 7 of 7 | $0.11 |
-| [Opt-in JSON hijacking prefix](output/tasks/express-opt-in-json-hijacking-prefix/CARD.md) | express | Application developers serving sensitive JSON need an opt-in way to make responses unsuitable for direct execution as JavaScript while keep… | 1 file(s), +4 −0 | 23 | 23 of 23 | 6 of 7 | $0.12 |
-| [Strict JSONP callback names](output/tasks/express-strict-jsonp-callback-names/CARD.md) | express | Applications using JSONP need a way to avoid silently rewriting malformed callback names into different JavaScript expressions. | 1 file(s), +6 −0 | 21 | 22 of 23 | 5 of 6 | $0.13 |
-| [Post body character limit](output/tasks/flaskr-post-body-character-limit/CARD.md) | flaskr | Authors need a clear, consistent size limit for post bodies so unusually large submissions cannot overwhelm the blog page. | 1 file(s), +6 −2 | 25 | 32 of 32 | 6 of 7 | $0.06 |
-| [Keep control characters out of pet names](output/tasks/spring-petclinic-keep-control-characters-out-of-pet-names/CARD.md) | spring-petclinic | Clinic staff need pet names to display consistently on forms and owner records. | 1 file(s), +3 −0 | 234 | 24 of 24 | 6 of 6 | $0.12 |
-| [Prevent duplicate visit bookings](output/tasks/spring-petclinic-prevent-duplicate-visit-bookings/CARD.md) | spring-petclinic | Owners need to avoid accidentally booking the same pet twice on the same day, so the visit form should warn them before saving a conflictin… | 1 file(s), +8 −0 | 36 | 25 of 25 | 5 of 5 | $0.15 |
+| [Fraction input for float parameters](output/tasks/click-fraction-input-for-float-parameters/CARD.md) | click | Command users often think of ratios as fractions, but currently must calculate a decimal before passing one to a float option or argument. | 1 file(s), +24 −0 | 149 | 30 of 30 | 6 of 6 | $0.12 |
+| [Inline help for confirmation prompts](output/tasks/click-inline-help-for-confirmation-prompts/CARD.md) | click | People answering a confirmation may not know which answers are accepted or what Enter will do. | 1 file(s), +17 −1 | 42 | 25 of 25 | 5 of 6 | $0.11 |
+| [Limit failed option prompt attempts](output/tasks/click-limit-failed-option-prompt-attempts/CARD.md) | click | CLI authors need to limit repeated invalid interactive answers so that a command can stop rather than prompt indefinitely, while retaining… | 2 file(s), +49 −1 | 78 | 42 of 42 | 6 of 7 | $0.25 |
+| [Opt-in abbreviated group commands](output/tasks/click-opt-in-abbreviated-group-commands/CARD.md) | click | CLI authors need to let users shorten long subcommand names without silently running the wrong command. | 1 file(s), +25 −0 | 31 | 41 of 42 | 6 of 8 | $0.20 |
+| [Show environment variables throughout command help](output/tasks/click-show-environment-variables-throughout-command-he/CARD.md) | click | CLI authors with many options need a way to expose their environment variable names consistently in help without configuring every option s… | 1 file(s), +18 −5 | 41 | 27 of 27 | 7 of 7 | $0.22 |
 
 ## Funnel
 
-11 candidates generated, **8 accepted** (73%).
+7 candidates generated, **5 accepted** (71%).
 
 | Stopped at | Candidates |
 |---|---|
-| three-state check | 3 |
-| accepted | 8 |
+| three-state check | 1 |
+| wrong-version grid | 1 |
+| accepted | 5 |
 
 | Repository | Candidates | Accepted |
 |---|---|---|
-| django-oscar | 3 | 2 |
-| express | 3 | 3 |
-| flaskr | 3 | 1 |
-| spring-petclinic | 2 | 2 |
+| click | 7 | 5 |
+| django-oscar | 0 | 0 |
+| express | 0 | 0 |
+| flaskr | 0 | 0 |
+| spring-petclinic | 0 | 0 |
 
-- All model spend so far, smoke tests, rejected candidates and re-checks included: **$1.14**, or **$0.14 per accepted task**.
+- All model spend so far, smoke tests, rejected candidates and re-checks included: **$3.88**, or **$0.78 per accepted task**.
 - Median time to generate and check one candidate: 5 minutes (range 2 to 22); a re-check with the grid adds more.
 
 ## Rejected candidates
 
 | Candidate | Repository | Stopped at | Why |
 |---|---|---|---|
-| [Stable search ordering](output/rejected/django-oscar-stable-search-ordering/) | django-oscar | three-state check | no new test fails without the feature; 2 new test(s) do not pass with the reference solution (repair rounds changed nothing) |
-| [Add a personal post archive](output/rejected/flaskr-add-a-personal-post-archive/) | flaskr | three-state check | 1 existing test(s) stop passing (repair rounds changed nothing) |
-| [Sort posts by date or title](output/rejected/flaskr-sort-posts-by-date-or-title/) | flaskr | three-state check | 11 new test(s) do not pass with the reference solution (the repair round changed nothing) |
+| [Separate deprecated commands in group help](output/rejected/click-separate-deprecated-commands-in-group-help/) | click | wrong-version grid | the tests let 12 of 35 wrong versions through (caught rate 0.657, required 0.8; targeted versions: 0.0) |
+| [Skip inherited environment values](output/rejected/click-skip-inherited-environment-values/) | click | three-state check | 1 new test(s) are skipped with the reference solution, so they check nothing |

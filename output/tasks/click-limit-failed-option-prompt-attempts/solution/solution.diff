@@ -1,0 +1,123 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..9ea53c3 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -37,6 +37,7 @@ from .globals import pop_context
+ from .globals import push_context
+ from .parser import _OptionParser
+ from .parser import _split_opt
++from .termui import _prompt
+ from .termui import confirm
+ from .termui import prompt
+ from .termui import style
+@@ -2888,6 +2889,10 @@ class Parameter(ABC):
+         return self.type.shell_complete(ctx, self, incomplete)
+ 
+ 
++def _is_positive_int(value: object) -> bool:
++    return type(value) is int and value > 0
++
++
+ class Option(Parameter):
+     """Options are usually optional values on the command line and
+     have some extra features that arguments don't have.
+@@ -2908,6 +2913,8 @@ class Option(Parameter):
+         user will be prompted for input. If set to ``True`` the prompt
+         will be the option name capitalized. A deprecated option cannot be
+         prompted.
++    :param prompt_max_failures: Maximum failed prompt answers before aborting.
++        The default, ``None``, allows unlimited attempts.
+     :param confirmation_prompt: Prompt a second time to confirm the
+         value if it was prompted for. Can be set to a string instead of
+         ``True`` to customize the message.
+@@ -2999,8 +3006,12 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        prompt_max_failures: int | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        if prompt_max_failures is not None and not _is_positive_int(prompt_max_failures):
++            raise ValueError("prompt_max_failures must be a positive integer or None")
++
+         super().__init__(
+             param_decls,
+             type=type,
+@@ -3036,6 +3047,9 @@ class Option(Parameter):
+         # Phase 3: type inference. Override the type set by :meth:`Parameter.__init__`
+         # when this option is a flag or a count.
+         self.type = self._pick_type(type, flag_value, count, self.is_flag)
++        if prompt_max_failures is not None and (self.prompt is None or self.is_bool_flag):
++            raise ValueError("prompt_max_failures requires a non-boolean option prompt")
++        self.prompt_max_failures = prompt_max_failures
+ 
+         # Phase 4: store the raw ``flag_value`` and ``count`` settings.
+         # ``self.flag_value`` and ``self.default`` deliberately keep the :data:`UNSET`
+@@ -3539,7 +3553,12 @@ class Option(Parameter):
+         if self.show_default is not None:
+             prompt_kwargs["show_default"] = self.show_default
+ 
+-        return prompt(
++        prompt_func = prompt
++        if self.prompt_max_failures is not None:
++            prompt_func = _prompt
++            prompt_kwargs["max_failures"] = self.prompt_max_failures
++
++        return prompt_func(
+             self.prompt,
+             # Use ``None`` to inform the prompt() function to reiterate until a valid
+             # value is provided by the user if we have no default.
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..a7f4971 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -232,6 +232,33 @@ def prompt(
+ 
+     """
+ 
++    return _prompt(
++        text, default, hide_input, confirmation_prompt, type, value_proc,
++        prompt_suffix, show_default, err, show_choices,
++    )
++
++
++def _prompt(
++    text: str,
++    default: V | str | None = None,
++    hide_input: bool = False,
++    confirmation_prompt: bool | str = False,
++    type: ParamType[V, str] | type[V] | None = None,
++    value_proc: t.Callable[[str], V] | None = None,
++    prompt_suffix: str = ": ",
++    show_default: bool | str = True,
++    err: bool = False,
++    show_choices: bool = True,
++    max_failures: int | None = None,
++) -> V:
++    failures = 0
++
++    def failed() -> None:
++        nonlocal failures
++        failures += 1
++        if max_failures is not None and failures >= max_failures:
++            raise Abort()
++
+     def prompt_func(text: str) -> str:
+         f = hidden_prompt_func if hide_input else visible_prompt_func
+         try:
+@@ -273,6 +300,7 @@ def prompt(
+         except UsageError as e:
+             message = _mask_hidden_input(e.message, value) if hide_input else e.message
+             echo(_("Error: {message}").format(message=message), err=err)
++            failed()
+             continue
+         if not confirmation_prompt:
+             return result
+@@ -284,6 +312,7 @@ def prompt(
+         if value == value2:
+             return result
+         echo(_("Error: The two entered values do not match."), err=err)
++        failed()
+ 
+ 
+ def confirm(

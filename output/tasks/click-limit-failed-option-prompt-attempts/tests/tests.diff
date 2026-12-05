@@ -1,0 +1,337 @@
+diff --git a/tests/test_prompt_failure_additional.py b/tests/test_prompt_failure_additional.py
+new file mode 100644
+index 0000000..74e640b
+--- /dev/null
++++ b/tests/test_prompt_failure_additional.py
+@@ -0,0 +1,87 @@
++import click
++import pytest
++
++
++class IntegerSubclass(int):
++    pass
++
++
++@pytest.mark.parametrize("limit", [2.0, IntegerSubclass(2), -2])
++@pytest.mark.parametrize("config", [{"prompt": True}, {}, {"prompt": True, "is_flag": True}])
++def test_invalid_limits_precede_configuration_errors(limit, config):
++    with pytest.raises(ValueError) as exc:
++        click.Option(["--value"], prompt_max_failures=limit, **config)
++    assert str(exc.value) == "prompt_max_failures must be a positive integer or None"
++
++
++def test_large_positive_builtin_integer_is_a_valid_limit():
++    click.Option(["--value"], prompt=True, prompt_max_failures=1000)
++
++
++def test_limited_prompt_preserves_stdout_and_default_display(runner):
++    def make_command(**kwargs):
++        @click.command()
++        @click.option("--value", prompt=True, type=int, default=4, **kwargs)
++        def cli(value):
++            return value
++        return cli
++
++    baseline = runner.invoke(make_command(), input="bad\n\n", standalone_mode=False)
++    limited = runner.invoke(make_command(prompt_max_failures=2), input="bad\n\n", standalone_mode=False)
++    assert baseline.exception is None
++    assert limited.exception is None
++    assert limited.return_value == baseline.return_value == 4
++    assert "[4]" in baseline.stdout
++    assert "Error:" in baseline.stdout
++    assert limited.stdout == baseline.stdout
++    assert limited.stderr == baseline.stderr
++
++
++@pytest.mark.parametrize("limit,confirmation", [(100, False), (98, False), (99, True)])
++def test_each_failure_counts_through_large_inclusive_limit(runner, limit, confirmation):
++    called = []
++
++    @click.command()
++    @click.option("--value", prompt=True, type=int, confirmation_prompt=confirmation, prompt_max_failures=limit)
++    def cli(value):
++        called.append(value)
++
++    failure = "1\n2\n" if confirmation else "bad\n"
++    success = "3\n3\n" if confirmation else "3\n"
++    result = runner.invoke(cli, input=failure * limit + success)
++    assert result.exit_code == 1
++    assert result.stdout.count("Error:") == limit
++    assert "Aborted!" in result.output
++    assert result.output.rfind("Error:") < result.output.index("Aborted!")
++    assert called == []
++
++
++@pytest.mark.parametrize("answer,confirmation", [("hello", "HELLO"), ("secret", "secret  ")])
++def test_confirmation_requires_exact_case_and_surrounding_spaces(runner, answer, confirmation):
++    called = []
++
++    @click.command()
++    @click.option("--value", prompt=True, confirmation_prompt=True, prompt_max_failures=1)
++    def cli(value):
++        called.append(value)
++
++    result = runner.invoke(cli, input=f"{answer}\n{confirmation}\n{answer}\n{answer}\n")
++    assert result.exit_code == 1
++    assert "Error:" in result.output
++    assert "Aborted!" in result.output
++    assert called == []
++
++
++def test_tab_answer_is_converted_not_treated_as_empty(runner):
++    called = []
++
++    @click.command()
++    @click.option("--value", prompt=True, type=int, prompt_max_failures=1)
++    def cli(value):
++        called.append(value)
++
++    result = runner.invoke(cli, input="\t\n3\n")
++    assert result.exit_code == 1
++    assert "Error:" in result.output
++    assert "Aborted!" in result.output
++    assert called == []
+diff --git a/tests/test_prompt_failure_entry.py b/tests/test_prompt_failure_entry.py
+new file mode 100644
+index 0000000..52b0540
+--- /dev/null
++++ b/tests/test_prompt_failure_entry.py
+@@ -0,0 +1,14 @@
++import click
++import pytest
++
++
++@pytest.mark.parametrize("answers,expected", [("bad\n3\n", 3), ("4\n", 4)])
++def test_prompt_limit_accepts_success_within_budget(runner, answers, expected):
++    @click.command()
++    def outer():
++        option = click.Option(["--value"], prompt=True, type=int, prompt_max_failures=2)
++        return option.prompt_for_value(click.get_current_context())
++
++    result = runner.invoke(outer, input=answers, standalone_mode=False)
++    assert result.exception is None
++    assert result.return_value == expected
+diff --git a/tests/test_prompt_failure_limit.py b/tests/test_prompt_failure_limit.py
+new file mode 100644
+index 0000000..c09a3d7
+--- /dev/null
++++ b/tests/test_prompt_failure_limit.py
+@@ -0,0 +1,218 @@
++from decimal import Decimal
++
++import click
++import pytest
++
++
++class IntSubclass(int):
++    pass
++
++
++@pytest.mark.parametrize("limit", [0, -1, -100, True, False, IntSubclass(1), 1.0, Decimal(1), "1", " 1 "])
++@pytest.mark.parametrize("config", [{"prompt": True}, {}, {"prompt": True, "is_flag": True}])
++def test_invalid_limit_precedes_configuration_error(limit, config):
++    with pytest.raises(ValueError) as exc:
++        click.Option(["--value"], prompt_max_failures=limit, **config)
++    assert str(exc.value) == "prompt_max_failures must be a positive integer or None"
++
++
++@pytest.mark.parametrize("config", [{}, {"prompt": False}, {"prompt": True, "is_flag": True}])
++def test_limit_requires_non_boolean_option_prompt(config):
++    with pytest.raises(ValueError) as exc:
++        click.Option(["--value"], prompt_max_failures=1, **config)
++    assert str(exc.value) == "prompt_max_failures requires a non-boolean option prompt"
++
++
++@pytest.mark.parametrize("limit", [None, 1, 2, 10**100])
++def test_valid_limits_construct(limit):
++    click.Option(["--value"], prompt=True, prompt_max_failures=limit)
++
++
++def test_default_none_leaves_retry_behavior_unchanged(runner):
++    @click.command()
++    @click.option("--value", prompt=True, type=int)
++    def cli(value):
++        return value
++
++    result = runner.invoke(cli, input="bad\nstill bad\n3\n", standalone_mode=False)
++    assert result.exception is None
++    assert result.return_value == 3
++    assert result.output.count("Error:") == 2
++
++
++@pytest.mark.parametrize("limit,answers", [(1, "bad\n9\n"), (2, "bad\nworse\n9\n")])
++def test_limit_aborts_on_inclusive_boundary_after_error(runner, limit, answers):
++    called = []
++
++    @click.command()
++    @click.option("--value", prompt=True, type=int, prompt_max_failures=limit)
++    def cli(value):
++        called.append(value)
++
++    result = runner.invoke(cli, input=answers)
++    assert result.exit_code == 1
++    assert result.output.count("Error:") == limit
++    assert result.output.index("Error:") < result.output.index("Aborted!")
++    assert "9" not in result.output
++    assert called == []
++
++
++def test_success_before_limit_returns_processed_value(runner):
++    @click.command()
++    @click.option("--value", prompt=True, type=int, prompt_max_failures=2)
++    def cli(value):
++        return value
++
++    result = runner.invoke(cli, input="bad\n42\n", standalone_mode=False)
++    assert result.exception is None
++    assert result.return_value == 42
++    assert result.output.count("Error:") == 1
++
++
++def test_validation_and_confirmation_failures_share_budget(runner):
++    called = []
++
++    @click.command()
++    @click.option("--value", prompt=True, type=int, confirmation_prompt=True, prompt_max_failures=2)
++    def cli(value):
++        called.append(value)
++
++    result = runner.invoke(cli, input="bad\n4\n5\n6\n6\n")
++    assert result.exit_code == 1
++    assert result.output.count("Error:") == 2
++    assert result.output.index("Error:") < result.output.index("Aborted!")
++    assert called == []
++
++
++def test_invalid_default_selected_by_empty_answer_counts(runner):
++    @click.command()
++    @click.option("--value", prompt=True, type=int, default="bad", prompt_max_failures=1)
++    def cli(value):
++        pytest.fail("callback must not run")
++
++    result = runner.invoke(cli, input="\n7\n")
++    assert result.exit_code == 1
++    assert "Error:" in result.output
++    assert "Aborted!" in result.output
++    assert result.output.index("Error:") < result.output.index("Aborted!")
++
++
++def test_callback_usage_error_counts_as_failure(runner):
++    def validate(ctx, param, value):
++        if value == 1:
++            raise click.BadParameter("rejected")
++        return value
++
++    @click.command()
++    @click.option("--value", prompt=True, type=int, callback=validate, prompt_max_failures=1)
++    def cli(value):
++        pytest.fail("callback must not run")
++
++    result = runner.invoke(cli, input="1\n2\n")
++    assert result.exit_code == 1
++    assert "rejected" in result.output
++    assert result.output.index("rejected") < result.output.index("Aborted!")
++
++
++@pytest.mark.parametrize("answers", ["abc\nAbc\n", "abc\n abc\n", "abc\nabc \n", "abc\nabcd\n"])
++def test_confirmation_compares_exact_original_answers(runner, answers):
++    called = []
++
++    @click.command()
++    @click.option("--value", prompt=True, confirmation_prompt=True, prompt_max_failures=1)
++    def cli(value):
++        called.append(value)
++
++    result = runner.invoke(cli, input=answers + "abc\nabc\n")
++    assert result.exit_code == 1
++    assert "Error:" in result.output
++    assert "Aborted!" in result.output
++    assert called == []
++
++
++def test_confirmed_success_after_failure_and_empty_inputs(runner):
++    @click.command()
++    @click.option("--value", prompt=True, confirmation_prompt=True, prompt_max_failures=2)
++    def cli(value):
++        return value
++
++    result = runner.invoke(cli, input="\nabc\nwrong\n\n  \n\n  \n", standalone_mode=False)
++    assert result.exception is None
++    assert result.return_value == "  "
++    assert result.output.count("Error:") == 1
++
++
++def test_empty_default_and_empty_confirmation_succeed(runner):
++    @click.command()
++    @click.option("--value", prompt=True, default="", confirmation_prompt=True, prompt_max_failures=1)
++    def cli(value):
++        return value
++
++    result = runner.invoke(cli, input="\n\n", standalone_mode=False)
++    assert result.exception is None
++    assert result.return_value == ""
++
++
++@pytest.mark.parametrize("keyword", [False, True])
++def test_prompt_for_value_independent_budgets_and_call_styles(runner, keyword):
++    option = click.Option(["--value"], prompt=True, type=int, prompt_max_failures=2)
++
++    @click.command()
++    @click.pass_context
++    def cli(ctx):
++        def ask():
++            if keyword:
++                return option.prompt_for_value(ctx=ctx)
++            return option.prompt_for_value(ctx)
++        return ask(), ask()
++
++    result = runner.invoke(cli, input="bad\n1\nbad\n2\n", standalone_mode=False)
++    assert result.exception is None
++    assert result.return_value == (1, 2)
++    assert result.output.count("Error:") == 2
++
++
++@pytest.mark.parametrize("keyword", [False, True])
++def test_prompt_for_value_raises_abort_on_exhaustion(runner, keyword):
++    option = click.Option(["--value"], prompt=True, type=int, prompt_max_failures=1)
++
++    @click.command()
++    @click.pass_context
++    def cli(ctx):
++        if keyword:
++            return option.prompt_for_value(ctx=ctx)
++        return option.prompt_for_value(ctx)
++
++    result = runner.invoke(cli, input="bad\n3\n", standalone_mode=False)
++    assert isinstance(result.exception, click.Abort)
++    assert "Error:" in result.output
++
++
++def test_eof_aborts_without_using_remaining_budget(runner):
++    @click.command()
++    @click.option("--value", prompt=True, type=int, prompt_max_failures=3)
++    def cli(value):
++        pytest.fail("callback must not run")
++
++    result = runner.invoke(cli, input="bad\n", standalone_mode=False)
++    assert isinstance(result.exception, click.Abort)
++    assert result.output.count("Error:") == 1
++
++
++@pytest.mark.parametrize("source", ["commandline", "environment"])
++@pytest.mark.parametrize("value,valid", [("12", True), ("bad", False)])
++def test_noninteractive_values_keep_validation_behavior(runner, source, value, valid):
++    called = []
++
++    @click.command()
++    @click.option("--value", prompt=True, type=int, envvar="TEST_VALUE", prompt_max_failures=1)
++    def cli(value):
++        called.append(value)
++
++    args = ["--value", value] if source == "commandline" else []
++    env = {"TEST_VALUE": value} if source == "environment" else {"TEST_VALUE": None}
++    result = runner.invoke(cli, args, env=env)
++    assert result.exit_code == (0 if valid else 2)
++    assert called == ([12] if valid else [])
++    assert "Aborted!" not in result.output
++    assert "Value: " not in result.output

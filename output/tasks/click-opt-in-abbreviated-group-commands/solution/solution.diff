@@ -1,0 +1,53 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..acda494 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1689,6 +1689,8 @@ class Group(Command):
+         all the commands. If ``invoke_without_command`` is enabled, the value
+         will be the value returned by the group's callback, or an empty list if
+         ``chain`` is enabled.
++    :param allow_command_abbreviations: Allow unambiguous prefixes of visible
++        subcommand names to be used when invoking this group.
+     :param kwargs: Other arguments passed to :class:`Command`.
+ 
+     .. versionchanged:: 8.0
+@@ -1738,9 +1740,11 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        allow_command_abbreviations: bool = False,
+         **kwargs: t.Any,
+     ) -> None:
+         super().__init__(name, **kwargs)
++        self.allow_command_abbreviations = allow_command_abbreviations
+ 
+         if commands is None:
+             commands = {}
+@@ -2099,6 +2103,27 @@ class Group(Command):
+             cmd_name = ctx.token_normalize_func(cmd_name)
+             cmd = self.get_command(ctx, cmd_name)
+ 
++        if (
++            cmd is None
++            and self.allow_command_abbreviations
++            and cmd_name
++            and not _split_opt(cmd_name)[0]
++        ):
++            candidates = {}
++            for name in set(self.list_commands(ctx)):
++                if name.startswith(cmd_name):
++                    candidate = self.get_command(ctx, name)
++                    if candidate is not None and not candidate.hidden:
++                        candidates[name] = candidate
++
++            if len(candidates) == 1:
++                cmd_name, cmd = next(iter(candidates.items()))
++            elif len(candidates) > 1:
++                if ctx.resilient_parsing:
++                    return None, None, args[1:]
++                names = ", ".join(repr(name) for name in sorted(candidates))
++                raise UsageError(f"Ambiguous command {cmd_name!r}: {names}.", ctx)
++
+         # If we don't find the command we want to show an error message
+         # to the user that it was not provided.  However, there is
+         # something else we should do: if the first argument looks like

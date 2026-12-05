@@ -66,6 +66,8 @@ class Grading:
     new_skipped_with_reference: list[str] = field(default_factory=list)
     new_not_passing_in_suite: list[str] = field(default_factory=list)
     pass_to_pass: int = 0
+    # The existing tests counted in pass_to_pass, by id: what a Harbor verifier checks for regressions.
+    pass_to_pass_tests: list[str] = field(default_factory=list)
     regressions: list[str] = field(default_factory=list)
     # Existing tests that stop passing with the solution alone. None: that run was not needed.
     regressions_solution_only: list[str] | None = None
@@ -196,7 +198,8 @@ def grade(baseline_runs: list[Results], reference_full: Results, reference_new: 
 
     g.regressions = sorted(stable - still)
     g.regressions_not_confirmed = sorted((stable & still) - every_time)
-    g.pass_to_pass = len(stable & still)
+    g.pass_to_pass_tests = sorted(stable & still)
+    g.pass_to_pass = len(g.pass_to_pass_tests)
     if solution_only is not None:
         g.regressions_solution_only = sorted(stable - _passed(solution_only))
     return g

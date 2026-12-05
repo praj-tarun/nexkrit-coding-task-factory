@@ -1,0 +1,28 @@
+{
+  "attempt": "a-efd8b484",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 25 of 25 wrong versions",
+  "task_id": "click-inline-help-for-confirmation-prompts",
+  "title": "Inline help for confirmation prompts",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "25/25 caught",
+  "notes": [],
+  "cost_usd": 0.111548,
+  "model_seconds": 115.72,
+  "container_seconds": 128.51,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/click-inline-help-for-confirmation-prompts",
+  "recipe": "click",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": []
+}

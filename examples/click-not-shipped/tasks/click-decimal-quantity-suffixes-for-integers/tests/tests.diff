@@ -1,0 +1,177 @@
+diff --git a/tests/test_decimal_integer_suffixes.py b/tests/test_decimal_integer_suffixes.py
+new file mode 100644
+index 0000000..21a2f48
+--- /dev/null
++++ b/tests/test_decimal_integer_suffixes.py
+@@ -0,0 +1,131 @@
++import pytest
++
++import click
++
++
++class StringSubclass(str):
++    pass
++
++
++class IntegerLike:
++    def __str__(self):
++        return "2k"
++
++    def __int__(self):
++        return 7
++
++
++@pytest.mark.parametrize("integer_type", [click.INT, click.IntRange()])
++@pytest.mark.parametrize(
++    ("value", "expected"),
++    [
++        ("1k", 1000), ("2M", 2000000), ("+003k", 3000),
++        ("-004M", -4000000), ("-0k", 0), ("123456k", 123456000),
++        ("\u2003\t+12M\n\u00a0", 12000000), (StringSubclass("2k"), 2000),
++    ],
++)
++@pytest.mark.parametrize("keyword", [False, True])
++def test_decimal_suffixes_signed_ascii_digits_and_whitespace(integer_type, value, expected, keyword):
++    if keyword:
++        result = integer_type.convert(value=value, param=None, ctx=None)
++    else:
++        result = integer_type.convert(value, None, None)
++    assert result == expected
++    assert type(result) is int
++
++
++@pytest.mark.parametrize("integer_type,name", [(click.INT, "integer"), (click.IntRange(), "integer range")])
++@pytest.mark.parametrize("value", [
++    "k", "+k", "-M", "1 k", "1K", "1m", "1.5k", "1kk", "",
++    "prefix1k", "1k 0", "++1k", "1Mk", "1_0k", "١k", "１M", b"1k",
++])
++def test_nonmatching_suffixes_use_existing_integer_failure(integer_type, name, value):
++    with pytest.raises(click.BadParameter) as exc:
++        integer_type.convert(value, None, None)
++    assert exc.value.message == f"{value!r} is not a valid {name}."
++
++
++@pytest.mark.parametrize("integer_type", [click.INT, click.IntRange()])
++@pytest.mark.parametrize("value,expected", [(42, 42), (-2.9, -2), (" +0012 ", 12), (b"123", 123), (IntegerLike(), 7)])
++def test_other_inputs_keep_existing_integer_conversion(integer_type, value, expected):
++    assert integer_type.convert(value=value, param=None, ctx=None) == expected
++
++
++@pytest.mark.parametrize("range_type,value,expected", [
++    (click.IntRange(1000, 2000), "1k", 1000),
++    (click.IntRange(1000, 2000), "2k", 2000),
++    (click.IntRange(999, 2001, min_open=True, max_open=True), "1k", 1000),
++    (click.IntRange(999, 2001, min_open=True, max_open=True), "2k", 2000),
++    (click.IntRange(1000, 2000, clamp=True), "0k", 1000),
++    (click.IntRange(1000, 2000, clamp=True), "3k", 2000),
++    (click.IntRange(1000, 2000, min_open=True, max_open=True, clamp=True), "1k", 1001),
++    (click.IntRange(1000, 2000, min_open=True, max_open=True, clamp=True), "2k", 1999),
++    (click.IntRange(max=2000, clamp=True), "99M", 2000),
++])
++def test_range_checks_and_clamps_multiplied_value(range_type, value, expected):
++    assert range_type.convert(value, None, None) == expected
++
++
++@pytest.mark.parametrize("range_type,value,message", [
++    (click.IntRange(1001, 2000), "1k", "1000 is not in the range 1001<=x<=2000."),
++    (click.IntRange(max=999), "1k", "1000 is not in the range x<=999."),
++    (click.IntRange(max=999), "99M", "99000000 is not in the range x<=999."),
++    (click.IntRange(min=1000, min_open=True), "1k", "1000 is not in the range x>1000."),
++    (click.IntRange(max=2000, max_open=True), "2k", "2000 is not in the range x<2000."),
++])
++def test_range_errors_report_multiplied_integer(range_type, value, message):
++    with pytest.raises(click.BadParameter) as exc:
++        range_type.convert(value=value, param=None, ctx=None)
++    assert exc.value.message == message
++
++
++def test_invalid_conversion_precedes_range_validation():
++    with pytest.raises(click.BadParameter) as exc:
++        click.IntRange(1000, 2000, clamp=True).convert("1K", None, None)
++    assert exc.value.message == "'1K' is not a valid integer range."
++
++
++@pytest.mark.parametrize("param_type", [int, click.INT, click.IntRange(1000, 3000000)])
++@pytest.mark.parametrize("kind", ["option", "argument"])
++def test_command_line_integer_parameters_receive_multiplied_values(runner, param_type, kind):
++    @click.command()
++    @((click.option("--count", type=param_type) if kind == "option" else click.argument("count", type=param_type)))
++    def cmd(count):
++        return count
++
++    args = ["--count", "2k"] if kind == "option" else ["2k"]
++    result = runner.invoke(cmd, args, standalone_mode=False)
++    assert result.exit_code == 0
++    assert result.return_value == 2000
++    assert type(result.return_value) is int
++
++
++@pytest.mark.parametrize("param_type", [int, click.INT, click.IntRange(1000, 3000000)])
++@pytest.mark.parametrize("source", ["env", "default", "prompt"])
++def test_integer_option_sources_convert_suffixes(runner, param_type, source):
++    settings = {"envvar": "COUNT_VALUE"} if source == "env" else (
++        {"default": "2k"} if source == "default" else {"prompt": True}
++    )
++
++    @click.command()
++    @click.option("--count", type=param_type, **settings)
++    def cmd(count):
++        return count
++
++    result = runner.invoke(cmd, env={"COUNT_VALUE": "2k"} if source == "env" else {},
++                           input="2k\n" if source == "prompt" else None,
++                           standalone_mode=False)
++    assert result.exit_code == 0
++    assert result.return_value == 2000
++    assert type(result.return_value) is int
++
++
++def test_range_validation_applies_to_command_source_after_multiplication(runner):
++    @click.command()
++    @click.option("--count", type=click.IntRange(max=1500, clamp=True))
++    def cmd(count):
++        return count
++
++    result = runner.invoke(cmd, ["--count", "2k"], standalone_mode=False)
++    assert result.exit_code == 0
++    assert result.return_value == 1500
+diff --git a/tests/test_decimal_suffix_regressions.py b/tests/test_decimal_suffix_regressions.py
+new file mode 100644
+index 0000000..4667839
+--- /dev/null
++++ b/tests/test_decimal_suffix_regressions.py
+@@ -0,0 +1,34 @@
++import pytest
++
++import click
++
++
++@pytest.mark.parametrize("integer_type", [click.INT, click.IntRange()])
++@pytest.mark.parametrize(
++    ("value", "expected"),
++    [
++        ("00000000000001k", 1000),
++        ("\v2k\v", 2000),
++        ("-1k", -1000),
++        ("1000000k", 1000000000),
++    ],
++)
++@pytest.mark.parametrize("keyword", [False, True])
++def test_suffix_sign_decimal_factor_leading_zeroes_and_strip(integer_type, value, expected, keyword):
++    if keyword:
++        result = integer_type.convert(value=value, param=None, ctx=None)
++    else:
++        result = integer_type.convert(value, None, None)
++    assert result == expected
++    assert type(result) is int
++
++
++@pytest.mark.parametrize(
++    ("integer_type", "name"),
++    [(click.INT, "integer"), (click.IntRange(), "integer range")],
++)
++@pytest.mark.parametrize("value", ["2 K", "2_k", "2.0k", "2K", "2\tk"])
++def test_suffix_requires_immediate_ascii_digits_and_exact_case(integer_type, name, value):
++    with pytest.raises(click.BadParameter) as exc:
++        integer_type.convert(value, None, None)
++    assert exc.value.message == f"{value!r} is not a valid {name}."

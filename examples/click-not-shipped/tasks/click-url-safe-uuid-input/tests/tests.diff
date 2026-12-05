@@ -1,0 +1,185 @@
+diff --git a/tests/test_uuid_base64.py b/tests/test_uuid_base64.py
+new file mode 100644
+index 0000000..bb226d1
+--- /dev/null
++++ b/tests/test_uuid_base64.py
+@@ -0,0 +1,125 @@
++import base64
++import uuid
++
++import pytest
++
++import click
++
++
++UUID_VALUE = uuid.UUID("fbef1234-5678-9abc-def0-123456789abc")
++PAYLOAD = base64.urlsafe_b64encode(UUID_VALUE.bytes).decode("ascii").rstrip("=")
++VALUE = "base64:" + PAYLOAD
++
++
++@pytest.mark.parametrize("keyword", [False, True])
++@pytest.mark.parametrize("value", [VALUE, " \t\n" + VALUE + "\u2003"])
++def test_strip_outer_whitespace_and_convert_network_order(value, keyword):
++    if keyword:
++        result = click.UUID.convert(value=value, param=None, ctx=None)
++    else:
++        result = click.UUID.convert(value, None, None)
++    assert isinstance(result, uuid.UUID)
++    assert result == UUID_VALUE
++
++
++@pytest.mark.parametrize("number", [0, 1, (1 << 128) - 1, 0x123456789ABCDEF0123456789ABCDEF0])
++def test_canonical_url_safe_encodings_convert_all_uuid_bytes(number):
++    expected = uuid.UUID(int=number)
++    payload = base64.urlsafe_b64encode(expected.bytes).decode("ascii").rstrip("=")
++    assert click.UUID.convert("base64:" + payload, None, None) == expected
++
++
++@pytest.mark.parametrize(
++    "payload",
++    [
++        "", PAYLOAD + "=", PAYLOAD + "==", " " + PAYLOAD, PAYLOAD + " ",
++        PAYLOAD[:10] + "\t" + PAYLOAD[11:], PAYLOAD[:-1], PAYLOAD + "A",
++        "A" * 100, "A", PAYLOAD[:5] + "+" + PAYLOAD[6:],
++        PAYLOAD[:5] + "/" + PAYLOAD[6:], PAYLOAD[:5] + "é" + PAYLOAD[6:],
++        PAYLOAD[:5] + "!" + PAYLOAD[6:], PAYLOAD[:5] + "'" + PAYLOAD[6:],
++        "A" * 21 + "B",
++        "A" * 21 + "P",
++    ],
++)
++def test_invalid_prefixed_payload_has_base64_error_and_takes_precedence(payload):
++    # A trailing payload space is internal when followed by non-whitespace.
++    value = "base64:" + payload
++    if payload.endswith(" "):
++        value += "A"
++    with pytest.raises(click.BadParameter) as exc:
++        click.UUID.convert("\t" + value + "\n", None, None)
++    assert exc.value.message == f"{value!r} is not a valid base64 UUID."
++
++
++@pytest.mark.parametrize("value", ["Base64:" + PAYLOAD, "BASE64:" + PAYLOAD, "xbase64:" + PAYLOAD, "base64 :" + PAYLOAD, "x"])
++def test_nonexact_prefix_uses_ordinary_uuid_error(value):
++    with pytest.raises(click.BadParameter) as exc:
++        click.UUID.convert(value, None, None)
++    assert exc.value.message == f"{value!r} is not a valid UUID."
++
++
++def test_existing_uuid_strings_and_instances_remain_compatible():
++    class UUIDSubclass(uuid.UUID):
++        pass
++
++    for value in [UUID_VALUE, UUIDSubclass(str(UUID_VALUE))]:
++        assert click.UUID.convert(value, None, None) is value
++    for value in [str(UUID_VALUE), UUID_VALUE.hex, "  " + str(UUID_VALUE) + "  "]:
++        assert click.UUID.convert(value, None, None) == UUID_VALUE
++
++
++def test_string_subclass_is_accepted_but_bytes_are_not():
++    class StringSubclass(str):
++        pass
++
++    assert click.UUID.convert(StringSubclass(VALUE), None, None) == UUID_VALUE
++    with pytest.raises((click.BadParameter, TypeError, AttributeError)):
++        click.UUID.convert(VALUE.encode(), None, None)
++
++
++@pytest.mark.parametrize("location", ["option", "argument", "environment"])
++def test_base64_uuid_converts_in_option_argument_and_environment(runner, location):
++    @click.command()
++    @click.option("--value", type=click.UUID, envvar="TEST_UUID_VALUE")
++    @click.argument("arg", type=click.UUID, required=False)
++    def cli(value, arg):
++        result = arg if arg is not None else value
++        click.echo(f"{type(result).__name__}:{result}")
++
++    args = {"option": ["--value", VALUE], "argument": [VALUE], "environment": []}[location]
++    env = {"TEST_UUID_VALUE": VALUE if location == "environment" else None}
++    result = runner.invoke(cli, args, env=env)
++    assert result.exit_code == 0
++    assert result.output == f"UUID:{UUID_VALUE}\n"
++
++
++def test_command_line_precedes_environment_and_empty_environment_uses_default(runner):
++    default = uuid.UUID(int=0)
++
++    @click.command()
++    @click.option("--value", type=click.UUID, envvar="TEST_UUID_VALUE", default=str(default))
++    def cli(value):
++        click.echo(str(value))
++
++    result = runner.invoke(cli, ["--value", VALUE], env={"TEST_UUID_VALUE": "invalid"})
++    assert result.exit_code == 0
++    assert result.output == f"{UUID_VALUE}\n"
++    result = runner.invoke(cli, [], env={"TEST_UUID_VALUE": ""})
++    assert result.exit_code == 0
++    assert result.output == f"{default}\n"
++
++
++@pytest.mark.parametrize("location", ["option", "argument", "environment"])
++def test_invalid_prefixed_values_fail_in_each_parameter_location(runner, location):
++    @click.command()
++    @click.option("--value", type=click.UUID, envvar="TEST_UUID_VALUE")
++    @click.argument("arg", type=click.UUID, required=False)
++    def cli(value, arg):
++        click.echo("called")
++
++    invalid = "base64:" + PAYLOAD + "="
++    args = {"option": ["--value", invalid], "argument": [invalid], "environment": []}[location]
++    result = runner.invoke(cli, args, env={"TEST_UUID_VALUE": invalid if location == "environment" else None})
++    assert result.exit_code != 0
++    assert "called" not in result.output
++    assert f"{invalid!r} is not a valid base64 UUID." in result.output
+diff --git a/tests/test_uuid_base64_regressions.py b/tests/test_uuid_base64_regressions.py
+new file mode 100644
+index 0000000..7f6517d
+--- /dev/null
++++ b/tests/test_uuid_base64_regressions.py
+@@ -0,0 +1,48 @@
++import base64
++import uuid
++
++import click
++import pytest
++
++
++@pytest.mark.parametrize("last", ["R", "S", "T"])
++def test_noncanonical_trailing_bits_are_rejected(last):
++    value = "base64:" + "A" * 21 + last
++    with pytest.raises(click.BadParameter) as exc:
++        click.UUID.convert(value, None, None)
++    assert exc.value.message == f"{value!r} is not a valid base64 UUID."
++
++
++def test_three_padding_characters_are_rejected():
++    value = "base64:" + "A" * 22 + "==="
++    with pytest.raises(click.BadParameter) as exc:
++        click.UUID.convert(value, None, None)
++    assert exc.value.message == f"{value!r} is not a valid base64 UUID."
++
++
++def test_nonbreaking_outer_spaces_are_stripped():
++    expected = uuid.UUID("fbef1234-5678-9abc-def0-123456789abc")
++    payload = base64.urlsafe_b64encode(expected.bytes).decode("ascii").rstrip("=")
++    assert click.UUID.convert("\u00a0base64:" + payload + "\u00a0", None, None) == expected
++
++
++def test_mixed_case_prefix_uses_ordinary_uuid_error():
++    value = "bAse64:" + "A" * 22
++    with pytest.raises(click.BadParameter) as exc:
++        click.UUID.convert(value, None, None)
++    assert exc.value.message == f"{value!r} is not a valid UUID."
++
++
++@pytest.mark.parametrize("invalid", ['"', "\\"])
++def test_invalid_payload_error_uses_repr_of_stripped_value(invalid):
++    value = "base64:" + "A" * 10 + invalid + "A" * 11
++    with pytest.raises(click.BadParameter) as exc:
++        click.UUID.convert(" \t" + value + "\n", None, None)
++    assert exc.value.message == f"{value!r} is not a valid base64 UUID."
++
++
++@pytest.mark.parametrize("raw", [b"\x00" * 8 + b"\x01" * 8, b"\x2a" * 16])
++def test_canonical_payload_preserves_all_network_order_bytes(raw):
++    expected = uuid.UUID(bytes=raw)
++    payload = base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
++    assert click.UUID.convert("base64:" + payload, None, None) == expected

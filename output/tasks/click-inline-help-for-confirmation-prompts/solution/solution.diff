@@ -1,0 +1,36 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..871efb3 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -297,7 +297,8 @@ def confirm(
+     """Prompts for confirmation (yes/no question).
+ 
+     If the user aborts the input by sending a interrupt signal this
+-    function will catch it and raise a :exc:`Abort` exception.
++    function will catch it and raise a :exc:`Abort` exception. Entering
++    ``?`` shows guidance about accepted answers and repeats the prompt.
+ 
+     :param text: the question to ask.
+     :param default: The default value to use when no input is given. If
+@@ -330,6 +331,21 @@ def confirm(
+             value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
+         except (KeyboardInterrupt, EOFError):
+             raise Abort() from None
++        if value == "?":
++            if default is None:
++                guidance = _(
++                    "Enter y or yes to confirm, n or no to decline. An answer is required."
++                )
++            elif default:
++                guidance = _(
++                    "Enter y or yes to confirm, n or no to decline. Press Enter to confirm."
++                )
++            else:
++                guidance = _(
++                    "Enter y or yes to confirm, n or no to decline. Press Enter to decline."
++                )
++            echo(guidance, err=err)
++            continue
+         if value in ("y", "yes"):
+             rv = True
+         elif value in ("n", "no"):

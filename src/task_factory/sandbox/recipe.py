@@ -51,6 +51,7 @@ class Recipe:
     test_file_patterns: tuple[str, ...] = ()
     focus: str = ""  # the part of the repository new features should change
     hints: str = ""  # facts about this repository given to the generation roles
+    license: str = ""  # the repository's licence, recorded in each task package
 
     def is_test_path(self, path: str) -> bool:
         return any(fnmatch.fnmatch(path, pattern) for pattern in self.test_paths)
@@ -122,6 +123,7 @@ def load_recipe(path: str | Path) -> Recipe:
             test_file_patterns=tuple(data.get("test_file_patterns", [])),
             focus=data.get("focus", ""),
             hints=data.get("hints", "").strip(),
+            license=data.get("license", ""),
         )
     except KeyError as exc:
         raise ValueError(f"{path}: missing recipe field {exc}") from exc

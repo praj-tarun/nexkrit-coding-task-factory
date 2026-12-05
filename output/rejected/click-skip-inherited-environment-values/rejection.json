@@ -1,0 +1,30 @@
+{
+  "attempt": "a-316eb277",
+  "accepted": false,
+  "stage": "validate",
+  "reason": "1 new test(s) are skipped with the reference solution, so they check nothing",
+  "task_id": "click-skip-inherited-environment-values",
+  "title": "Skip inherited environment values",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 0,
+  "wrong_versions": "",
+  "notes": [],
+  "cost_usd": 0.07328,
+  "model_seconds": 86.63,
+  "container_seconds": 10.28,
+  "out_of_budget": false,
+  "package_dir": "output/rejected/click-skip-inherited-environment-values",
+  "recipe": "click",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": [
+    "1 new test(s) are skipped with the reference solution, so they check nothing"
+  ]
+}

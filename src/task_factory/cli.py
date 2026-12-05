@@ -29,6 +29,7 @@ from .generation.pipeline import Factory, GridOptions, Roles, existing_titles, f
 from .ledger import Budget, Ledger
 from .llm.client import get_client
 from .llm.recording import RecordingClient, ReplayClient
+from .packaging.harbor import HarborExportError, export_harbor
 from .packaging.writer import read_package, write_evidence
 from .repo.analyzer import analyze_repo
 from .repo.loader import fetch_repo, fresh_copy
@@ -247,10 +248,120 @@ def cmd_validate(args, cfg: FactoryConfig) -> int:
             report.environment = {**(report.environment or {}), "check_repeated": repeated}
         report.wrong_versions = _earlier_grid(pkg_dir)
         write_evidence(report, pkg_dir)
+        if report.valid:
+            try:
+                export_harbor(pkg_dir, recipe)
+            except HarborExportError as exc:
+                print(f"{pkg_dir.name}: no Harbor files: {exc}")
         print(format_report(report))
         reports.append(report)
     print(summarize(reports))
     return 0 if all(r.valid for r in reports) else 1
+
+
+def cmd_harbor(args, cfg: FactoryConfig) -> int:
+    """Add the Harbor 0.25 files to checked packages. No container, no model."""
+    recipe = load_recipe(args.recipe)
+    failed = 0
+    for pkg_dir in map(Path, args.packages):
+        try:
+            done = export_harbor(pkg_dir, recipe)
+            print(f"{pkg_dir.name}: Harbor files written ({done['fail_to_pass']} fail-to-pass, "
+                  f"{done['pass_to_pass']} pass-to-pass)")
+        except HarborExportError as exc:
+            failed += 1
+            print(f"{pkg_dir.name}: {exc}")
+    return 1 if failed else 0
+
+
+def _harbor_reward(out: Path) -> float | None:
+    """The reward of the one trial under `out`: its verifier's reward.txt, else the trial's result.json."""
+    for path in sorted(out.rglob("reward.txt")):
+        try:
+            return float(path.read_text().strip())
+        except ValueError:
+            pass
+    for path in sorted(out.rglob("result.json")):
+        try:
+            rewards = ((json.loads(path.read_text()).get("verifier_result") or {}).get("rewards") or {})
+        except (OSError, ValueError, AttributeError):
+            continue
+        if "reward" in rewards:
+            return float(rewards["reward"])
+    return None
+
+
+def cmd_harbor_check(args, cfg: FactoryConfig) -> int:
+    """The organisers' validation matrix: `harbor run` with the nop agent (reward 0.0 expected) and with the
+    oracle agent (1.0 expected), on each package. Needs docker and the harbor command (pip install "harbor==0.25.*")."""
+    import subprocess
+
+    expected = {"nop": 0.0, "oracle": 1.0}
+    all_ok = True
+    for pkg_dir in map(Path, args.packages):
+        record: dict = {"checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "runs": {}}
+        for agent, want in expected.items():
+            out = Path(args.out) / pkg_dir.name / agent
+            shutil.rmtree(out, ignore_errors=True)
+            out.mkdir(parents=True, exist_ok=True)
+            cmd = ["harbor", "run", "-p", str(pkg_dir), "-a", agent, "-k", "1", "-o", str(out), "--no-delete", "-y"]
+            started = time.time()
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=args.timeout)
+            reward = _harbor_reward(out)
+            ok = reward is not None and abs(reward - want) < 1e-9
+            all_ok &= ok
+            record["runs"][agent] = {"command": " ".join(cmd), "exit_code": proc.returncode, "reward": reward,
+                                     "expected": want, "ok": ok, "seconds": round(time.time() - started, 1),
+                                     "log_tail": (proc.stdout + proc.stderr)[-1500:]}
+            print(f"{pkg_dir.name}: {agent} reward {reward} (expected {want}) {'ok' if ok else 'MISMATCH'}")
+        record["ok"] = all(r["ok"] for r in record["runs"].values())
+        (pkg_dir / "validation").mkdir(exist_ok=True)
+        (pkg_dir / "validation" / "harbor.json").write_text(json.dumps(record, indent=2) + "\n")
+    return 0 if all_ok else 1
+
+
+def cmd_review(args, cfg: FactoryConfig) -> int:
+    """The reviewer panel (review/panel.py) on accepted packages, on a model family other than the generator's."""
+    from .llm.client import ModelError
+    from .review.panel import review_package, review_set
+
+    load_env_file()
+    cap = args.budget if args.budget is not None else float(os.environ.get("TASK_FACTORY_BUDGET_USD", 0))
+    if cap <= 0:
+        raise SystemExit("no spending cap: pass --budget or set TASK_FACTORY_BUDGET_USD in .env")
+    budget = Budget(cap, Ledger(Path(args.ledger)))
+    client = get_client(args.provider, args.model)
+    repo = None
+    if args.recipe:
+        recipe = load_recipe(args.recipe)
+        base, _ = fetch_repo(recipe.source, cfg.workspace_dir, recipe.commit)
+        repo = fresh_copy(base, recipe.commit, cfg.workspace_dir, f"{recipe.name}-review")
+    agents = Path(args.agents)
+    pkgs = [Path(p) for p in args.packages]
+    failed = 0
+    try:
+        for pkg in pkgs:
+            # A package that already has a brief is skipped, so a run cut short (a vendor quota, say) can be
+            # finished without paying for the briefs it already wrote. --redo reviews it again.
+            if (pkg / "review" / "panel.json").exists() and not args.redo:
+                print(f"{pkg.name}: already reviewed, skipped (--redo to review again)")
+                continue
+            try:
+                record = review_package(client, pkg, repo, agents, budget=budget)
+            except ModelError as e:
+                failed += 1
+                print(f"{pkg.name}: review failed: {str(e)[:300]}")
+                continue
+            verdicts = ", ".join(f"{k.removeprefix('task-')}: {r.get('verdict')}" for k, r in record["reviews"].items())
+            print(f"{pkg.name}: {verdicts}")
+        if len(pkgs) >= 3 and args.set_out:
+            record = review_set(client, pkgs, agents, Path(args.set_out), budget=budget)
+            print(f"set: {record['review'].get('verdict')} -> {args.set_out}")
+    finally:
+        if repo is not None:
+            shutil.rmtree(repo, ignore_errors=True)
+    print(f"spent so far ${budget.ledger.spent():.4f} of ${cap:.2f}")
+    return 1 if failed else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -321,10 +432,31 @@ def main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("dashboard", help="rebuild DASHBOARD.md, GALLERY.md and the evidence cards")
     d.add_argument("--out", default="DASHBOARD.md")
 
+    hb = sub.add_parser("harbor", help="add the Harbor 0.25 files to checked packages (no container, no model)")
+    hb.add_argument("packages", nargs="+")
+    hb.add_argument("--recipe", required=True)
+
+    hc = sub.add_parser("harbor-check", help="run `harbor run` with the nop and oracle agents on packages")
+    hc.add_argument("packages", nargs="+")
+    hc.add_argument("--out", default="workspace/harbor-runs", help="where Harbor writes its trial folders")
+    hc.add_argument("--timeout", type=int, default=3600, help="seconds per harbor run")
+
+    rv = sub.add_parser("review", help="the reviewer panel on accepted packages (advisory; another model family)")
+    rv.add_argument("packages", nargs="+")
+    rv.add_argument("--recipe", help="give the reviewers the repository files at the base commit")
+    rv.add_argument("--provider", default="gemini")
+    rv.add_argument("--model", default="gemini-3.8-flash")
+    rv.add_argument("--budget", type=float, help="spending cap in US dollars over the whole ledger")
+    rv.add_argument("--ledger", default="ledger/ledger.jsonl")
+    rv.add_argument("--agents", default=".claude/agents", help="folder of the persona files")
+    rv.add_argument("--set-out", help="also review the set for variation and write the brief here")
+    rv.add_argument("--redo", action="store_true", help="review packages that already have a brief again")
+
     args = p.parse_args(argv)
     cfg = FactoryConfig.load(args.config)
     handlers = {"analyze": cmd_analyze, "generate": cmd_generate, "harden": cmd_harden, "validate": cmd_validate,
-                "env": cmd_env, "dashboard": cmd_dashboard, "demo": cmd_demo}
+                "env": cmd_env, "dashboard": cmd_dashboard, "demo": cmd_demo, "harbor": cmd_harbor,
+                "harbor-check": cmd_harbor_check, "review": cmd_review}
     return handlers[args.command](args, cfg)
 
 

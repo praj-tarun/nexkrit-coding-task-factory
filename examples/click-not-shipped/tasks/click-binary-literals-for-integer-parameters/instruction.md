@@ -1,0 +1,17 @@
+# Binary literals for integer parameters
+
+CLI users working with bit masks need to enter binary values directly instead of converting them to decimal first. Accept explicitly prefixed binary literals wherever Click already converts integer parameters, while keeping ordinary integer input compatible.
+
+## Requirements
+1. For `click.INT` and `click.IntRange`, accept a string (including a `str` subclass) consisting, after stripping leading and trailing whitespace using `str.strip()`, of an optional ASCII `+` or `-`, followed immediately by `0b` or `0B`, followed by binary digits. Return its signed integer value. The prefix distinguishes binary notation from existing decimal input; base 2 is used because each digit represents a bit. For example, `0b101` returns 5 and `-0B10` returns -2.
+2. The digit sequence must contain at least one ASCII digit, each digit must be `0` or `1`, and a single ASCII underscore may separate adjacent digits. Underscores make long bit patterns readable: `0b1_01` returns 5. No underscore is allowed immediately after the prefix, at the end, or next to another underscore; no internal whitespace or non-ASCII digits are allowed.
+3. Invalid prefixed strings, including `0b`, `0b_1`, `0b1__0`, `0b2`, and `0b1 ` followed by an internal space and another digit, fail conversion. With `param=None` and `ctx=None`, raise `click.BadParameter` whose `message` is the original untrimmed value formatted with Python `repr`, followed by ` is not a valid integer.` for `click.INT`, or ` is not a valid integer range.` for `click.IntRange`. Syntax validation takes precedence over range validation and clamping.
+4. For valid binary input, `click.IntRange` applies its existing minimum, maximum, open-boundary and clamping rules to the converted integer. For example, `click.IntRange(0, 3)` accepts `0b11` as 3 and rejects `0b100` with `click.BadParameter.message` equal to `4 is not in the range 0<=x<=3.`; with `clamp=True`, `0b100` returns 3. The inclusive bounds in this example make the boundary behavior explicit.
+5. These conversions apply to existing integer options and arguments, including `type=int`, `type=click.INT` and `type=click.IntRange(...)`, and to values supplied through their existing command-line, environment-variable and default sources. For an option named `--mask` of type `click.INT`, invalid input `0b2` produces exit code 2 and the error line `Error: Invalid value for '--mask': '0b2' is not a valid integer.`; a valid binary value reaches the command callback as an `int`.
+6. Unchanged: strings without the binary prefix after optional sign and outer whitespace, including the empty string, use existing integer conversion and errors; non-string inputs also retain existing behavior. Binary support does not change floating-point conversion.
+
+## Interface
+The existing public conversion entry points are `click.INT.convert(value, param, ctx)` and `click.IntRange(min=None, max=None, min_open=False, max_open=False, clamp=False).convert(value, param, ctx)`, returning an `int` on success and raising `click.BadParameter` on invalid input. Existing command options and arguments expose the same conversion through `click.option` and `click.argument`; no new parameter or setting is required. Error message wording is specified above.
+
+## Out of scope
+Do not add hexadecimal or octal notation, configuration switches, new parameter types, dependencies, or changes to help formatting.

@@ -1,0 +1,28 @@
+{
+  "attempt": "a-14c59d51",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 27 of 27 wrong versions",
+  "task_id": "click-hexadecimal-input-for-integer-parameters",
+  "title": "Hexadecimal input for integer parameters",
+  "repair_rounds": 0,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "27/27 caught",
+  "notes": [],
+  "cost_usd": 0.112967,
+  "model_seconds": 123.08,
+  "container_seconds": 170.86,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/click-hexadecimal-input-for-integer-parameters",
+  "recipe": "click",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": []
+}

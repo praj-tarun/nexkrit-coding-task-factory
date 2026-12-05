@@ -33,6 +33,7 @@ from ..agents.tools import Toolbox
 from ..ledger import Budget, BudgetExceeded, Ledger
 from ..llm.client import ModelClient, ModelError
 from ..models import TaskPackage, TaskSpec, TaskType, ValidationReport
+from ..packaging.harbor import HarborExportError, export_harbor
 from ..packaging.writer import read_package, write_evidence, write_package
 from ..repo.analyzer import analyze_repo
 from ..repo.diff import size_label
@@ -771,6 +772,8 @@ class Factory:
                 shutil.move(str(out), str(moved))
                 out = moved
         attempt.package_dir = out
+        if attempt.accepted:
+            self._harbor(out)
         (out / "hardening.json").write_text(json.dumps(
             {**attempt.to_dict(), "recipe": self.recipe.name, "models": self.roles.models(),
              "notes_are": "statements made by the model roles; not verified"}, indent=2) + "\n")
@@ -822,6 +825,13 @@ class Factory:
         return TaskPackage(spec, self.profile, solution, tests,
                            self.recipe.targeted(targets) if targets else "", self.recipe.test_command)
 
+    def _harbor(self, out: Path) -> None:
+        """Add the Harbor 0.25 files (packaging/harbor.py) to an accepted package."""
+        try:
+            export_harbor(out, self.recipe)
+        except HarborExportError as exc:
+            print(f"{out.name}: no Harbor files: {exc}")
+
     def _file(self, attempt: Attempt) -> None:
         """Write the candidate to output/tasks or output/rejected, with what happened to it."""
         if not attempt.task_id:
@@ -839,6 +849,8 @@ class Factory:
             out = write_package(pkg, root)
             if attempt.report is not None:
                 write_evidence(attempt.report, out)
+            if attempt.accepted:
+                self._harbor(out)
             self._keep_dropped(attempt, out)
         else:
             out = root / attempt.task_id

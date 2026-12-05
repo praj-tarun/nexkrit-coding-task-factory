@@ -1,0 +1,39 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..b7c2ae8 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,6 +4,7 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+@@ -894,8 +895,26 @@ class UUIDParameterType(ParamType[uuid.UUID]):
+         if isinstance(value, uuid.UUID):
+             return value
+ 
++        is_string = isinstance(value, str)
+         value = value.strip()
+ 
++        if is_string and value.startswith("base64:"):
++            import base64
++
++            payload = value[7:]
++
++            if re.fullmatch(r"[A-Za-z0-9_-]{22}", payload):
++                decoded = base64.urlsafe_b64decode(payload + "==")
++
++                if base64.urlsafe_b64encode(decoded).rstrip(b"=").decode() == payload:
++                    return uuid.UUID(bytes=decoded)
++
++            self.fail(
++                _("{value!r} is not a valid base64 UUID.").format(value=value),
++                param,
++                ctx,
++            )
++
+         try:
+             return uuid.UUID(value)
+         except ValueError:

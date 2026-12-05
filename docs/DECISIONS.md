@@ -192,3 +192,70 @@ more tasks than the money left can replace.
 The full list with owners is in [STATUS.md](STATUS.md).
 
 - Whether any model access is provided before the finals (the deck's draft text and the event page disagree).
+
+## 2026-12-05
+
+### The submission's tasks come from pallets/click (decision 23)
+
+The organisers' participant guide (received 5 Dec, `docs/Innodata AI Hackathon - Participant Submission Process
+and Guidelines.docx`) settles what was open in [HACKATHON.md](HACKATHON.md) §4. Teams choose **exactly one** of
+three starter repositories: `pallets/click` (Python, pytest), `colinhacks/zod` (TypeScript, vitest) or
+`open-source-parsers/jsoncpp` (C++, CMake and ctest). Projects in Django, Flask or Java are not permitted, and the
+factory must produce five substantively different tasks from the one repository.
+
+The owner chose **click**, at release 8.5.1 (`57292a92a56908efe3fd1e5bfaaea4a658181aa8`). It is the same stack as
+the factory's Python work, so every check carries over unchanged, including the stub control, which so far exists
+only for Python. zod needs a new test-report setup and a heavier image. jsoncpp would be the pipeline's first C++
+repository, with the slowest builds. Recipe: [recipes/click.toml](../recipes/click.toml).
+
+The eight tasks on django-oscar, Express, PetClinic and the Flask app stay in the repository as evidence that the
+pipeline is not fitted to one stack. They are not the submission's sample tasks.
+
+### Task packages follow Harbor 0.25 (decision 24)
+
+The guide makes Harbor 0.25 the task interface. Judges run `harbor run -a nop`, which must give reward 0.0, and
+`harbor run -a oracle`, which must give 1.0. The reward is 0.0 if any regression test fails; otherwise it is the
+share of feature tests that pass. Accepted packages now also get `environment/Dockerfile`, `solution/solve.sh`,
+`tests/test.sh`, `tests/fail_to_pass.json`, `tests/pass_to_pass.json` and Harbor's sections in `task.toml`
+(`packaging/harbor.py`). The lists come from the factory's own per-test check:
+- **Fail-to-pass:** new tests that fail without the feature.
+- **Pass-to-pass:** the stable existing suite, plus new tests that pass either way.
+
+`task-factory harbor-check` runs both Harbor agents, and the Task factory workflow runs it after every run.
+
+### Spending cap raised to $5 (decision 25)
+
+The owner raised the cap from $2 to $5 so that click can get enough candidates for five accepted tasks, plus the
+reviewer panel. This replaces decision 22.
+
+### The reviewer panel runs on Gemini (decision 26)
+
+The owner added a `GEMINI_API_KEY` repository secret. `task-factory review` runs the four task reviewers and the
+variation curator on Gemini (`gemini-3.8-flash`), a different model family from the generator. Each reviewer's
+instructions are its persona file in `.claude/agents/`. The same files drove the Claude Code panel that reviewed the
+eight earlier tasks on 5 Dec; its notes are in `workspace/panel/`, which is not committed. The panel is advisory, as
+decision 4 says: it writes `review/panel.md` and never edits, moves, accepts or rejects a package.
+
+### Team of two (decision 27, corrects decision 1)
+
+The team is **Tarun Prajapati (leader) and Shubham Jain**, not one person as decision 1 recorded. Teams of one to
+four are allowed. Both names go on the deck and in the technical explanation. "Author review" in this log means
+review by the team members who built the factory.
+
+### Earlier-stack tasks moved out of output/ (decision 28)
+
+The guide does not permit Django, Flask or Java projects. The eight accepted and three rejected packages on
+django-oscar, Spring PetClinic, Express and flaskr therefore moved from `output/` to `examples/earlier-stacks/`,
+with a snapshot of their gallery. Now `output/` holds only the click packages, and a judge who runs Harbor over
+`output/tasks/` meets only submission tasks.
+
+### Second click batch, steered away from types.py (decision 29)
+
+The first click run (5 Dec) accepted 8 of 8 candidates, but every reference changes parameter conversion in
+`src/click/types.py` (hex, binary, suffixes, fractions, timestamps, UUIDs, choice prefixes). The guide asks for
+five distinct tasks and says renaming does not count, so the click recipe now tells the proposer to choose
+behaviour elsewhere in click. The owner approved a second batch of six (about $0.70). The five shipped tasks are
+chosen from both batches for spread across code areas; tasks not chosen move to `examples/click-not-shipped/` with their evidence, so `output/tasks/` holds exactly the five. The
+second run (6 candidates, $1.08) accepted 4 and rejected 2; the five shipped are its 4 plus *Fraction input for
+float parameters* from the first run.
+The recipe change counts as an instruction to a role, not an edit to a task (decision 21).

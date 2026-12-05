@@ -1,0 +1,212 @@
+diff --git a/tests/test_context_envvar_help.py b/tests/test_context_envvar_help.py
+new file mode 100644
+index 0000000..7094b02
+--- /dev/null
++++ b/tests/test_context_envvar_help.py
+@@ -0,0 +1,138 @@
++import click
++import pytest
++
++
++@pytest.mark.parametrize("setting, expected", [(None, False), (True, True), (False, False)])
++def test_context_effective_default_and_keyword(setting, expected):
++    ctx = click.Context(click.Command("cmd"), show_envvar=setting)
++    assert ctx.show_envvar is expected
++
++
++@pytest.mark.parametrize("parent, child, expected", [
++    (True, None, True), (False, None, False),
++    (True, False, False), (False, True, True),
++])
++def test_context_child_overrides_or_inherits(parent, child, expected):
++    root = click.Context(click.Command("root"), show_envvar=parent)
++    ctx = click.Context(click.Command("child"), parent=root, show_envvar=child)
++    assert ctx.show_envvar is expected
++    assert click.Context(click.Command("grandchild"), parent=ctx).show_envvar is expected
++
++
++
++@pytest.mark.parametrize("option_setting, visible", [(None, True), (True, True), (False, False)])
++@pytest.mark.parametrize("context_setting", [True, False])
++def test_option_override_and_none_inherits(runner, option_setting, visible, context_setting):
++    option = click.Option(["--value"], envvar="MY_VALUE", show_envvar=option_setting)
++    cmd = click.Command("cmd", params=[option], context_settings={"show_envvar": context_setting})
++    result = runner.invoke(cmd, ["--help"])
++    assert result.exit_code == 0
++    assert ("[env var: MY_VALUE]" in result.output) is (context_setting if option_setting is None else visible)
++
++
++def test_omitted_option_and_context_default_do_not_show_envvar(runner):
++    @click.command()
++    @click.option("--value", envvar="MY_VALUE")
++    def cmd(value):
++        pass
++
++    result = runner.invoke(cmd, ["--help"])
++    assert result.exit_code == 0
++    assert "env var: " not in result.output
++
++
++def test_group_and_descendant_inherit_and_override(runner):
++    @click.group(context_settings={"show_envvar": True})
++    @click.option("--root", envvar="ROOT")
++    def cli(root):
++        pass
++
++    @cli.group()
++    @click.option("--middle", envvar="MIDDLE", show_envvar=None)
++    def nested(middle):
++        pass
++
++    @nested.command()
++    @click.option("--leaf", envvar="LEAF")
++    def leaf(leaf):
++        pass
++
++    @cli.command(context_settings={"show_envvar": False})
++    @click.option("--value", envvar="VALUE")
++    def disabled(value):
++        pass
++
++    for args, name in [([], "ROOT"), (["nested"], "MIDDLE"), (["nested", "leaf"], "LEAF")]:
++        result = runner.invoke(cli, [*args, "--help"])
++        assert result.exit_code == 0
++        assert f"[env var: {name}]" in result.output
++    result = runner.invoke(cli, ["disabled", "--help"])
++    assert result.exit_code == 0
++    assert "env var: " not in result.output
++
++
++@pytest.mark.parametrize("envvar, expected", [
++    ("EXPLICIT", "EXPLICIT"), (["SECOND", "FIRST"], "SECOND, FIRST"),
++    (("SECOND", "FIRST"), "SECOND, FIRST"), ("", "AUTO_VALUE"),
++    ([], "AUTO_VALUE"), ((), "AUTO_VALUE"), (None, "AUTO_VALUE"),
++])
++def test_explicit_names_precede_auto_and_empty_falls_back(runner, envvar, expected):
++    cmd = click.Command("cmd", params=[click.Option(["--value"], envvar=envvar)],
++                        context_settings={"show_envvar": True, "auto_envvar_prefix": "AUTO"})
++    result = runner.invoke(cmd, ["--help"])
++    assert result.exit_code == 0
++    assert f"[env var: {expected}]" in result.output
++
++
++@pytest.mark.parametrize("prefix, allowed, expected", [
++    ("AUTO", True, True), (None, True, False), ("AUTO", False, False),
++])
++def test_automatic_name_requires_prefix_and_permission(runner, prefix, allowed, expected):
++    cmd = click.Command("cmd", params=[click.Option(["--value"], allow_from_autoenv=allowed)],
++                        context_settings={"show_envvar": True, "auto_envvar_prefix": prefix})
++    result = runner.invoke(cmd, ["--help"])
++    assert result.exit_code == 0
++    assert ("[env var: AUTO_VALUE]" in result.output) is expected
++    if not expected:
++        value_line = next(line for line in result.output.splitlines() if "--value" in line)
++        assert "env var: " not in value_line
++
++
++def test_annotation_precedes_other_information_and_hidden_options_stay_hidden(runner):
++    @click.command(context_settings={"show_envvar": True})
++    @click.option("--count", type=click.IntRange(1, 5), envvar="COUNT", default=2, show_default=True, required=True)
++    @click.option("--secret", envvar="SECRET", hidden=True)
++    def cmd(count, secret):
++        pass
++
++    result = runner.invoke(cmd, ["--help"], terminal_width=120)
++    assert result.exit_code == 0
++    assert "[env var: COUNT; default: 2; 1<=x<=5; required]" in result.output
++    assert "--secret" not in result.output
++    assert "SECRET" not in result.output
++
++
++@pytest.mark.parametrize("setting", [True, False])
++def test_context_display_does_not_change_lookup_precedence_or_execution(runner, setting):
++    @click.command(context_settings={"show_envvar": setting, "auto_envvar_prefix": "AUTO"})
++    @click.option("--value", envvar="EXPLICIT", default="default")
++    def cmd(value):
++        click.echo(value)
++
++    env = {"EXPLICIT": "explicit", "AUTO_VALUE": "automatic"}
++    for args, expected in [([], "explicit\n"), (["--value", "cli"], "cli\n")]:
++        result = runner.invoke(cmd, args, env=env)
++        assert result.exit_code == 0
++        assert result.output == expected
++    result = runner.invoke(cmd, env={"EXPLICIT": None, "AUTO_VALUE": "automatic"})
++    assert result.exit_code == 0
++    assert result.output == "automatic\n"
++
++
++@pytest.mark.parametrize("option_setting, hint", [(None, "'--value'"), (False, "'--value'"), (True, "'--value' (env var: 'MY_VALUE')")])
++def test_inherited_display_does_not_add_error_hint_but_explicit_true_does(runner, option_setting, hint):
++    cmd = click.Command("cmd", params=[click.Option(["--value"], envvar="MY_VALUE", required=True, show_envvar=option_setting)],
++                        context_settings={"show_envvar": True})
++    result = runner.invoke(cmd, env={"MY_VALUE": None})
++    assert result.exit_code == 2
++    assert result.output.splitlines()[-1] == f"Error: Missing option {hint}."
+diff --git a/tests/test_context_envvar_help_additional.py b/tests/test_context_envvar_help_additional.py
+new file mode 100644
+index 0000000..34d095a
+--- /dev/null
++++ b/tests/test_context_envvar_help_additional.py
+@@ -0,0 +1,62 @@
++import click
++import pytest
++
++
++def test_empty_auto_prefix_still_shows_automatic_name(runner):
++    cmd = click.Command(
++        "cmd",
++        params=[click.Option(["--value"])],
++        context_settings={"show_envvar": True, "auto_envvar_prefix": ""},
++    )
++    result = runner.invoke(cmd, ["--help"])
++    assert result.exit_code == 0
++    line = next(line for line in result.output.splitlines() if "--value" in line)
++    assert line.split("[", 1)[1].split("]", 1)[0] == "env var: _VALUE"
++
++
++@pytest.mark.parametrize(
++    "envvar, expected",
++    [
++        (["FIRST", "SECOND", "THIRD"], "FIRST, SECOND, THIRD"),
++        (("FIRST", "SECOND", "THIRD"), "FIRST, SECOND, THIRD"),
++        ("NAME,WITH,COMMAS", "NAME,WITH,COMMAS"),
++        ("NAME WITH SPACES", "NAME WITH SPACES"),
++    ],
++)
++def test_explicit_names_preserve_order_separator_and_characters(runner, envvar, expected):
++    cmd = click.Command(
++        "cmd",
++        params=[click.Option(["--value"], envvar=envvar)],
++        context_settings={"show_envvar": True, "auto_envvar_prefix": "AUTO"},
++    )
++    result = runner.invoke(cmd, ["--help"], terminal_width=120)
++    assert result.exit_code == 0
++    line = next(line for line in result.output.splitlines() if "--value" in line)
++    assert line.split("[", 1)[1].split("]", 1)[0] == f"env var: {expected}"
++
++
++@pytest.mark.parametrize("settings", [{"multiple": True}, {"prompt": True}, {"nargs": 2}, {"count": True}])
++def test_context_display_applies_to_option_kinds(runner, settings):
++    cmd = click.Command(
++        "cmd",
++        params=[click.Option(["--value"], envvar="VALUE_ENV", **settings)],
++        context_settings={"show_envvar": True},
++    )
++    result = runner.invoke(cmd, ["--help"])
++    assert result.exit_code == 0
++    line = next(line for line in result.output.splitlines() if "--value" in line)
++    assert line.split("[", 1)[1].split("]", 1)[0] == "env var: VALUE_ENV"
++
++
++def test_explicit_display_keeps_three_names_in_error_hint(runner):
++    cmd = click.Command(
++        "cmd",
++        params=[click.Option(["--value"], envvar=["FIRST", "SECOND", "THIRD"],
++                             required=True, show_envvar=True)],
++        context_settings={"show_envvar": True},
++    )
++    result = runner.invoke(cmd, env={"FIRST": None, "SECOND": None, "THIRD": None})
++    assert result.exit_code == 2
++    assert result.output.splitlines()[-1] == (
++        "Error: Missing option '--value' (env var: 'FIRST', 'SECOND', 'THIRD')."
++    )
