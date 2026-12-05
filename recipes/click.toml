@@ -8,7 +8,10 @@ source = "https://github.com/pallets/click"
 license = "BSD-3-Clause"
 commit = "57292a92a56908efe3fd1e5bfaaea4a658181aa8"
 image = "python:3.12-slim"
-setup = ["pip install --no-cache-dir -e . pytest"]
+# click's own tests page output through `less` (tests/test_utils/test_echo_via_pager.py); the slim image lacks
+# it, so without this line 24 of those tests fail at the base commit (decision 30).
+setup = ["apt-get update && apt-get install -y --no-install-recommends less && rm -rf /var/lib/apt/lists/*",
+         "pip install --no-cache-dir -e . pytest"]
 # pyproject.toml sets testpaths = tests, filterwarnings = error and deselects the "stress" marker.
 test_command = "python -m pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml"
 targeted_command = "python -m pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml {targets}"

@@ -53,7 +53,7 @@ Long runs go through GitHub Actions: **Task factory** workflow (`.github/workflo
 - **Stdlib only** (`dependencies = []`); tests use `unittest`. Don't add packages without asking.
 - **No manual edits to generated tasks** (decision 21). A task that fails review is dropped or regenerated.
   Reviewer findings go into role prompts, never into a task's files.
-- **Spending cap**: `TASK_FACTORY_BUDGET_USD` (currently $2.00, about $0.86 left as of 30 Nov), enforced in code across
+- **Spending cap**: `TASK_FACTORY_BUDGET_USD` (currently $5.00, decision 25; about $3.88 spent as of 5 Dec), enforced in code across
   the whole ledger. Don't run `generate`/`harden`/live `demo` without the owner's go-ahead.
 - **Secrets** live in `.env` (gitignored; see `.env.example`). Never commit them.
 - **Validation is the source of truth**: acceptance = three states hold (pass with reference, fail without feature,

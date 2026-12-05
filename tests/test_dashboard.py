@@ -48,11 +48,10 @@ class DashboardTests(unittest.TestCase):
         page = build(self.root, today=date(2026, 11, 22), stamp="2026-11-22 14:00 UTC")
         for expected in [
             "# Factory: progress",
-            "| Days to the deadline (6 Dec) | **14** |",
-            "| Accepted tasks | **1** of 8 wanted |",
-            "1 of 2: blog. **None yet on the main repository (shop)**",
-            "| Candidates so far | 2: 1 accepted, 1 rejected |",
-            "| Model spend | **$0.50** of $2.00 (25%) |",
+            "| Shipped tasks (`output/tasks/`) | **1** of 8 wanted on blog |",
+            "| Candidates | 2: 1 accepted, 1 rejected |",
+            "| Model spend on these candidates | $0.23, or $0.12 a candidate |",
+            "| All model spend in the ledger | **$0.50** of the $2.00 cap |",
             "| Container time | 0.5 hours |",
             "| [Search \\| posts](output/tasks/blog-search/CARD.md) | blog | 2 | 40 | 22 of 23 | 0 → 10 of 10 | $0.13 |",
             "| Voucher limits | shop | wrong versions | the tests let 10 of 37 wrong versions through |",
@@ -79,8 +78,8 @@ class DashboardTests(unittest.TestCase):
             (self.root / path).parent.mkdir(parents=True, exist_ok=True)
             (self.root / path).write_text(text)
         page = build(self.root, today=date(2026, 11, 30), stamp="x")
-        for expected in ["| Accepted tasks | **1** of 8 wanted |",
-                         "| Candidates so far | 3: 1 accepted, 1 failed a later re-check, 1 rejected |",
+        for expected in ["| Shipped tasks (`output/tasks/`) | **1** of 8 wanted on blog |",
+                         "| Candidates | 3: 1 accepted, 1 rejected, 1 failed a later re-check |",
                          "Not counted: [Preferred shipping](output/tasks/shop-shipping/CARD.md).",
                          "| shop | Python, pytest | main | 2 | 0 | $0.26 |"]:
             self.assertIn(expected, page)
@@ -92,10 +91,30 @@ class DashboardTests(unittest.TestCase):
                          "| shop | 2 | 0 |"]:
             self.assertIn(expected, gallery)
 
+    def test_tasks_kept_in_examples_are_counted_and_excused_survivors_shown(self):
+        evidence = {"valid": True, "grading": {"fail_to_pass": ["a"], "pass_to_pass": 40},
+                    "wrong_versions": {"caught": 27, "survived": 9, "judged": 27, "survivors_judged_unobservable": 9,
+                                       "passed": True}}
+        for path, text in {
+            "examples/shop-not-shipped/tasks/shop-alike/task.toml": '[task]\nid = "shop-alike"\ntitle = "Alike"\n',
+            "examples/shop-not-shipped/tasks/shop-alike/generation.json": json.dumps({"cost_usd": 0.2}),
+            "examples/shop-not-shipped/tasks/shop-alike/validation/evidence.json": json.dumps(evidence),
+            "examples/earlier-stacks/rejected/shop-old/rejection.json": json.dumps({"title": "Old", "cost_usd": 0.3}),
+            "output/tasks/blog-search/validation/evidence.json": json.dumps(evidence),
+        }.items():
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text)
+        page = build(self.root, today=date(2026, 12, 5), stamp="x")
+        for expected in ["| Candidates | 3: 2 accepted, 1 rejected. 1 of the accepted are kept in `examples/`, not shipped |",
+                         "27 of 27 (27 of 36 before 9 judged unobservable)",
+                         "| Alike | shop | 27 of 27 (27 of 36 before 9 judged unobservable) | $0.20 |",
+                         "| shop | Python, pytest | main | 3 | 1 | $0.60 |"]:
+            self.assertIn(expected, page)
+
     def test_an_empty_project_still_gives_a_page(self):
         empty = Path(tempfile.mkdtemp())
         page = build(empty, today=date(2026, 11, 22), stamp="now")
-        self.assertIn("| Accepted tasks | **0** |", page)
+        self.assertIn("| Shipped tasks (`output/tasks/`) | **0** on none |", page)
         self.assertIn("None yet.", page)
         self.assertEqual(write(empty).name, "DASHBOARD.md")
 

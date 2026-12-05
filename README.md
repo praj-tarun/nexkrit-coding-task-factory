@@ -1,28 +1,34 @@
 # Coding Task Factory
 
-Innodata AI Hackathon, **Track 1**. A reusable pipeline that turns a real software repository into
-**validated, testable coding tasks** for evaluating AI coding systems.
+Team NEXKRIT (Tarun Prajapati, Shubham Jain), Innodata AI Hackathon, **Track 1**.
 
-> **Judges, start here:** [SUBMISSION.md](SUBMISSION.md), the technical explanation. The sample tasks are
-> `output/tasks/click-*/`: Harbor 0.25 packages on **pallets/click 8.5.1** (`57292a92a56908efe3fd1e5bfaaea4a658181aa8`).
-> To check one, run `harbor run -p output/tasks/<id> -a oracle` (reward 1.0) and `-a nop` (reward 0.0).
->
-> **Progress at a glance:** [DASHBOARD.md](DASHBOARD.md) · **every task with its evidence card:** [GALLERY.md](GALLERY.md). Both are rebuilt after every factory run.
-> **Detail:** [status and next steps](docs/STATUS.md) · [decisions](docs/DECISIONS.md) · [deck plan](docs/DECK.md)
-> Hackathon brief, dates and judging criteria: [docs/HACKATHON.md](docs/HACKATHON.md)
-> Architecture & roadmap: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-> SWE-bench research & how we reference it: [docs/SWE_BENCH.md](docs/SWE_BENCH.md) · Related work / task formats: [docs/RELATED_WORK.md](docs/RELATED_WORK.md)
-> Research: [state of the art](docs/research/SOTA.md) · [build options and plan](docs/research/IDEAS.md) · [reviewer critique](docs/research/REVIEW.md) · [fact check](docs/research/VERIFIED.md) · [judge scoring](docs/research/JUDGE.md)
+The factory turns a real repository into **coding tasks for evaluating AI coding agents**. Each task is a
+ticket, a hidden reference solution, hidden tests and machine-checked evidence. A task ships only if four
+things hold:
+- its tests fail without the feature;
+- they pass with the reference solution;
+- nothing that passed before breaks;
+- they catch at least 80% of deliberately wrong solutions.
 
-**Status (5 Dec 2026):** the submission's tasks come from **pallets/click**, one of the three starter
-repositories the organisers allow. They are exported in the Harbor 0.25 format and checked with Harbor's nop and
-oracle agents. A candidate is accepted only if:
-- the three-state check holds, per test;
-- its tests catch at least 80% of deliberately wrong versions of the reference.
+Models write everything; nobody edits a task by hand.
 
-The same pipeline produced eight tasks earlier on django-oscar (Python), Spring PetClinic (Java), Express
-(JavaScript) and the Flask tutorial app. They are kept as evidence that it is not fitted to one stack. Results,
-open gaps and what is still missing: [docs/STATUS.md](docs/STATUS.md).
+**The submission:** five tasks on **pallets/click 8.5.1** (`57292a92a56908efe3fd1e5bfaaea4a658181aa8`), in the
+Harbor 0.25 format, in [`output/tasks/`](output/tasks/). To check one:
+
+```bash
+pip install "harbor==0.25.*"          # needs docker
+harbor run -p output/tasks/click-opt-in-abbreviated-group-commands -a oracle -k 1 -o out --no-delete -y   # reward 1.0
+harbor run -p output/tasks/click-opt-in-abbreviated-group-commands -a nop    -k 1 -o out --no-delete -y   # reward 0.0
+```
+
+**Start here:**
+- [SUBMISSION.md](SUBMISSION.md): the technical explanation.
+- [GALLERY.md](GALLERY.md): every task with its evidence card, and the funnel. Two click runs made 14
+  candidates; 12 were accepted and 2 rejected, and 5 ship.
+- An example card: [Opt-in abbreviated group commands](output/tasks/click-opt-in-abbreviated-group-commands/CARD.md).
+
+**No docker?** You can still read the gallery and any task's `CARD.md`, `instruction.md` and `validation/`,
+and run the factory's own unit tests (below). The container checks are skipped.
 
 ## Pipeline
 
@@ -59,8 +65,14 @@ recipe (repository @ base commit) ──► environment image ──► baseline
 
 ## Quick start
 
+Requirements:
+- Python 3.11 or later; the factory uses the standard library only.
+- Docker, for `env`, `validate` and `demo`.
+- Harbor 0.25, for `harbor-check`.
+- A model key and a spending cap, for `generate`, `harden` and `review`.
+
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 
 # Build a repository's environment image and record its baseline (needs docker; network for this step only)
@@ -94,7 +106,8 @@ package (`validate`) needs no key.
 
 ### Demo
 
-One candidate on the Flask app, generated and checked end to end (the three states, then the wrong-version
+The recorded demo predates the switch to click. It runs on the Flask tutorial app, which is kept as a small,
+fast test fixture, not as a submission repository. It shows one candidate on the Flask app, generated and checked end to end (the three states, then the wrong-version
 grid), ending with its evidence card. Packages go to `workspace/demo/output`, never to `output/`.
 
 ```bash
@@ -156,6 +169,11 @@ src/task_factory/
 └── packaging/             # write/read task packages; harbor.py: Harbor 0.25 export
 recipes/                   # one TOML file per target repository
 examples/handwritten/      # hand-written task used to exercise the checker
+examples/click-not-shipped/  # 7 accepted click tasks not shipped (too alike), with the reason
+examples/earlier-stacks/   # 8 tasks made before the guide arrived: django-oscar, PetClinic, Express, Flask app
+.claude/agents/            # reviewer personas (used in the in-pipeline Gemini panel and during the build)
+CLAUDE.md                  # instructions for the AI coding assistant used to build the factory
+graphify-out/              # generated map of the code (GRAPH_REPORT.md)
 .github/workflows/         # CI (own tests) and the one-click factory run
 ledger/                    # ledger.jsonl: every model call and its cost
 output/                    # generated packages: tasks/ (accepted) and rejected/, each with its evidence
@@ -163,3 +181,11 @@ config/factory.example.toml
 docs/                      # hackathon brief, research, decisions, status
 tests/                     # unit tests, plus container tests on the Flask tutorial app
 ```
+
+## Further reading
+
+- Progress and roadmap: [DASHBOARD.md](DASHBOARD.md) · [docs/STATUS.md](docs/STATUS.md) · decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
+- Hackathon brief and rules: [docs/HACKATHON.md](docs/HACKATHON.md) · architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Background research (written during planning): [SWE-bench](docs/SWE_BENCH.md) · [related work](docs/RELATED_WORK.md) ·
+  [state of the art](docs/research/SOTA.md) · [build options](docs/research/IDEAS.md) · [critique](docs/research/REVIEW.md) ·
+  [fact check](docs/research/VERIFIED.md) · [scoring rehearsal](docs/research/JUDGE.md)

@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from .cards import Loaded, cell, judged, load_all, read_toml, short, write_all
+from .cards import Loaded, cell, judged, load_all, load_task, read_toml, short, task_totals, write_all
 
 STATE_MARK = {"done": "✅ done", "in_progress": "🔄 in progress", "todo": "⬜ to do", "blocked": "⛔ blocked"}
 
@@ -29,13 +29,28 @@ def _row(t: dict) -> dict:
         "id": t["id"], "title": t["title"], "recipe": t["recipe"],
         "fail_to_pass": len(grading.get("fail_to_pass") or []),
         "pass_to_pass": grading.get("pass_to_pass"),
-        "grid": f"{grid['caught']} of {judged(grid)}" if grid else "not run",
+        "grid": (f"{grid['caught']} of {judged(grid)}"
+                 + (f" ({grid['caught']} of {grid['caught'] + grid['survived']} before {x} judged unobservable)"
+                    if (x := grid.get("survivors_judged_unobservable")) else "")) if grid else "not run",
         "hunter": (f"{before.get('caught', 0)} → {after.get('caught', 0)} of {after.get('caught', 0) + after.get('survived', 0)}"
                    if after else "not run"),
         "cost": t["totals"]["cost_usd"],
         "stage": hardened.get("stage") or made.get("stage") or "",
         "reason": hardened.get("reason") or made.get("reason") or "",
     }
+
+
+def _kept(root: Path, loaded: Loaded) -> dict[str, list[dict]]:
+    """Packages kept outside output/ (examples/<set>/tasks and rejected), so the funnel counts every candidate."""
+    totals = task_totals(loaded.ledger.events)
+    sets: dict[str, list[dict]] = {}
+    for kind in ("tasks", "rejected"):
+        for folder in sorted((root / "examples").glob(f"*/{kind}/*")):
+            if folder.is_dir():
+                t = _row(load_task(folder, loaded.recipes, totals))
+                t["kind"], t["set"] = kind, folder.parent.parent.name
+                sets.setdefault(t["set"], []).append(t)
+    return sets
 
 
 def build(root: Path, today: date | None = None, stamp: str | None = None, loaded: Loaded | None = None) -> str:
@@ -58,26 +73,29 @@ def build(root: Path, today: date | None = None, stamp: str | None = None, loade
     lines = [f"# {project.get('name', 'Project')}: progress", "",
              f"*Generated {stamp} by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, "
              "`ledger/` and `docs/roadmap.toml` after every factory run.*", "", "## At a glance", "", "| | |", "|---|---|"]
-    if project.get("deadline"):
-        deadline = date.fromisoformat(str(project["deadline"]))
-        lines.append(f"| Days to the deadline ({deadline.day} {deadline.strftime('%b')}) | **{(deadline - today).days}** |")
+    kept = _kept(root, loaded)
+    unshipped = [t for name, ts in kept.items() if name.endswith("not-shipped") for t in ts if t["kind"] == "tasks"]
     stacks = sorted({t["recipe"] for t in accepted})
-    main = [name for name, r in recipes.items() if r.get("role") == "main"]
-    missing = [name for name in main if name not in stacks]
+    candidates = accepted + rejected + failed + unshipped
+    panel = sum(v for m, v in by_model.items() if m.startswith("gemini"))
+    made = sum(t["cost"] for t in candidates)
     lines += [
-        f"| Accepted tasks | **{len(accepted)}**" + (f" of {target} wanted" if target else "") + " |",
-        f"| Repositories with an accepted task | {len(stacks)} of {len(recipes)}: {', '.join(stacks) or 'none'}"
-        + (f". **None yet on the main repository ({', '.join(missing)})**" if missing else "") + " |",
-        f"| Candidates so far | {len(accepted) + len(rejected) + len(failed)}: {len(accepted)} accepted, "
-        + (f"{len(failed)} failed a later re-check, " if failed else "") + f"{len(rejected)} rejected |",
-        f"| Model spend | **{_money(spent)}**" + (f" of {_money(cap)} ({spent / cap:.0%})" if cap else "") + " |",
+        f"| Shipped tasks (`output/tasks/`) | **{len(accepted)}**" + (f" of {target} wanted" if target else "")
+        + f" on {', '.join(stacks) or 'none'} |",
+        f"| Candidates | {len(candidates)}: {len(accepted) + len(unshipped)} accepted, {len(rejected)} rejected"
+        + (f", {len(failed)} failed a later re-check" if failed else "")
+        + (f". {len(unshipped)} of the accepted are kept in `examples/`, not shipped" if unshipped else "") + " |",
+        f"| Model spend on these candidates | {_money(made)}, or {_money(made / len(candidates)) if candidates else '$0'} a candidate |",
+        f"| All model spend in the ledger | **{_money(spent)}**" + (f" of the {_money(cap)} cap" if cap else "")
+        + (f"; includes {_money(panel)} of reviewer-panel calls on Gemini, priced at list rate though the key was"
+           " on the free tier" if panel else "") + " |",
         f"| Container time | {container_hours:.1f} hours |", ""]
 
     lines += ["## Accepted tasks", "",
               "Each title opens the task's evidence card; [GALLERY.md](GALLERY.md) has all of them with the funnel. "
               "A task is accepted when the three states hold (the new tests pass with the reference, fail without the "
               "feature, and nothing that passed before breaks) and its tests catch at least 80% of deliberately wrong "
-              "versions of the reference. \"Hunter\" counts the wrong versions written by a model that had read the "
+              "versions of the reference. A survivor that a model judged unobservable through the interface (a change to a docstring or a type hint, say) is listed in the evidence but not counted; the raw figure is in brackets. \"Hunter\" counts the wrong versions written by a model that had read the "
               "tests: caught at first → caught after the test writer's strengthening round.", ""]
     if accepted:
         lines += ["| Task | Repository | Fail without the feature | Still passing | Wrong versions caught | Hunter | Cost |",
@@ -97,11 +115,22 @@ def build(root: Path, today: date | None = None, stamp: str | None = None, loade
     else:
         lines.append("None.")
 
-    lines += ["", "## By repository", "", "| Repository | Stack | Role | Candidates | Accepted | Model cost |", "|---|---|---|---|---|---|"]
+    if unshipped:
+        lines += ["", "## Accepted but not shipped", "",
+                  "Passed the same gate; kept unedited in `examples/`, with the reason in that folder's README.", "",
+                  "| Task | Repository | Wrong versions caught | Cost |", "|---|---|---|---|"]
+        lines += [f"| {cell(t['title'])} | {t['recipe']} | {t['grid']} | {_money(t['cost'])} |" for t in unshipped]
+
+    lines += ["", "## By repository", "", "Packages in `output/` and in `examples/`, with what their candidates cost.", "",
+              "| Repository | Stack | Role | Candidates | Accepted | Model cost |", "|---|---|---|---|---|---|"]
+    everything = candidates + [t for name, ts in kept.items() if not name.endswith("not-shipped") for t in ts]
     for name, r in recipes.items():
-        mine = [t for t in accepted + rejected + failed if t["recipe"] == name]
+        mine = [t for t in everything if t["recipe"] == name]
+        if not mine:
+            continue
+        ok = sum(1 for t in mine if t in accepted or t.get("kind") == "tasks")
         lines.append(f"| {name} | {cell(r.get('stack', ''))} | {cell(r.get('role', ''))} | {len(mine)} | "
-                     f"{sum(t in accepted for t in mine)} | {_money(sum(t['cost'] for t in mine))} |")
+                     f"{ok} | {_money(sum(t['cost'] for t in mine))} |")
     if by_model:
         lines += ["", "Spend by model: " + "; ".join(f"`{m}` {_money(v)}" for m, v in sorted(by_model.items(), key=lambda kv: -kv[1])) + "."]
 

@@ -35,9 +35,9 @@
 | Fail without the feature, pass with it | **43** (43 failed); failed in each of 3 runs |
 | Fail without the feature but pass against a stub that only defines the new names (not counted) | 0 |
 | Pass either way (guard tests: they pin down behaviour that must not change) | 106 |
-| Existing tests that keep passing | **2410** |
+| Existing tests that keep passing | **2434** |
 | Existing tests that stop passing | **0** |
-| Existing tests left out of the check because they were unstable or always failed before the change | 0 unstable, 24 always failing |
+| Existing tests left out of the check because they were unstable or always failed before the change | 0 unstable, 0 always failing |
 
 ## The three-state check
 
@@ -45,10 +45,10 @@ Each state ran in a fresh container with the network switched off.
 
 | State | What runs | Expected | Result | Time |
 |---|---|---|---|---|
-| baseline | the existing suite, untouched | pass | ✅ pass | 15 s |
-| reference applied | new tests and the whole suite, with the reference | pass | ✅ pass | 8 s |
-| feature removed | the new tests, without the reference | fail | ✅ fail | 4 s |
-| stub applied | the new tests, against a stub of the reference that defines its names and does nothing | fail | ✅ fail | 2 s |
+| baseline | the existing suite, untouched | pass | ✅ pass | 11 s |
+| reference applied | new tests and the whole suite, with the reference | pass | ✅ pass | 6 s |
+| feature removed | the new tests, without the reference | fail | ✅ fail | 3 s |
+| stub applied | the new tests, against a stub of the reference that defines its names and does nothing | fail | ✅ fail | 1 s |
 
 Warnings recorded by the check:
 

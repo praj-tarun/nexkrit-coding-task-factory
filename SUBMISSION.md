@@ -12,7 +12,8 @@ The factory is a pipeline. It reads a real repository at a pinned commit and tur
 in the Harbor 0.25 format. Tasks are never written by hand.
 
 **Repository and starting point:** `pallets/click` at release **8.5.1**,
-commit `57292a92a56908efe3fd1e5bfaaea4a658181aa8`. The suite passes there.
+commit `57292a92a56908efe3fd1e5bfaaea4a658181aa8`. The whole suite passes there in the task environment. The
+environment installs `less`, which click's pager tests need (decision 30).
 
 **Sample tasks:** the five packages in `output/tasks/click-*/`. Two runs on 5 Dec made 14 candidates: 12 were
 accepted and 2 rejected. Five were shipped for spread across click's code; the other seven accepted tasks are
@@ -37,6 +38,17 @@ Each package holds:
 | `review/panel.md` | Advisory reviewer brief from a second model family |
 
 ## 2. How a task is made
+
+Terms used below:
+- **Fail-to-pass and pass-to-pass:** new tests that must fail before the feature and pass after it; existing
+  tests that must keep passing.
+- **Three-state check:** each test is run against the base commit, the reference solution, and the reference
+  with its feature removed.
+- **Stub control:** the reference with its new names kept but its logic removed. A test that passes against
+  it is not evidence of the feature.
+- **Wrong-version grid:** deliberately wrong versions of the reference. The tests must tell them apart from the
+  right one.
+- **Gap hunter:** a model that reads the tests and writes wrong versions that might slip past them.
 
 ```
 recipe ─► environment image + baseline (suite run twice; unstable tests leave the regression set)
@@ -72,21 +84,26 @@ The full log, with dates, is in [docs/DECISIONS.md](docs/DECISIONS.md).
   outcomes are read per test from JUnit reports, not from exit codes:
   - A killed run, a missing report or a patch that does not apply is an error, never a pass or a fail.
   - The tests-only state runs three times; a test that passes in any run is not counted as fail-to-pass.
-  - A stub control empties the reference's logic. A test that passes against the stub is not counted as
-    fail-to-pass.
+  - A stub control empties the reference's logic. A test that passes against the stub does not count towards
+    acceptance, because it does not show the feature works. It still fails without the feature, so Harbor's
+    `fail_to_pass.json` keeps it. That is why `task.toml` can list more fail-to-pass tests than the card counts.
 - **Mutation testing as the acceptance gate.** The guide recommends it; the factory requires it. The tests must
-  catch at least 80% of wrong versions, overall and per kind. The wrong versions are:
+  catch at least 80% of wrong versions, overall and for each kind with at least five versions. The wrong
+  versions are:
   - the reference with one hunk left out;
   - single-operator mutants of added lines;
   - model-written wrong implementations, each told which requirement to break;
   - a gap hunter's versions, written after reading the tests.
 
-  Survivors are listed in the evidence.
+  Some survivors cannot be caught by any test, for example a change only to a docstring or a type hint. A
+  model, the same one that generates, judges these, and they are listed but not counted. Each card gives the
+  raw figure too. The lowest raw rate among the five tasks is 75% (27 of 36), on *Show environment variables
+  throughout command help*. Its nine excused versions change only docstrings and type hints.
 - **Harbor, checked with Harbor.** The fail-to-pass and pass-to-pass lists come from the factory's own per-test
   check. Guard tests, which pass with and without the feature, go into pass-to-pass. `tests/test.sh` applies the
   guide's reward rule: 0.0 if any pass-to-pass test fails, otherwise the share of fail-to-pass tests that pass.
-  Before applying the hidden tests it resets the test folder to the base commit, so a planted `conftest.py` has
-  no effect. `task-factory harbor-check` runs `harbor run -a nop` and `-a oracle` on every package, and records
+  Before applying the hidden tests it resets `tests/` to the base commit, so a `conftest.py` planted there has
+  no effect. Files outside `tests/` are not reset. `task-factory harbor-check` runs `harbor run -a nop` and `-a oracle` on every package, and records
   the rewards in `validation/harbor.json`.
 - **No manual edits** (decision 21). A task that fails review is dropped or regenerated, never fixed by hand.
   Every `task.toml` records `manual_edits = 0`.
@@ -169,7 +186,7 @@ for spread across code areas; that is a limitation (§8).
   `CARD.md`. The overview is in [GALLERY.md](GALLERY.md) and [DASHBOARD.md](DASHBOARD.md).
 - **Failure cases:** every rejected candidate, with the stage and the reason, in `output/rejected/`.
 - **The factory's own tests:** `python -m unittest discover -s tests`, run on every push by the CI workflow.
-  27 of them run real containers.
+  28 of them run real containers; they are skipped on a machine without docker.
 
 Known limitations, stated plainly:
 

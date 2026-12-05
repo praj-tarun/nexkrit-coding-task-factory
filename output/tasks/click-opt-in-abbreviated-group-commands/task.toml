@@ -18,7 +18,7 @@ category = "feature_request"
 language = "python"
 difficulty = "medium"
 fail_to_pass_tests = 19
-pass_to_pass_tests = 2422
+pass_to_pass_tests = 2446
 generated_by = "task-factory (Coding Task Factory, team NEXKRIT)"
 
 [repository]
