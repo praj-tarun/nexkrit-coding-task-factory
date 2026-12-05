@@ -60,7 +60,7 @@ def build(root: Path, today: date | None = None, stamp: str | None = None, loade
              "`ledger/` and `docs/roadmap.toml` after every factory run.*", "", "## At a glance", "", "| | |", "|---|---|"]
     if project.get("deadline"):
         deadline = date.fromisoformat(str(project["deadline"]))
-        lines.append(f"| Days to the deadline ({deadline.strftime('%-d %b')}) | **{(deadline - today).days}** |")
+        lines.append(f"| Days to the deadline ({deadline.day} {deadline.strftime('%b')}) | **{(deadline - today).days}** |")
     stacks = sorted({t["recipe"] for t in accepted})
     main = [name for name, r in recipes.items() if r.get("role") == "main"]
     missing = [name for name in main if name not in stacks]

@@ -5,7 +5,7 @@
 name = "Coding Task Factory"
 deadline = "2026-12-06"
 budget_usd = 5.00
-target_tasks = 13  # 8 on the earlier stacks, plus 5 on click for the submission
+target_tasks = 5  # the guide asks for 5 distinct tasks on click; earlier-stack tasks are in examples/earlier-stacks/
 
 [[milestone]]
 due = "21 Nov"

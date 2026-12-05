@@ -14,39 +14,22 @@
 | [Hexadecimal input for integer parameters](output/tasks/click-hexadecimal-input-for-integer-parameters/CARD.md) | click | CLI users often copy numeric masks and identifiers written in hexadecimal. | 1 file(s), +14 −0 | 109 | 27 of 27 | 6 of 6 | $0.11 |
 | [Unix timestamps for DateTime parameters](output/tasks/click-unix-timestamps-for-datetime-parameters/CARD.md) | click | CLI users sometimes receive timestamps as Unix seconds rather than formatted dates. | 1 file(s), +26 −1 | 95 | 42 of 44 | 5 of 6 | $0.13 |
 | [URL-safe UUID input](output/tasks/click-url-safe-uuid-input/CARD.md) | click | CLI users who copy UUIDs into URLs or configuration often encounter their compact URL-safe Base64 representation. | 1 file(s), +19 −0 | 49 | 27 of 29 | 3 of 5 | $0.11 |
-| [Accept labelled voucher codes](output/tasks/django-oscar-accept-labelled-voucher-codes/CARD.md) | django-oscar | Shoppers sometimes copy a voucher together with its “Voucher:” label from a promotion. | 1 file(s), +15 −7 | 21 | 22 of 23 | 5 of 6 | $0.13 |
-| [Preferred default shipping methods](output/tasks/django-oscar-preferred-default-shipping-methods/CARD.md) | django-oscar | A storefront integrating Oscar needs to nominate preferred shipping methods for a basket estimate while still falling back safely when a pr… | 1 file(s), +20 −2 | 64 | 37 of 37 | 7 of 8 | $0.16 |
-| [Minimal responses for write requests](output/tasks/express-minimal-responses-for-write-requests/CARD.md) | express | API clients sometimes need only confirmation that a write succeeded, not the representation returned by the route. | 1 file(s), +21 −0 | 65 | 34 of 34 | 7 of 7 | $0.11 |
-| [Opt-in JSON hijacking prefix](output/tasks/express-opt-in-json-hijacking-prefix/CARD.md) | express | Application developers serving sensitive JSON need an opt-in way to make responses unsuitable for direct execution as JavaScript while keep… | 1 file(s), +4 −0 | 23 | 23 of 23 | 6 of 7 | $0.12 |
-| [Strict JSONP callback names](output/tasks/express-strict-jsonp-callback-names/CARD.md) | express | Applications using JSONP need a way to avoid silently rewriting malformed callback names into different JavaScript expressions. | 1 file(s), +6 −0 | 21 | 22 of 23 | 5 of 6 | $0.13 |
-| [Post body character limit](output/tasks/flaskr-post-body-character-limit/CARD.md) | flaskr | Authors need a clear, consistent size limit for post bodies so unusually large submissions cannot overwhelm the blog page. | 1 file(s), +6 −2 | 25 | 32 of 32 | 6 of 7 | $0.06 |
-| [Keep control characters out of pet names](output/tasks/spring-petclinic-keep-control-characters-out-of-pet-names/CARD.md) | spring-petclinic | Clinic staff need pet names to display consistently on forms and owner records. | 1 file(s), +3 −0 | 234 | 24 of 24 | 6 of 6 | $0.12 |
-| [Prevent duplicate visit bookings](output/tasks/spring-petclinic-prevent-duplicate-visit-bookings/CARD.md) | spring-petclinic | Owners need to avoid accidentally booking the same pet twice on the same day, so the visit form should warn them before saving a conflictin… | 1 file(s), +8 −0 | 36 | 25 of 25 | 5 of 5 | $0.15 |
 
 ## Funnel
 
-19 candidates generated, **16 accepted** (84%).
+8 candidates generated, **8 accepted** (100%).
 
 | Stopped at | Candidates |
 |---|---|
-| three-state check | 3 |
-| accepted | 16 |
+| accepted | 8 |
 
 | Repository | Candidates | Accepted |
 |---|---|---|
 | click | 8 | 8 |
-| django-oscar | 3 | 2 |
-| express | 3 | 3 |
-| flaskr | 3 | 1 |
-| spring-petclinic | 2 | 2 |
+| django-oscar | 0 | 0 |
+| express | 0 | 0 |
+| flaskr | 0 | 0 |
+| spring-petclinic | 0 | 0 |
 
-- All model spend so far, smoke tests, rejected candidates and re-checks included: **$2.06**, or **$0.13 per accepted task**.
+- All model spend so far, smoke tests, rejected candidates and re-checks included: **$2.06**, or **$0.26 per accepted task**.
 - Median time to generate and check one candidate: 5 minutes (range 2 to 22); a re-check with the grid adds more.
-
-## Rejected candidates
-
-| Candidate | Repository | Stopped at | Why |
-|---|---|---|---|
-| [Stable search ordering](output/rejected/django-oscar-stable-search-ordering/) | django-oscar | three-state check | no new test fails without the feature; 2 new test(s) do not pass with the reference solution (repair rounds changed nothing) |
-| [Add a personal post archive](output/rejected/flaskr-add-a-personal-post-archive/) | flaskr | three-state check | 1 existing test(s) stop passing (repair rounds changed nothing) |
-| [Sort posts by date or title](output/rejected/flaskr-sort-posts-by-date-or-title/) | flaskr | three-state check | 11 new test(s) do not pass with the reference solution (the repair round changed nothing) |

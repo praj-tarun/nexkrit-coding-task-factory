@@ -1,15 +1,15 @@
 # Coding Task Factory: progress
 
-*Generated 2026-12-05 10:48 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-12-05 10:51 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
 | | |
 |---|---|
 | Days to the deadline (6 Dec) | **1** |
-| Accepted tasks | **16** of 13 wanted |
-| Repositories with an accepted task | 5 of 5: click, django-oscar, express, flaskr, spring-petclinic |
-| Candidates so far | 19: 16 accepted, 3 rejected |
+| Accepted tasks | **8** of 13 wanted |
+| Repositories with an accepted task | 1 of 5: click. **None yet on the main repository (django-oscar)** |
+| Candidates so far | 8: 8 accepted, 0 rejected |
 | Model spend | **$2.06** of $5.00 (41%) |
 | Container time | 2.7 hours |
 
@@ -27,32 +27,20 @@ Each title opens the task's evidence card; [GALLERY.md](GALLERY.md) has all of t
 | [Hexadecimal input for integer parameters](output/tasks/click-hexadecimal-input-for-integer-parameters/CARD.md) | click | 58 | 2410 | 27 of 27 | 0 → 10 of 10 | $0.11 |
 | [Unix timestamps for DateTime parameters](output/tasks/click-unix-timestamps-for-datetime-parameters/CARD.md) | click | 78 | 2410 | 42 of 44 | 0 → 10 of 10 | $0.13 |
 | [URL-safe UUID input](output/tasks/click-url-safe-uuid-input/CARD.md) | click | 42 | 2410 | 27 of 29 | 0 → 8 of 10 | $0.11 |
-| [Accept labelled voucher codes](output/tasks/django-oscar-accept-labelled-voucher-codes/CARD.md) | django-oscar | 9 | 1802 | 22 of 23 | 0 → 10 of 10 | $0.13 |
-| [Preferred default shipping methods](output/tasks/django-oscar-preferred-default-shipping-methods/CARD.md) | django-oscar | 51 | 1803 | 37 of 37 | 0 → 10 of 10 | $0.16 |
-| [Minimal responses for write requests](output/tasks/express-minimal-responses-for-write-requests/CARD.md) | express | 30 | 1282 | 34 of 34 | 0 → 10 of 10 | $0.11 |
-| [Opt-in JSON hijacking prefix](output/tasks/express-opt-in-json-hijacking-prefix/CARD.md) | express | 18 | 1282 | 23 of 23 | 0 → 10 of 10 | $0.12 |
-| [Strict JSONP callback names](output/tasks/express-strict-jsonp-callback-names/CARD.md) | express | 11 | 1282 | 22 of 23 | 0 → 10 of 10 | $0.13 |
-| [Post body character limit](output/tasks/flaskr-post-body-character-limit/CARD.md) | flaskr | 16 | 24 | 32 of 32 | 0 → 10 of 10 | $0.06 |
-| [Keep control characters out of pet names](output/tasks/spring-petclinic-keep-control-characters-out-of-pet-names/CARD.md) | spring-petclinic | 230 | 77 | 24 of 24 | 0 → 10 of 10 | $0.12 |
-| [Prevent duplicate visit bookings](output/tasks/spring-petclinic-prevent-duplicate-visit-bookings/CARD.md) | spring-petclinic | 17 | 77 | 25 of 25 | 0 → 10 of 10 | $0.15 |
 
 ## Rejected candidates
 
-| Candidate | Repository | Stopped at | Why |
-|---|---|---|---|
-| Stable search ordering | django-oscar | validate | no new test fails without the feature; 2 new test(s) do not pass with the reference solution (repair rounds changed nothing) |
-| Add a personal post archive | flaskr | validate | 1 existing test(s) stop passing (repair rounds changed nothing) |
-| Sort posts by date or title | flaskr | validate | 11 new test(s) do not pass with the reference solution (the repair round changed nothing) |
+None.
 
 ## By repository
 
 | Repository | Stack | Role | Candidates | Accepted | Model cost |
 |---|---|---|---|---|---|
 | click | Python, click, pytest | submission | 8 | 8 | $0.92 |
-| django-oscar | Python, Django, pytest | main | 3 | 2 | $0.30 |
-| express | JavaScript, Node.js, mocha | third stack | 3 | 3 | $0.36 |
-| flaskr | Python, Flask, pytest | fast fixture | 3 | 1 | $0.07 |
-| spring-petclinic | Java, Spring Boot, Maven | second stack | 2 | 2 | $0.27 |
+| django-oscar | Python, Django, pytest | main | 0 | 0 | $0.00 |
+| express | JavaScript, Node.js, mocha | third stack | 0 | 0 | $0.00 |
+| flaskr | Python, Flask, pytest | fast fixture | 0 | 0 | $0.00 |
+| spring-petclinic | Java, Spring Boot, Maven | second stack | 0 | 0 | $0.00 |
 
 Spend by model: `gpt-6.1-terra` $2.02; `gpt-6-luna` $0.04.
 

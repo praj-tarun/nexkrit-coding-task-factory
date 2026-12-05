@@ -32,4 +32,9 @@ Good areas: options and their sources (environment variables, defaults, flags), 
 conversion and error messages, help and usage output, context settings, groups and command lookup,
 prompts and confirmation through CliRunner input, shell completion results, exit codes and errors.
 The library has no database and no network; do not add dependencies.
+Spread: the existing tasks all add an input format to a parameter type in types.py. Do not propose another
+new input format or parameter-type conversion. Choose behaviour that lives elsewhere: how an option finds its
+value (environment variables, default_map, flag values, multiple and nargs), help and usage text
+(formatting.py, Command.format_help), group and command lookup (aliases, chaining, invoke_without_command),
+context settings, prompts and confirmation, shell completion results, exceptions and exit codes, or CliRunner.
 """
