@@ -1,0 +1,30 @@
+{
+  "attempt": "a-4877252c",
+  "accepted": false,
+  "stage": "wrong_versions",
+  "reason": "the tests let 12 of 35 wrong versions through (caught rate 0.657, required 0.8; targeted versions: 0.0)",
+  "task_id": "click-separate-deprecated-commands-in-group-help",
+  "title": "Separate deprecated commands in group help",
+  "repair_rounds": 1,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 0,
+  "wrong_versions": "23/35 caught",
+  "notes": [
+    "strengthened tests dropped: they did not pass the three-state check (1 new test(s) do not pass with the reference solution)"
+  ],
+  "cost_usd": 0.22838,
+  "model_seconds": 168.71,
+  "container_seconds": 108.71,
+  "out_of_budget": false,
+  "package_dir": "output/rejected/click-separate-deprecated-commands-in-group-help",
+  "recipe": "click",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": []
+}

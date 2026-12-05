@@ -1,0 +1,21 @@
+[
+  "tests.test_command_abbreviations::test_abbreviations_apply_at_each_chain_position",
+  "tests.test_command_abbreviations::test_abbreviations_are_not_inherited_by_nested_groups",
+  "tests.test_command_abbreviations::test_abbreviations_are_opt_in_and_decorator_enables_them",
+  "tests.test_command_abbreviations::test_ambiguous_distinct_names_sorted_and_no_callback_runs",
+  "tests.test_command_abbreviations::test_candidates_use_listing_and_lookup_exclude_hidden_and_missing",
+  "tests.test_command_abbreviations::test_collection_includes_commands_from_sources",
+  "tests.test_command_abbreviations::test_normalize_token_but_not_registered_names",
+  "tests.test_command_abbreviations::test_resolve_command_resilient_unique_ambiguous_and_unmatched[False]",
+  "tests.test_command_abbreviations::test_resolve_command_resilient_unique_ambiguous_and_unmatched[True]",
+  "tests.test_command_abbreviations::test_unique_candidate_uses_full_name_for_context_default_map_and_arguments",
+  "tests.test_command_abbreviations_additional::test_group_constructor_accepts_name_positionally_and_by_keyword[False]",
+  "tests.test_command_abbreviations_additional::test_group_constructor_accepts_name_positionally_and_by_keyword[True]",
+  "tests.test_command_abbreviations_additional::test_hidden_exact_name_wins_even_if_visible_prefix_candidates_are_ambiguous",
+  "tests.test_command_abbreviations_additional::test_resilient_ambiguous_returns_no_command_and_preserves_tail",
+  "tests.test_command_abbreviations_regressions::test_ambiguity_reports_all_candidate_names_in_python_order[all-candidates]",
+  "tests.test_command_abbreviations_regressions::test_ambiguity_reports_all_candidate_names_in_python_order[python-string-order]",
+  "tests.test_command_abbreviations_regressions::test_ambiguity_reports_all_candidate_names_in_python_order[unicode-repr]",
+  "tests.test_command_abbreviations_regressions::test_long_unique_prefix_resolves",
+  "tests.test_command_abbreviations_regressions::test_visible_deprecated_command_is_an_abbreviation_candidate"
+]

@@ -1,0 +1,48 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..cfc5c2a 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2710,11 +2710,10 @@ class Parameter(ABC):
+ 
+         - the :attr:`envvar` property is not set on the :class:`Parameter`,
+         - the environment variable is not found in the environment,
+-        - the variable is found in the environment but its value is empty (i.e. the
+-          environment variable is present but has an empty string).
++        - the variable is found but its value is empty or ``__CLICK_IGNORE__``.
+ 
+         If :attr:`envvar` is setup with multiple environment variables,
+-        then only the first non-empty value is returned.
++        then only the first non-empty, non-ignored value is returned.
+ 
+         .. caution::
+ 
+@@ -2730,17 +2729,15 @@ class Parameter(ABC):
+         if isinstance(self.envvar, str):
+             rv = os.environ.get(self.envvar)
+ 
+-            if rv:
++            if rv and rv != "__CLICK_IGNORE__":
+                 return rv
+         else:
+             for envvar in self.envvar:
+                 rv = os.environ.get(envvar)
+ 
+-                # Return the first non-empty value of the list of environment variables.
+-                if rv:
++                # Return the first non-empty, non-ignored value.
++                if rv and rv != "__CLICK_IGNORE__":
+                     return rv
+-                # Else, absence of value is interpreted as an environment variable that
+-                # is not set, so proceed to the next one.
+ 
+         return None
+ 
+@@ -3571,7 +3568,7 @@ class Option(Parameter):
+             envvar = f"{ctx.auto_envvar_prefix}_{self.name.upper()}"
+             rv = os.environ.get(envvar)
+ 
+-            if rv:
++            if rv and rv != "__CLICK_IGNORE__":
+                 return rv
+ 
+         return None

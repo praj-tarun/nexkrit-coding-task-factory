@@ -1,0 +1,244 @@
+diff --git a/tests/test_ignore_environment_marker.py b/tests/test_ignore_environment_marker.py
+new file mode 100644
+index 0000000..ab65a7a
+--- /dev/null
++++ b/tests/test_ignore_environment_marker.py
+@@ -0,0 +1,194 @@
++import click
++import pytest
++from click.core import ParameterSource
++
++
++MARKER = "__CLICK_IGNORE__"
++
++
++@pytest.mark.parametrize("kind", ["option", "argument", "auto"])
++@pytest.mark.parametrize("raw", [MARKER, " __CLICK_IGNORE__", "__CLICK_IGNORE__ ", "__click_ignore__", "x__CLICK_IGNORE__", "__CLICK_IGNORE__x"])
++def test_only_exact_raw_environment_marker_is_absent(runner, kind, raw):
++    seen = []
++
++    @click.command()
++    @click.pass_context
++    def cli(ctx, name):
++        seen.append((name, ctx.get_parameter_source("name")))
++
++    if kind == "argument":
++        cli = click.argument("name", envvar="IGNORE_NAME", default="fallback")(cli)
++    else:
++        cli = click.option("--name", envvar="IGNORE_NAME" if kind == "option" else None, default="fallback")(cli)
++
++    env = {"IGNORE_NAME": None, "IGNORE_AUTO_NAME": None}
++    env["IGNORE_AUTO_NAME" if kind == "auto" else "IGNORE_NAME"] = raw
++    result = runner.invoke(cli, env=env, auto_envvar_prefix="IGNORE_AUTO")
++    assert result.exit_code == 0
++    assert seen == [("fallback", ParameterSource.DEFAULT) if raw == MARKER else (raw, ParameterSource.ENVIRONMENT)]
++
++
++@pytest.mark.parametrize("kind", ["option", "argument"])
++@pytest.mark.parametrize("container", [list, tuple])
++@pytest.mark.parametrize("skipped", [None, "", MARKER])
++def test_sequence_skips_absent_empty_and_marker_in_order(runner, kind, container, skipped):
++    seen = []
++
++    @click.command()
++    @click.pass_context
++    def cli(ctx, name):
++        seen.append((name, ctx.get_parameter_source(name="name")))
++
++    envvars = container(["IGNORE_FIRST", "IGNORE_SECOND", "IGNORE_THIRD"])
++    if kind == "option":
++        cli = click.option("--name", envvar=envvars, default="fallback")(cli)
++    else:
++        cli = click.argument("name", envvar=envvars, default="fallback")(cli)
++    result = runner.invoke(cli, env={"IGNORE_FIRST": skipped, "IGNORE_SECOND": "second", "IGNORE_THIRD": "third", "IGNORE_AUTO_NAME": "auto"}, auto_envvar_prefix="IGNORE_AUTO")
++    assert result.exit_code == 0
++    assert seen == [("second", ParameterSource.ENVIRONMENT)]
++
++
++@pytest.mark.parametrize("kind", ["option", "argument"])
++@pytest.mark.parametrize("container", [list, tuple])
++@pytest.mark.parametrize("allow", [True, False])
++def test_exhausted_sequence_uses_only_eligible_automatic_option_env(runner, kind, container, allow):
++    seen = []
++
++    @click.command()
++    @click.pass_context
++    def cli(ctx, name):
++        seen.append((name, ctx.get_parameter_source("name")))
++
++    envvars = container(["IGNORE_MISSING", "IGNORE_EMPTY", "IGNORE_MARKER"])
++    if kind == "option":
++        cli = click.option("--name", envvar=envvars, allow_from_autoenv=allow, default="fallback")(cli)
++    else:
++        cli = click.argument("name", envvar=envvars, default="fallback")(cli)
++    result = runner.invoke(cli, env={"IGNORE_MISSING": None, "IGNORE_EMPTY": "", "IGNORE_MARKER": MARKER, "IGNORE_AUTO_NAME": "automatic"}, auto_envvar_prefix="IGNORE_AUTO")
++    assert result.exit_code == 0
++    expected = ("automatic", ParameterSource.ENVIRONMENT) if kind == "option" and allow else ("fallback", ParameterSource.DEFAULT)
++    assert seen == [expected]
++
++
++@pytest.mark.parametrize("explicit,auto", [(MARKER, "automatic"), (MARKER, MARKER), (None, MARKER)])
++def test_skipped_explicit_and_automatic_values_fall_through(runner, explicit, auto):
++    seen = []
++
++    @click.command()
++    @click.option("--name", envvar="IGNORE_NAME", default="default")
++    @click.pass_context
++    def cli(ctx, name):
++        seen.append((name, ctx.get_parameter_source("name")))
++
++    result = runner.invoke(cli, env={"IGNORE_NAME": explicit, "IGNORE_AUTO_NAME": auto}, auto_envvar_prefix="IGNORE_AUTO", default_map={"name": "mapped"})
++    assert result.exit_code == 0
++    assert seen == [("automatic", ParameterSource.ENVIRONMENT) if auto == "automatic" else ("mapped", ParameterSource.DEFAULT_MAP)]
++
++
++@pytest.mark.parametrize("source", ["explicit", "auto"])
++def test_skipped_environment_preserves_required_error(runner, source):
++    @click.command()
++    @click.option("--name", envvar="IGNORE_NAME", required=True)
++    def cli(name):
++        pass
++
++    result = runner.invoke(cli, env={"IGNORE_NAME": MARKER if source == "explicit" else None, "IGNORE_AUTO_NAME": MARKER if source == "auto" else None}, auto_envvar_prefix="IGNORE_AUTO")
++    assert result.exit_code == 2
++    assert "Error: Missing option '--name'." in result.stderr.splitlines()
++
++
++@pytest.mark.parametrize("source", ["explicit", "auto"])
++def test_skipped_environment_allows_prompt_and_reports_prompt_source(runner, source):
++    seen = []
++
++    @click.command()
++    @click.option("--name", envvar="IGNORE_NAME", prompt=True)
++    @click.pass_context
++    def cli(ctx, name):
++        seen.append((name, ctx.get_parameter_source("name")))
++
++    result = runner.invoke(cli, input="answer\n", env={"IGNORE_NAME": MARKER if source == "explicit" else None, "IGNORE_AUTO_NAME": MARKER if source == "auto" else None}, auto_envvar_prefix="IGNORE_AUTO")
++    assert result.exit_code == 0
++    assert seen == [("answer", ParameterSource.PROMPT)]
++
++
++@pytest.mark.parametrize("kind", ["option", "argument", "auto"])
++@pytest.mark.parametrize("shape", ["integer", "multiple", "nargs"])
++def test_marker_is_skipped_before_splitting_and_conversion(runner, kind, shape):
++    seen = []
++    settings = {"integer": {"type": int, "default": 7}, "multiple": {"type": int, "multiple": True, "default": (7, 8)}, "nargs": {"type": int, "nargs": 2, "default": (7, 8)}}[shape]
++    if kind == "argument" and shape == "multiple":
++        pytest.skip("arguments do not support multiple")
++
++    @click.command()
++    @click.pass_context
++    def cli(ctx, name):
++        seen.append((name, ctx.get_parameter_source("name")))
++
++    if kind == "argument":
++        cli = click.argument("name", envvar="IGNORE_NAME", **settings)(cli)
++    else:
++        cli = click.option("--name", envvar="IGNORE_NAME" if kind == "option" else None, **settings)(cli)
++    result = runner.invoke(cli, env={"IGNORE_NAME": MARKER if kind != "auto" else None, "IGNORE_AUTO_NAME": MARKER if kind == "auto" else None}, auto_envvar_prefix="IGNORE_AUTO")
++    assert result.exit_code == 0
++    assert seen == [(7 if shape == "integer" else (7, 8), ParameterSource.DEFAULT)]
++
++
++@pytest.mark.parametrize("auto", [False, True])
++@pytest.mark.parametrize("flag_settings,expected", [({"is_flag": True}, False), ({"flag_value": "active", "default": "inactive"}, "inactive")])
++def test_marker_does_not_activate_boolean_or_non_boolean_flags(runner, auto, flag_settings, expected):
++    seen = []
++
++    @click.command()
++    @click.option("--name", envvar=None if auto else "IGNORE_NAME", **flag_settings)
++    @click.pass_context
++    def cli(ctx, name):
++        seen.append((name, ctx.get_parameter_source("name")))
++
++    result = runner.invoke(cli, env={"IGNORE_NAME": None if auto else MARKER, "IGNORE_AUTO_NAME": MARKER if auto else None}, auto_envvar_prefix="IGNORE_AUTO")
++    assert result.exit_code == 0
++    assert seen == [(expected, ParameterSource.DEFAULT)]
++
++
++def test_marker_inside_multiple_environment_value_is_not_reserved(runner):
++    seen = []
++
++    @click.command()
++    @click.option("--name", envvar="IGNORE_NAME", multiple=True)
++    def cli(name):
++        seen.append(name)
++
++    result = runner.invoke(cli, env={"IGNORE_NAME": f"first {MARKER} last"})
++    assert result.exit_code == 0
++    assert seen == [("first", MARKER, "last")]
++
++
++@pytest.mark.parametrize("value", [MARKER, "command"])
++def test_command_line_precedes_environment_and_marker_is_literal(runner, value):
++    seen = []
++
++    @click.command()
++    @click.option("--name", envvar="IGNORE_NAME")
++    @click.pass_context
++    def cli(ctx, name):
++        seen.append((name, ctx.get_parameter_source("name")))
++
++    result = runner.invoke(cli, ["--name", value], env={"IGNORE_NAME": "environment"})
++    assert result.exit_code == 0
++    assert seen == [(value, ParameterSource.COMMANDLINE)]
++
++
++@pytest.mark.parametrize("mapped", [False, True])
++def test_marker_is_literal_in_default_and_default_map(runner, mapped):
++    seen = []
++
++    @click.command()
++    @click.option("--name", envvar="IGNORE_NAME", default=MARKER)
++    @click.pass_context
++    def cli(ctx, name):
++        seen.append((name, ctx.get_parameter_source("name")))
++
++    result = runner.invoke(cli, env={"IGNORE_NAME": MARKER}, default_map={"name": MARKER} if mapped else None)
++    assert result.exit_code == 0
++    assert seen == [(MARKER, ParameterSource.DEFAULT_MAP if mapped else ParameterSource.DEFAULT)]
+diff --git a/tests/test_ignore_environment_sequence_edges.py b/tests/test_ignore_environment_sequence_edges.py
+new file mode 100644
+index 0000000..afba7c3
+--- /dev/null
++++ b/tests/test_ignore_environment_sequence_edges.py
+@@ -0,0 +1,38 @@
++import click
++import pytest
++from click.core import ParameterSource
++
++
++@pytest.mark.parametrize("kind", ["option", "argument"])
++@pytest.mark.parametrize("container", [list, tuple])
++@pytest.mark.parametrize("raw", [" __CLICK_IGNORE__", "__CLICK_IGNORE__ ", "__click_ignore__", "x__CLICK_IGNORE__", "__CLICK_IGNORE__x"])
++def test_sequence_accepts_near_marker_as_first_value(runner, kind, container, raw):
++    seen = []
++
++    @click.command()
++    @click.pass_context
++    def cli(ctx, name):
++        seen.append((name, ctx.get_parameter_source("name")))
++
++    names = container(["IGNORE_FIRST", "IGNORE_NEXT"])
++    if kind == "option":
++        cli = click.option("--name", envvar=names)(cli)
++    else:
++        cli = click.argument("name", envvar=names)(cli)
++    result = runner.invoke(cli, env={"IGNORE_FIRST": raw, "IGNORE_NEXT": "next"})
++    assert result.exit_code == 0
++    assert seen == [(raw, ParameterSource.ENVIRONMENT)]
++
++
++def test_no_automatic_environment_fallback_without_prefix(runner):
++    seen = []
++
++    @click.command()
++    @click.option("--name", envvar=["IGNORE_FIRST", "IGNORE_NEXT"], default="fallback")
++    @click.pass_context
++    def cli(ctx, name):
++        seen.append((name, ctx.get_parameter_source("name")))
++
++    result = runner.invoke(cli, env={"IGNORE_FIRST": "__CLICK_IGNORE__", "IGNORE_NEXT": None, "IGNORE_AUTO_NAME": "automatic"})
++    assert result.exit_code == 0
++    assert seen == [("fallback", ParameterSource.DEFAULT)]

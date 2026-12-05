@@ -1,17 +1,17 @@
 # Coding Task Factory: progress
 
-*Generated 2026-12-05 10:51 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-12-05 11:31 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
 | | |
 |---|---|
 | Days to the deadline (6 Dec) | **1** |
-| Accepted tasks | **8** of 13 wanted |
-| Repositories with an accepted task | 1 of 5: click. **None yet on the main repository (django-oscar)** |
-| Candidates so far | 8: 8 accepted, 0 rejected |
-| Model spend | **$2.06** of $5.00 (41%) |
-| Container time | 2.7 hours |
+| Accepted tasks | **12** of 5 wanted |
+| Repositories with an accepted task | 1 of 5: click |
+| Candidates so far | 14: 12 accepted, 2 rejected |
+| Model spend | **$3.14** of $5.00 (63%) |
+| Container time | 3.0 hours |
 
 ## Accepted tasks
 
@@ -25,24 +25,31 @@ Each title opens the task's evidence card; [GALLERY.md](GALLERY.md) has all of t
 | [Fraction input for float parameters](output/tasks/click-fraction-input-for-float-parameters/CARD.md) | click | 43 | 2410 | 30 of 30 | 0 → 10 of 10 | $0.12 |
 | [Fractional seconds in default DateTime input](output/tasks/click-fractional-seconds-in-default-datetime-input/CARD.md) | click | 48 | 2410 | 29 of 29 | 0 → 10 of 10 | $0.12 |
 | [Hexadecimal input for integer parameters](output/tasks/click-hexadecimal-input-for-integer-parameters/CARD.md) | click | 58 | 2410 | 27 of 27 | 0 → 10 of 10 | $0.11 |
+| [Inline help for confirmation prompts](output/tasks/click-inline-help-for-confirmation-prompts/CARD.md) | click | 42 | 2410 | 25 of 25 | 0 → 10 of 10 | $0.11 |
+| [Limit failed option prompt attempts](output/tasks/click-limit-failed-option-prompt-attempts/CARD.md) | click | 68 | 2410 | 42 of 42 | 0 → 10 of 10 | $0.25 |
+| [Opt-in abbreviated group commands](output/tasks/click-opt-in-abbreviated-group-commands/CARD.md) | click | 17 | 2410 | 41 of 42 | 1 → 9 of 10 | $0.20 |
+| [Show environment variables throughout command help](output/tasks/click-show-environment-variables-throughout-command-he/CARD.md) | click | 27 | 2410 | 27 of 27 | 0 → 10 of 10 | $0.22 |
 | [Unix timestamps for DateTime parameters](output/tasks/click-unix-timestamps-for-datetime-parameters/CARD.md) | click | 78 | 2410 | 42 of 44 | 0 → 10 of 10 | $0.13 |
 | [URL-safe UUID input](output/tasks/click-url-safe-uuid-input/CARD.md) | click | 42 | 2410 | 27 of 29 | 0 → 8 of 10 | $0.11 |
 
 ## Rejected candidates
 
-None.
+| Candidate | Repository | Stopped at | Why |
+|---|---|---|---|
+| Separate deprecated commands in group help | click | wrong versions | the tests let 12 of 35 wrong versions through (caught rate 0.657, required 0.8; targeted versions: 0.0) |
+| Skip inherited environment values | click | validate | 1 new test(s) are skipped with the reference solution, so they check nothing |
 
 ## By repository
 
 | Repository | Stack | Role | Candidates | Accepted | Model cost |
 |---|---|---|---|---|---|
-| click | Python, click, pytest | submission | 8 | 8 | $0.92 |
-| django-oscar | Python, Django, pytest | main | 0 | 0 | $0.00 |
+| click | Python, click, pytest | submission | 14 | 12 | $2.00 |
+| django-oscar | Python, Django, pytest | earlier stack (main before click) | 0 | 0 | $0.00 |
 | express | JavaScript, Node.js, mocha | third stack | 0 | 0 | $0.00 |
 | flaskr | Python, Flask, pytest | fast fixture | 0 | 0 | $0.00 |
 | spring-petclinic | Java, Spring Boot, Maven | second stack | 0 | 0 | $0.00 |
 
-Spend by model: `gpt-6.1-terra` $2.02; `gpt-6-luna` $0.04.
+Spend by model: `gpt-6.1-terra` $3.10; `gpt-6-luna` $0.04.
 
 ## Roadmap
 

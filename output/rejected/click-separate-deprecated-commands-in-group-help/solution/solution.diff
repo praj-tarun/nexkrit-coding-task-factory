@@ -1,0 +1,92 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..2e27c14 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -33,6 +33,7 @@ from .exceptions import NoSuchCommand
+ from .exceptions import UsageError
+ from .formatting import HelpFormatter
+ from .formatting import join_options
++from .formatting import measure_table
+ from .globals import pop_context
+ from .globals import push_context
+ from .parser import _OptionParser
+@@ -1683,6 +1684,8 @@ class Group(Command):
+     :param chain: Allow passing more than one subcommand argument. After parsing
+         a command's arguments, if any arguments remain another command will be
+         matched, and so on.
++    :param separate_deprecated_commands: Show deprecated commands in a separate
++        help section.
+     :param result_callback: A function to call after the group's and
+         subcommand's callbacks. The value returned by the subcommand is passed.
+         If ``chain`` is enabled, the value will be a list of values returned by
+@@ -1738,6 +1741,7 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        separate_deprecated_commands: bool = False,
+         **kwargs: t.Any,
+     ) -> None:
+         super().__init__(name, **kwargs)
+@@ -1755,6 +1759,7 @@ class Group(Command):
+ 
+         self.no_args_is_help = no_args_is_help
+         self.invoke_without_command = invoke_without_command
++        self.separate_deprecated_commands = separate_deprecated_commands
+ 
+         if subcommand_metavar is None:
+             # When the group can run without a subcommand, the leading command
+@@ -1995,11 +2000,23 @@ class Group(Command):
+             limit = formatter.width - 6 - max(len(cmd[0]) for cmd in commands)
+ 
+             rows = []
++            deprecated_rows = []
+             for subcommand, cmd in commands:
+                 help = cmd.get_short_help_str(limit)
+-                rows.append((subcommand, help))
+-
+-            if rows:
++                if self.separate_deprecated_commands and cmd.deprecated:
++                    deprecated_rows.append((subcommand, help))
++                else:
++                    rows.append((subcommand, help))
++
++            if self.separate_deprecated_commands:
++                col_min = measure_table(rows + deprecated_rows)[0]
++                if rows:
++                    with formatter.section(_("Commands")):
++                        formatter.write_dl(rows, col_min=col_min)
++                if deprecated_rows:
++                    with formatter.section(_("Deprecated commands")):
++                        formatter.write_dl(deprecated_rows, col_min=col_min)
++            elif rows:
+                 with formatter.section(_("Commands")):
+                     formatter.write_dl(rows)
+ 
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+index c4aa2de..24ba2ec 100644
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -231,6 +231,7 @@ class HelpFormatter:
+         rows: cabc.Iterable[tuple[str, str]],
+         col_max: int = 30,
+         col_spacing: int = 2,
++        col_min: int = 0,
+     ) -> None:
+         """Writes a definition list into the buffer.  This is how options
+         and commands are usually formatted.
+@@ -239,13 +240,14 @@ class HelpFormatter:
+         :param col_max: the maximum width of the first column.
+         :param col_spacing: the number of spaces between the first and
+                             second column.
++        :param col_min: the minimum width of the first column before spacing.
+         """
+         rows = list(rows)
+         widths = measure_table(rows)
+         if len(widths) != 2:
+             raise TypeError("Expected two columns for definition list")
+ 
+-        first_col = min(widths[0], col_max) + col_spacing
++        first_col = min(max(widths[0], col_min), col_max) + col_spacing
+ 
+         for first, second in iter_rows(rows, len(widths)):
+             self.write(f"{'':>{self.current_indent}}{first}")

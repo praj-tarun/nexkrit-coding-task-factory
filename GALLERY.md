@@ -12,24 +12,37 @@
 | [Fraction input for float parameters](output/tasks/click-fraction-input-for-float-parameters/CARD.md) | click | Command users often think of ratios as fractions, but currently must calculate a decimal before passing one to a float option or argument. | 1 file(s), +24 −0 | 149 | 30 of 30 | 6 of 6 | $0.12 |
 | [Fractional seconds in default DateTime input](output/tasks/click-fractional-seconds-in-default-datetime-input/CARD.md) | click | CLI users often paste timestamps with subsecond precision from logs. | 1 file(s), +17 −1 | 176 | 29 of 29 | 5 of 5 | $0.12 |
 | [Hexadecimal input for integer parameters](output/tasks/click-hexadecimal-input-for-integer-parameters/CARD.md) | click | CLI users often copy numeric masks and identifiers written in hexadecimal. | 1 file(s), +14 −0 | 109 | 27 of 27 | 6 of 6 | $0.11 |
+| [Inline help for confirmation prompts](output/tasks/click-inline-help-for-confirmation-prompts/CARD.md) | click | People answering a confirmation may not know which answers are accepted or what Enter will do. | 1 file(s), +17 −1 | 42 | 25 of 25 | 5 of 6 | $0.11 |
+| [Limit failed option prompt attempts](output/tasks/click-limit-failed-option-prompt-attempts/CARD.md) | click | CLI authors need to limit repeated invalid interactive answers so that a command can stop rather than prompt indefinitely, while retaining… | 2 file(s), +49 −1 | 78 | 42 of 42 | 6 of 7 | $0.25 |
+| [Opt-in abbreviated group commands](output/tasks/click-opt-in-abbreviated-group-commands/CARD.md) | click | CLI authors need to let users shorten long subcommand names without silently running the wrong command. | 1 file(s), +25 −0 | 31 | 41 of 42 | 6 of 8 | $0.20 |
+| [Show environment variables throughout command help](output/tasks/click-show-environment-variables-throughout-command-he/CARD.md) | click | CLI authors with many options need a way to expose their environment variable names consistently in help without configuring every option s… | 1 file(s), +18 −5 | 41 | 27 of 27 | 7 of 7 | $0.22 |
 | [Unix timestamps for DateTime parameters](output/tasks/click-unix-timestamps-for-datetime-parameters/CARD.md) | click | CLI users sometimes receive timestamps as Unix seconds rather than formatted dates. | 1 file(s), +26 −1 | 95 | 42 of 44 | 5 of 6 | $0.13 |
 | [URL-safe UUID input](output/tasks/click-url-safe-uuid-input/CARD.md) | click | CLI users who copy UUIDs into URLs or configuration often encounter their compact URL-safe Base64 representation. | 1 file(s), +19 −0 | 49 | 27 of 29 | 3 of 5 | $0.11 |
 
 ## Funnel
 
-8 candidates generated, **8 accepted** (100%).
+14 candidates generated, **12 accepted** (86%).
 
 | Stopped at | Candidates |
 |---|---|
-| accepted | 8 |
+| three-state check | 1 |
+| wrong-version grid | 1 |
+| accepted | 12 |
 
 | Repository | Candidates | Accepted |
 |---|---|---|
-| click | 8 | 8 |
+| click | 14 | 12 |
 | django-oscar | 0 | 0 |
 | express | 0 | 0 |
 | flaskr | 0 | 0 |
 | spring-petclinic | 0 | 0 |
 
-- All model spend so far, smoke tests, rejected candidates and re-checks included: **$2.06**, or **$0.26 per accepted task**.
+- All model spend so far, smoke tests, rejected candidates and re-checks included: **$3.14**, or **$0.26 per accepted task**.
 - Median time to generate and check one candidate: 5 minutes (range 2 to 22); a re-check with the grid adds more.
+
+## Rejected candidates
+
+| Candidate | Repository | Stopped at | Why |
+|---|---|---|---|
+| [Separate deprecated commands in group help](output/rejected/click-separate-deprecated-commands-in-group-help/) | click | wrong-version grid | the tests let 12 of 35 wrong versions through (caught rate 0.657, required 0.8; targeted versions: 0.0) |
+| [Skip inherited environment values](output/rejected/click-skip-inherited-environment-values/) | click | three-state check | 1 new test(s) are skipped with the reference solution, so they check nothing |

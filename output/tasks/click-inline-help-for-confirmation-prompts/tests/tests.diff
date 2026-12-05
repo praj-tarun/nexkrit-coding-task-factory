@@ -1,0 +1,196 @@
+diff --git a/tests/test_confirm_inline_help.py b/tests/test_confirm_inline_help.py
+new file mode 100644
+index 0000000..b74f818
+--- /dev/null
++++ b/tests/test_confirm_inline_help.py
+@@ -0,0 +1,148 @@
++import pytest
++
++import click
++
++
++GUIDANCE = {
++    True: "Enter y or yes to confirm, n or no to decline. Press Enter to confirm.",
++    False: "Enter y or yes to confirm, n or no to decline. Press Enter to decline.",
++    None: "Enter y or yes to confirm, n or no to decline. An answer is required.",
++}
++
++
++@pytest.mark.parametrize("default,display", [(True, "Y/n"), (False, "y/N"), (None, "y/n")])
++@pytest.mark.parametrize("show_default", [True, False])
++@pytest.mark.parametrize("positional", [True, False])
++def test_guidance_for_each_default_and_repeated_prompt(runner, default, display, show_default, positional):
++    @click.command()
++    def cli():
++        if positional:
++            value = click.confirm("Proceed", default, False, " > ", show_default, False)
++        else:
++            value = click.confirm(text="Proceed", default=default, abort=False,
++                                  prompt_suffix=" > ", show_default=show_default, err=False)
++        click.echo(f"Result: {value}")
++
++    prompt = f"Proceed [{display}] > " if show_default else "Proceed > "
++    result = runner.invoke(cli, input=" \t? \t\n?\ny\n")
++    assert result.exit_code == 0
++    assert result.output == (f"{prompt} \t? \t\n{GUIDANCE[default]}\n"
++                             f"{prompt}?\n{GUIDANCE[default]}\n{prompt}y\nResult: True\n")
++
++
++@pytest.mark.parametrize("err", [False, True])
++def test_guidance_uses_prompt_and_error_stream(runner, err):
++    @click.command()
++    def cli():
++        click.confirm("Proceed", err=err)
++
++    result = runner.invoke(cli, input="??\n?\ny\n")
++    assert result.exit_code == 0
++    stream = result.stderr if err else result.stdout
++    other = result.stdout if err else result.stderr
++    assert "Error: invalid input\n" in stream
++    assert f"{GUIDANCE[False]}\n" in stream
++    assert "Error: invalid input" not in other
++    assert GUIDANCE[False] not in other
++    assert stream.count("Proceed [y/N]: ") == 3
++
++
++@pytest.mark.parametrize("default,answer,expected", [(True, "", True), (False, "  ", False), (None, " ", True)])
++def test_blank_after_guidance_uses_default_or_retries(runner, default, answer, expected):
++    @click.command()
++    def cli():
++        click.echo(f"Result: {click.confirm('Proceed', default=default)}")
++
++    result = runner.invoke(cli, input=f"?\n{answer}\ny\n")
++    assert result.exit_code == 0
++    assert f"{GUIDANCE[default]}\n" in result.output
++    assert ("Error: invalid input\n" in result.output) is (default is None)
++    assert result.output.endswith(f"Result: {expected}\n")
++
++
++@pytest.mark.parametrize("answer,expected", [("y", True), ("yes", True), ("n", False), ("no", False)])
++@pytest.mark.parametrize("abort", [False, True])
++def test_answers_after_guidance_return_or_abort(runner, answer, expected, abort):
++    @click.command()
++    def cli():
++        try:
++            value = click.confirm("Proceed", abort=abort)
++        except click.Abort:
++            click.echo("Aborted")
++        else:
++            click.echo(f"Result: {value}")
++
++    result = runner.invoke(cli, input=f"?\n{answer}\n")
++    assert result.exit_code == 0
++    assert f"{GUIDANCE[False]}\n" in result.output
++    assert result.output.endswith("Aborted\n" if abort and not expected else f"Result: {expected}\n")
++
++
++@pytest.mark.parametrize("invalid", ["??", "?x", "x?"])
++def test_only_stripped_question_mark_requests_help_after_invalid_input(runner, invalid):
++    @click.command()
++    def cli():
++        click.echo(f"Result: {click.confirm('Proceed')}")
++
++    result = runner.invoke(cli, input=f"{invalid}\n?\nn\n")
++    assert result.exit_code == 0
++    assert result.output == (f"Proceed [y/N]: {invalid}\nError: invalid input\n"
++                             f"Proceed [y/N]: ?\n{GUIDANCE[False]}\n"
++                             "Proceed [y/N]: n\nResult: False\n")
++
++
++def test_end_of_input_after_guidance_aborts(runner):
++    @click.command()
++    def cli():
++        try:
++            click.confirm("Proceed")
++        except click.Abort:
++            click.echo("Aborted")
++
++    result = runner.invoke(cli, input="?\n")
++    assert result.exit_code == 0
++    assert f"{GUIDANCE[False]}\n" in result.output
++    assert result.output.endswith("Aborted\n")
++
++
++def test_interruption_after_guidance_aborts(monkeypatch, capsys):
++    answers = iter(["?", KeyboardInterrupt()])
++
++    def read(prompt):
++        answer = next(answers)
++        if isinstance(answer, BaseException):
++            raise answer
++        return answer
++
++    monkeypatch.setattr(click.termui, "visible_prompt_func", read)
++
++    with pytest.raises(click.Abort):
++        click.confirm("Proceed")
++    assert f"{GUIDANCE[False]}\n" in capsys.readouterr().out
++
++
++def test_boolean_option_prompt_offers_guidance(runner):
++    @click.command()
++    @click.option("--active/--no-active", default=None, prompt=True)
++    def cli(active):
++        click.echo(f"Result: {active}")
++
++    result = runner.invoke(cli, input="?\ny\n")
++    assert result.exit_code == 0
++    assert result.output == (f"Active [y/n]: ?\n{GUIDANCE[None]}\n"
++                             "Active [y/n]: y\nResult: True\n")
++
++
++def test_confirmation_option_offers_guidance_and_yes_bypasses_prompt(runner):
++    @click.command()
++    @click.confirmation_option()
++    def cli():
++        click.echo("Executed")
++
++    result = runner.invoke(cli, input="?\ny\n")
++    assert result.exit_code == 0
++    assert f"{GUIDANCE[False]}\n" in result.output
++    assert result.output.endswith("Executed\n")
++    bypass = runner.invoke(cli, ["--yes"])
++    assert bypass.exit_code == 0
++    assert bypass.output == "Executed\n"
+diff --git a/tests/test_confirm_inline_help_exact_input.py b/tests/test_confirm_inline_help_exact_input.py
+new file mode 100644
+index 0000000..4647b5a
+--- /dev/null
++++ b/tests/test_confirm_inline_help_exact_input.py
+@@ -0,0 +1,36 @@
++import pytest
++
++import click
++
++
++GUIDANCE = "Enter y or yes to confirm, n or no to decline. Press Enter to decline."
++
++
++@pytest.mark.parametrize("invalid", ["???", "?!", "?yes", "help?", "?1", "？"])
++def test_only_exact_question_mark_requests_guidance(runner, invalid):
++    @click.command()
++    def cli():
++        click.echo(f"Result: {click.confirm('Proceed')}")
++
++    result = runner.invoke(cli, input=f"{invalid}\n?\nn\n")
++    assert result.exit_code == 0
++    assert result.output == (
++        f"Proceed [y/N]: {invalid}\nError: invalid input\n"
++        f"Proceed [y/N]: ?\n{GUIDANCE}\n"
++        "Proceed [y/N]: n\nResult: False\n"
++    )
++
++
++@pytest.mark.parametrize("space", ["\u00a0", "\u2003", "\v", "\u3000"])
++def test_question_mark_surrounded_by_python_strip_whitespace_requests_guidance(runner, space):
++    @click.command()
++    def cli():
++        click.echo(f"Result: {click.confirm('Proceed')}")
++
++    answer = f"{space}?{space}"
++    result = runner.invoke(cli, input=f"{answer}\ny\n")
++    assert result.exit_code == 0
++    assert result.output == (
++        f"Proceed [y/N]: {answer}\n{GUIDANCE}\n"
++        "Proceed [y/N]: y\nResult: True\n"
++    )

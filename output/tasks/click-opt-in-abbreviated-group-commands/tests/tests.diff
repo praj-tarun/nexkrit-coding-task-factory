@@ -1,0 +1,315 @@
+diff --git a/tests/test_command_abbreviations.py b/tests/test_command_abbreviations.py
+new file mode 100644
+index 0000000..d17514f
+--- /dev/null
++++ b/tests/test_command_abbreviations.py
+@@ -0,0 +1,183 @@
++import pytest
++
++import click
++
++
++def enabled_group(**kwargs):
++    # Allow behavioral tests to exercise the old resolver before the new
++    # constructor keyword exists.
++    try:
++        return click.Group(allow_command_abbreviations=True, **kwargs)
++    except TypeError as e:
++        if "allow_command_abbreviations" not in str(e):
++            raise
++        return click.Group(**kwargs)
++
++
++def test_abbreviations_are_opt_in_and_decorator_enables_them(runner):
++    @click.group()
++    def ordinary():
++        pass
++
++    @ordinary.command("deploy")
++    def deploy():
++        click.echo("deployed")
++
++    assert runner.invoke(ordinary, ["dep"]).exit_code == 2
++    assert runner.invoke(ordinary, ["deploy"]).output == "deployed\n"
++
++    @click.group(allow_command_abbreviations=True)
++    def cli():
++        pass
++
++    cli.add_command(deploy)
++    result = runner.invoke(cli, ["dep"])
++    assert result.exit_code == 0
++    assert result.output == "deployed\n"
++
++
++def test_abbreviations_apply_at_each_chain_position(runner):
++    cli = enabled_group(name="cli", chain=True)
++    cli.add_command(click.Command("build", callback=lambda: click.echo("build")))
++    cli.add_command(click.Command("deploy", callback=lambda: click.echo("deploy")))
++    result = runner.invoke(cli, ["bu", "dep", "bui"])
++    assert result.exit_code == 0
++    assert result.output == "build\ndeploy\nbuild\n"
++
++
++def test_abbreviations_are_not_inherited_by_nested_groups(runner):
++    cli = enabled_group(name="cli")
++    inner = click.Group("inner")
++    inner.add_command(click.Command("deploy", callback=lambda: click.echo("ran")))
++    cli.add_command(inner)
++    result = runner.invoke(cli, ["inn", "dep"])
++    assert result.exit_code == 2
++    assert "No such command 'dep'" in result.output
++    assert "ran" not in result.output
++    assert runner.invoke(cli, ["inn", "deploy"]).output == "ran\n"
++
++
++def test_exact_and_normalized_exact_including_hidden_take_precedence(runner):
++    cli = enabled_group(name="cli", context_settings={"token_normalize_func": str.lower})
++    cli.add_command(click.Command("run", hidden=True, callback=lambda: click.echo("exact")))
++    cli.add_command(click.Command("runner", callback=lambda: click.echo("long")))
++    for token in ("run", "RUN"):
++        result = runner.invoke(cli, [token])
++        assert result.exit_code == 0
++        assert result.output == "exact\n"
++
++
++@pytest.mark.parametrize("token", ["DEP", " dep", "dep ", "xdep", ""])
++def test_prefix_is_literal_case_sensitive_untrimmed_and_nonempty(runner, token):
++    cli = enabled_group(name="cli")
++    cli.add_command(click.Command("deploy", callback=lambda: click.echo("ran")))
++    result = runner.invoke(cli, [token])
++    assert result.exit_code == 2
++    assert "No such command" in result.output
++    assert "ran" not in result.output
++
++
++def test_normalize_token_but_not_registered_names(runner):
++    cli = enabled_group(name="cli", context_settings={"token_normalize_func": str.lower})
++    cli.add_command(click.Command("deploy", callback=lambda: click.echo("lower")))
++    cli.add_command(click.Command("DEPOT", callback=lambda: click.echo("upper")))
++    result = runner.invoke(cli, ["DEP"])
++    assert result.exit_code == 0
++    assert result.output == "lower\n"
++
++
++def test_candidates_use_listing_and_lookup_exclude_hidden_and_missing(runner):
++    class ListedGroup(click.Group):
++        def list_commands(self, ctx):
++            return ["deploy", "deposit", "depend", "depart"]
++
++        def get_command(self, ctx, name):
++            if name == "deposit":
++                return click.Command(name, hidden=True)
++            if name in ("depend", "depart"):
++                return None
++            if name == "deploy":
++                return click.Command(name, callback=lambda: click.echo("selected"))
++            return None
++
++    cli = ListedGroup(name="cli", allow_command_abbreviations=True)
++    result = runner.invoke(cli, ["dep"])
++    assert result.exit_code == 0
++    assert result.output == "selected\n"
++
++
++def test_collection_includes_commands_from_sources(runner):
++    source = click.Group("source")
++    source.add_command(click.Command("deploy", callback=lambda: click.echo("selected")))
++    cli = click.CommandCollection(name="cli", sources=[source], allow_command_abbreviations=True)
++    result = runner.invoke(cli, ["dep"])
++    assert result.exit_code == 0
++    assert result.output == "selected\n"
++
++
++def test_unique_candidate_uses_full_name_for_context_default_map_and_arguments(runner):
++    cli = enabled_group(name="cli", callback=click.pass_context(lambda ctx: click.echo(ctx.invoked_subcommand)))
++
++    @click.command("deploy")
++    @click.option("--value", default="original")
++    @click.argument("extra")
++    @click.pass_context
++    def deploy(ctx, value, extra):
++        click.echo(f"{ctx.command_path}|{value}|{extra}")
++
++    cli.add_command(deploy)
++    result = runner.invoke(cli, ["dep", "--value", "explicit", "tail"], default_map={"deploy": {"value": "mapped"}})
++    assert result.exit_code == 0
++    assert result.output == "deploy\ncli deploy|explicit|tail\n"
++    result = runner.invoke(cli, ["dep", "tail"], default_map={"deploy": {"value": "mapped"}})
++    assert result.exit_code == 0
++    assert result.output == "deploy\ncli deploy|mapped|tail\n"
++
++
++def test_ambiguous_distinct_names_sorted_and_no_callback_runs(runner):
++    calls = []
++    cli = enabled_group(name="cli", context_settings={"token_normalize_func": str.lower})
++    cmd = click.Command("same", callback=lambda: calls.append("ran"))
++    cli.add_command(cmd, "depZ")
++    cli.add_command(cmd, "depA")
++    cli.add_command(click.Command("depHidden", hidden=True))
++    result = runner.invoke(cli, ["DEP"])
++    assert result.exit_code == 2
++    assert isinstance(result.exception, SystemExit)
++    assert result.output == "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: Ambiguous command 'dep': 'depA', 'depZ'.\n"
++    assert calls == []
++    ctx = click.Context(cli, info_name="cli", token_normalize_func=str.lower)
++    with pytest.raises(click.UsageError) as exc:
++        cli.resolve_command(ctx, ["DEP"])
++    assert exc.value.message == "Ambiguous command 'dep': 'depA', 'depZ'."
++
++
++def test_unknown_and_option_errors_remain_unchanged(runner):
++    ordinary = click.Group("cli")
++    cli = enabled_group(name="cli")
++    for group in (ordinary, cli):
++        group.add_command(click.Command("deploy"))
++    for token in ("unknown", "", "--dep"):
++        expected = runner.invoke(ordinary, [token])
++        result = runner.invoke(cli, [token])
++        assert result.exit_code == expected.exit_code == 2
++        assert result.output == expected.output
++
++
++@pytest.mark.parametrize("keyword", [False, True])
++def test_resolve_command_resilient_unique_ambiguous_and_unmatched(keyword):
++    cli = enabled_group(name="cli")
++    deploy = click.Command("deploy")
++    cli.add_command(deploy)
++    cli.add_command(click.Command("build"))
++    cli.add_command(click.Command("bundle"))
++    ctx = click.Context(cli, info_name="cli", resilient_parsing=True)
++
++    def resolve(args):
++        if keyword:
++            return cli.resolve_command(ctx=ctx, args=args)
++        return cli.resolve_command(ctx, args)
++
++    assert resolve(["dep", "tail"]) == ("deploy", deploy, ["tail"])
++    assert resolve(["bu", "tail"]) == (None, None, ["tail"])
++    assert resolve(["missing", "tail"]) == (None, None, ["tail"])
+diff --git a/tests/test_command_abbreviations_additional.py b/tests/test_command_abbreviations_additional.py
+new file mode 100644
+index 0000000..0f746fe
+--- /dev/null
++++ b/tests/test_command_abbreviations_additional.py
+@@ -0,0 +1,34 @@
++import pytest
++
++import click
++
++
++@pytest.mark.parametrize("keyword", [False, True])
++def test_group_constructor_accepts_name_positionally_and_by_keyword(runner, keyword):
++    if keyword:
++        cli = click.Group(name="cli", allow_command_abbreviations=True)
++    else:
++        cli = click.Group("cli", allow_command_abbreviations=True)
++    cli.add_command(click.Command("deploy", callback=lambda: click.echo("ran")))
++    result = runner.invoke(cli, ["dep"])
++    assert result.exit_code == 0
++    assert result.output == "ran\n"
++
++
++def test_resilient_ambiguous_returns_no_command_and_preserves_tail():
++    cli = click.Group("cli", allow_command_abbreviations=True)
++    cli.add_command(click.Command("build"))
++    cli.add_command(click.Command("bundle"))
++    ctx = click.Context(cli, info_name="cli", resilient_parsing=True)
++    assert cli.resolve_command(ctx, ["bu", "tail"]) == (None, None, ["tail"])
++    assert cli.resolve_command(ctx, ["", "tail"]) == (None, None, ["tail"])
++
++
++def test_hidden_exact_name_wins_even_if_visible_prefix_candidates_are_ambiguous(runner):
++    cli = click.Group("cli", allow_command_abbreviations=True)
++    cli.add_command(click.Command("run", hidden=True, callback=lambda: click.echo("hidden")))
++    cli.add_command(click.Command("runner"))
++    cli.add_command(click.Command("running"))
++    result = runner.invoke(cli, ["run"])
++    assert result.exit_code == 0
++    assert result.output == "hidden\n"
+diff --git a/tests/test_command_abbreviations_regressions.py b/tests/test_command_abbreviations_regressions.py
+new file mode 100644
+index 0000000..d09de2d
+--- /dev/null
++++ b/tests/test_command_abbreviations_regressions.py
+@@ -0,0 +1,80 @@
++import pytest
++
++import click
++
++
++def enabled_group():
++    try:
++        return click.Group("cli", allow_command_abbreviations=True)
++    except TypeError as e:
++        if "allow_command_abbreviations" not in str(e):
++            raise
++        return click.Group("cli")
++
++
++@pytest.mark.parametrize(
++    ("name", "token"),
++    [
++        ("deploy", "\tdep\t"),
++        ("éclair", "ÉC"),
++        ("redeployment", "deploy"),
++    ],
++    ids=["tabs-are-not-trimmed", "unicode-case-sensitive", "not-a-substring"],
++)
++def test_abbreviation_is_an_untrimmed_case_sensitive_literal_prefix(runner, name, token):
++    ordinary = click.Group("cli")
++    cli = enabled_group()
++    for group in (ordinary, cli):
++        group.add_command(click.Command(name, callback=lambda: click.echo("ran")))
++    expected = runner.invoke(ordinary, [token])
++    result = runner.invoke(cli, [token])
++    assert result.exit_code == expected.exit_code == 2
++    assert result.output == expected.output
++
++
++def test_long_unique_prefix_resolves(runner):
++    cli = enabled_group()
++    cli.add_command(click.Command("extraordinary", callback=lambda: click.echo("ran")))
++    result = runner.invoke(cli, ["extraordin"])
++    assert result.exit_code == 0
++    assert result.output == "ran\n"
++
++
++@pytest.mark.parametrize(
++    ("names", "token", "message"),
++    [
++        (["deploy", "depend", "deposit"], "dep", "Ambiguous command 'dep': 'depend', 'deploy', 'deposit'."),
++        (["depapple", "depZoo", "depBanana"], "dep", "Ambiguous command 'dep': 'depBanana', 'depZoo', 'depapple'."),
++        (["départ", "dépôt"], "dé", "Ambiguous command 'dé': 'départ', 'dépôt'."),
++    ],
++    ids=["all-candidates", "python-string-order", "unicode-repr"],
++)
++def test_ambiguity_reports_all_candidate_names_in_python_order(names, token, message):
++    cli = enabled_group()
++    for name in names:
++        cli.add_command(click.Command(name))
++    ctx = click.Context(cli, info_name="cli")
++    with pytest.raises(click.UsageError) as exc:
++        cli.resolve_command(ctx, [token])
++    assert exc.value.message == message
++
++
++def test_visible_deprecated_command_is_an_abbreviation_candidate():
++    cli = enabled_group()
++    command = click.Command("deploy", deprecated=True)
++    cli.add_command(command)
++    ctx = click.Context(cli, info_name="cli")
++    assert cli.resolve_command(ctx, ["dep", "tail"]) == ("deploy", command, ["tail"])
++
++
++@pytest.mark.parametrize("keyword", [False, True])
++def test_resilient_ambiguity_preserves_all_remaining_arguments(keyword):
++    cli = enabled_group()
++    cli.add_command(click.Command("build"))
++    cli.add_command(click.Command("bundle"))
++    ctx = click.Context(cli, info_name="cli", resilient_parsing=True)
++    if keyword:
++        result = cli.resolve_command(ctx=ctx, args=["bu", "one", "two", "three"])
++    else:
++        result = cli.resolve_command(ctx, ["bu", "one", "two", "three"])
++    assert result == (None, None, ["one", "two", "three"])

@@ -1,0 +1,180 @@
+diff --git a/tests/test_separate_deprecated_help.py b/tests/test_separate_deprecated_help.py
+new file mode 100644
+index 0000000..e45e0f8
+--- /dev/null
++++ b/tests/test_separate_deprecated_help.py
+@@ -0,0 +1,174 @@
++import pytest
++
++import click
++from click.shell_completion import ShellComplete
++
++
++def sections(output):
++    result = {}
++    current = None
++    for line in output.splitlines():
++        if line in ("Commands:", "Deprecated commands:"):
++            current = line
++            result[current] = []
++        elif current and line.startswith("  "):
++            result[current].append(line)
++        elif current and not line:
++            current = None
++    return result
++
++
++def names(rows):
++    return [row.split()[0] for row in rows]
++
++
++def test_separation_uses_truthiness_and_registered_names(runner):
++    cli = click.Group("cli", separate_deprecated_commands=True)
++    for name, deprecated in [("false", False), ("empty", ""), ("true", True),
++                             ("reason", "use new"), ("spaces", " ")]:
++        cli.add_command(click.Command("internal", deprecated=deprecated), name)
++    result = runner.invoke(cli, ["--help"])
++    assert result.exit_code == 0
++    found = sections(result.output)
++    assert list(found) == ["Commands:", "Deprecated commands:"]
++    assert names(found["Commands:"]) == ["empty", "false"]
++    assert names(found["Deprecated commands:"]) == ["reason", "spaces", "true"]
++
++
++def test_listing_order_and_lookup_extension_points(runner):
++    class CustomGroup(click.Group):
++        def list_commands(self, ctx):
++            return ["z-old", "missing", "B-new", "a-old", "A-new"]
++
++        def get_command(self, ctx, cmd_name):
++            if cmd_name == "missing":
++                return None
++            return super().get_command(ctx, cmd_name)
++
++    cli = CustomGroup("cli", separate_deprecated_commands=True)
++    for name in ["z-old", "B-new", "a-old", "A-new"]:
++        cli.add_command(click.Command("different", deprecated=name.endswith("old")), name)
++    result = runner.invoke(cli, ["--help"])
++    assert result.exit_code == 0
++    found = sections(result.output)
++    assert names(found["Commands:"]) == ["B-new", "A-new"]
++    assert names(found["Deprecated commands:"]) == ["z-old", "a-old"]
++    assert "missing" not in result.output
++
++
++@pytest.mark.parametrize(
++    ("commands", "expected"),
++    [
++        ([("hidden", True, True), ("hidden-new", False, True)], []),
++        ([("old", True, False), ("hidden", False, True)], ["Deprecated commands:"]),
++        ([("new", False, False), ("hidden", True, True)], ["Commands:"]),
++        ([], []),
++    ],
++)
++def test_hidden_commands_and_empty_sections(runner, commands, expected):
++    cli = click.Group("cli", separate_deprecated_commands=True)
++    for name, deprecated, hidden in commands:
++        cli.add_command(click.Command(name, deprecated=deprecated, hidden=hidden))
++    result = runner.invoke(cli, ["--help"])
++    assert result.exit_code == 0
++    found = sections(result.output)
++    assert list(found) == expected
++    assert all("hidden" not in row for rows in found.values() for row in rows)
++
++
++def test_rows_width_short_help_and_options_remain_unchanged(runner):
++    commands = [click.Command("x", short_help="Current help"),
++                click.Command("very-long-old-name", short_help="Old help", deprecated="use x")]
++    baseline = click.Group("cli", commands=commands, params=[click.Option(["--verbose"])])
++    separated = click.Group("cli", commands=commands, params=[click.Option(["--verbose"])],
++                            separate_deprecated_commands=True)
++    old = runner.invoke(baseline, ["--help"])
++    new = runner.invoke(separated, ["--help"])
++    assert old.exit_code == new.exit_code == 0
++    old_rows = sections(old.output)["Commands:"]
++    found = sections(new.output)
++    assert found["Commands:"] == [row for row in old_rows if row.split()[0] == "x"]
++    assert found["Deprecated commands:"] == [row for row in old_rows if row.split()[0] == "very-long-old-name"]
++    assert "Old help (DEPRECATED: use x)" in found["Deprecated commands:"][0]
++    assert new.output.index("Options:") < new.output.index("Commands:") < new.output.index("Deprecated commands:")
++    assert "--verbose" in new.output
++
++
++@pytest.mark.parametrize("setting", [None, False])
++def test_default_and_false_keep_single_existing_section(runner, setting):
++    kwargs = {} if setting is None else {"separate_deprecated_commands": setting}
++    cli = click.Group("cli", commands=[click.Command("z", deprecated=True), click.Command("a")], **kwargs)
++    result = runner.invoke(cli, ["--help"])
++    assert result.exit_code == 0
++    found = sections(result.output)
++    assert list(found) == ["Commands:"]
++    assert names(found["Commands:"]) == ["a", "z"]
++
++
++def test_nested_groups_configure_help_independently(runner):
++    @click.group(separate_deprecated_commands=True, context_settings={"help_option_names": ["--assist"]})
++    def cli():
++        pass
++
++    @cli.group()
++    def child():
++        pass
++
++    @child.command(deprecated=True)
++    def old():
++        pass
++
++    @cli.group(separate_deprecated_commands=True)
++    def other():
++        pass
++
++    @other.command(deprecated=True)
++    def legacy():
++        pass
++
++    parent = runner.invoke(cli, ["--assist"])
++    child_help = runner.invoke(cli, ["child", "--assist"])
++    other_help = runner.invoke(cli, ["other", "--assist"])
++    assert parent.exit_code == child_help.exit_code == other_help.exit_code == 0
++    assert list(sections(parent.output)) == ["Commands:"]
++    assert list(sections(child_help.output)) == ["Commands:"]
++    assert list(sections(other_help.output)) == ["Deprecated commands:"]
++
++
++def test_invocation_lookup_completion_and_exit_codes_are_unchanged(runner):
++    @click.command(deprecated="use new")
++    def old():
++        click.echo("ran old")
++
++    @click.command()
++    def new():
++        click.echo("ran new")
++
++    baseline = click.Group("cli", commands=[old, new])
++    separated = click.Group("cli", commands=[old, new], separate_deprecated_commands=True)
++    for args in (["old"], ["new"], ["missing"]):
++        before = runner.invoke(baseline, args)
++        after = runner.invoke(separated, args)
++        assert after.exit_code == before.exit_code
++        assert after.output == before.output
++    assert "ran old" in runner.invoke(separated, ["old"]).output
++    def completions(cli):
++        return [item.value for item in ShellComplete(cli, {}, "cli", "_CLI_COMPLETE").get_completions([], "")]
++    assert completions(separated) == completions(baseline)
++    assert set(completions(separated)) == {"old", "new"}
++
++
++@pytest.mark.parametrize("deprecated", [True, "reason", " "])
++def test_decorator_enables_separation_through_help_request(runner, deprecated):
++    @click.command()
++    def outer():
++        @click.group(separate_deprecated_commands=True)
++        def cli():
++            pass
++
++        cli.add_command(click.Command("old", deprecated=deprecated))
++        click.echo(runner.invoke(cli, ["--help"]).output)
++
++    result = runner.invoke(outer)
++    assert result.exit_code == 0
++    assert list(sections(result.output)) == ["Deprecated commands:"]

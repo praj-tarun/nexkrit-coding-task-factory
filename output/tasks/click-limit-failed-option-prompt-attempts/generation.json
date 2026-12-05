@@ -1,0 +1,28 @@
+{
+  "attempt": "a-3313a938",
+  "accepted": true,
+  "stage": "accepted",
+  "reason": "passed the three-state check; the tests catch 42 of 42 wrong versions",
+  "task_id": "click-limit-failed-option-prompt-attempts",
+  "title": "Limit failed option prompt attempts",
+  "repair_rounds": 1,
+  "test_repair_rounds": 0,
+  "tests_removed_in_repair": [],
+  "strengthening_rounds": 1,
+  "wrong_versions": "42/42 caught",
+  "notes": [],
+  "cost_usd": 0.247979,
+  "model_seconds": 188.99,
+  "container_seconds": 195.35,
+  "out_of_budget": false,
+  "package_dir": "output/tasks/click-limit-failed-option-prompt-attempts",
+  "recipe": "click",
+  "models": {
+    "proposer": "gpt-6.1-terra",
+    "implementer": "gpt-6.1-terra",
+    "test_writer": "gpt-6.1-terra",
+    "wrong_version_writer": "gpt-6.1-terra"
+  },
+  "notes_are": "statements made by the model roles; not verified",
+  "problems": []
+}
