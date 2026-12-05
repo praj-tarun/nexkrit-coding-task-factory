@@ -109,7 +109,7 @@ The full log, with dates, is in [docs/DECISIONS.md](docs/DECISIONS.md).
 | Use | Model or tool |
 |---|---|
 | Proposer, implementer, test writer, wrong-version writer, gap hunter, strengthening round | OpenAI `gpt-6.1-terra`, reasoning effort low (decision 20). `gpt-6-luna` was used in the first trials on 21 Nov |
-| Reviewer panel inside the pipeline | Google `gemini-3.8-flash`, a different model family from the generator (decision 26) |
+| Reviewer panel inside the pipeline | Google `gemini-3.8-flash`, a different model family from the generator (decision 26), for four tasks. The fifth task and the set review used `gemini-3.5-flash-lite`, after the key's free tier (20 requests a day) ran out |
 | Building the factory; persona reviews during the build | Claude Code with Claude Opus 5.5, using the persona definitions in `.claude/agents/` |
 | Task environments and runs | Docker; image `python:3.12-slim` |
 | Task interface and validation | Harbor 0.25 (`harbor run`, nop and oracle agents) |
@@ -140,7 +140,8 @@ The factory gets variation in two ways:
 - **From the titles of every existing task:** the proposer receives them and is told to avoid them.
 
 A variation reviewer on Gemini then checks the set and names any pair too similar to count
-([output/review/click-variation.md](output/review/click-variation.md)).
+([output/review/click-variation.md](output/review/click-variation.md)). For the five shipped tasks it found none
+too similar; it named the two prompt tasks as each other's closest.
 
 | Task | Kind of behaviour | Code area |
 |---|---|---|
