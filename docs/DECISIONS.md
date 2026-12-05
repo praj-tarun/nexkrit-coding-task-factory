@@ -259,3 +259,12 @@ chosen from both batches for spread across code areas; tasks not chosen move to 
 second run (6 candidates, $1.08) accepted 4 and rejected 2; the five shipped are its 4 plus *Fraction input for
 float parameters* from the first run.
 The recipe change counts as an instruction to a role, not an edit to a task (decision 21).
+
+### less in the click environment (decision 30)
+
+The final review (5 Dec) found that 24 of click's own tests failed at the base commit in our environment: every
+`less` case of `tests/test_utils/test_echo_via_pager.py`, because `python:3.12-slim` has no `less`. The factory
+had recorded them as "always failing" and left them out of the regression set, but the guide asks for a base
+commit where all existing tests pass. The click recipe now installs `less`. The five shipped tasks were checked
+again with `task-factory validate` and Harbor's nop and oracle runs; their tickets, references and tests are
+unchanged, so this is an environment fix, not an edit to a task (decision 21).
