@@ -66,7 +66,11 @@ class TicketChecks(unittest.TestCase):
         self.assertEqual(size_label(big), "hard")
 
     def test_titles_of_existing_tasks(self):
-        self.assertEqual(existing_titles(RECIPE, ROOT / "examples"), ["Search posts on the blog index"])
+        self.assertEqual(existing_titles(RECIPE, ROOT / "examples" / "handwritten"), ["Search posts on the blog index"])
+        # Earlier-stack tasks kept under examples/ are found too, so the proposer avoids them as well.
+        found = existing_titles(RECIPE, ROOT / "examples")
+        self.assertIn("Search posts on the blog index", found)
+        self.assertIn("Sort posts by date or title", found)
 
 
 @unittest.skipIf(_ready(), _ready() or "")
