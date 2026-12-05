@@ -91,8 +91,8 @@ note = "29 Nov: tickets already carry an Interface section; the map comes from t
 [[milestone]]
 due = "30 Nov"
 name = "Reviewer panel inside the pipeline, on a different model family"
-state = "in_progress"
-note = "built 5 Dec on Gemini (task-factory review); to run on the click tasks"
+state = "done"
+note = "5 Dec: run on the five click tasks and the set (Gemini 3.8 Flash, then 3.5 Flash-Lite after the free-tier limit)"
 
 [[milestone]]
 due = "1 Dec"
@@ -224,4 +224,3 @@ due = "5 Dec"
 name = "Five distinct click tasks accepted, each passing Harbor's nop and oracle runs"
 state = "done"
 note = "5 Dec: two runs, 14 candidates, 12 accepted, 2 rejected; five shipped for spread (decision 29), seven kept in examples/click-not-shipped/"
-note = "generation running on GitHub Actions"
