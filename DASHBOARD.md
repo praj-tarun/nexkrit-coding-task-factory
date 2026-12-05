@@ -1,6 +1,6 @@
 # Project: progress
 
-*Generated 2026-12-05 12:29 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-12-05 12:31 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
@@ -9,7 +9,7 @@
 | Accepted tasks | **5** |
 | Repositories with an accepted task | 1 of 5: click |
 | Candidates so far | 7: 5 accepted, 2 rejected |
-| Model spend | **$3.72** |
+| Model spend | **$3.86** |
 | Container time | 3.0 hours |
 
 ## Accepted tasks
@@ -41,7 +41,7 @@ Each title opens the task's evidence card; [GALLERY.md](GALLERY.md) has all of t
 | flaskr | Python, Flask, pytest | fast fixture | 0 | 0 | $0.00 |
 | spring-petclinic | Java, Spring Boot, Maven | second stack | 0 | 0 | $0.00 |
 
-Spend by model: `gpt-6.1-terra` $3.10; `gemini-3.8-flash` $0.58; `gpt-6-luna` $0.04.
+Spend by model: `gpt-6.1-terra` $3.10; `gemini-3.8-flash` $0.72; `gpt-6-luna` $0.04.
 
 ## Waiting on the owner
 
