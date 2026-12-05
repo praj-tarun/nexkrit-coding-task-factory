@@ -4,7 +4,7 @@ Innodata AI Hackathon, Track 1. Team NEXKRIT: Tarun Prajapati (leader) and Shubh
 
 This page is the technical explanation the participant guide asks for. It covers the design decisions, the core
 assumptions, the reused components, the model choices and the variation strategy. It also lists the evidence
-and its limits. Numbers in ⟨angle brackets⟩ are filled in from the final click run.
+and its limits.
 
 ## 1. What it does
 
@@ -14,9 +14,14 @@ in the Harbor 0.25 format. Tasks are never written by hand.
 **Repository and starting point:** `pallets/click` at release **8.5.1**,
 commit `57292a92a56908efe3fd1e5bfaaea4a658181aa8`. The suite passes there.
 
-**Sample tasks:** `output/tasks/click-*/`, ⟨N⟩ accepted from ⟨M⟩ candidates.
+**Sample tasks:** the five packages in `output/tasks/click-*/`. Two runs on 5 Dec made 14 candidates: 12 were
+accepted and 2 rejected. Five were shipped for spread across click's code; the other seven accepted tasks are
+kept, unedited, in [examples/click-not-shipped/](examples/click-not-shipped/) with the reason (§7). Model
+spend for the 14 candidates: $2.00, or $0.14 per candidate.
 
-**Rejected candidates:** kept in `output/rejected/click-*/`, each with the reason.
+**Rejected candidates:** kept in `output/rejected/click-*/`, each with the reason: one because its tests let 12
+of 35 wrong versions through (66% caught; 80% needed), and one because a new test was skipped with the
+reference, so it checked nothing.
 
 Each package holds:
 
@@ -139,7 +144,23 @@ A variation reviewer on Gemini then checks the set and names any pair too simila
 
 | Task | Kind of behaviour | Code area |
 |---|---|---|
-| ⟨filled from the run⟩ | | |
+| Inline help for confirmation prompts | Answering `?` at a `confirm` prompt prints the accepted answers and what Enter does, then asks again | `termui.py` |
+| Limit failed option prompt attempts | An opt-in cap on invalid answers to an option's prompt; on the failure that reaches it, the error is shown and the command aborts | `core.py`, `termui.py` |
+| Opt-in abbreviated group commands | A group setting that accepts a unique prefix of a subcommand name and reports ambiguous prefixes | `core.py` |
+| Show environment variables throughout command help | A context-wide default that shows each option's environment variable in help, with per-option override | `core.py` |
+| Fraction input for float parameters | `FLOAT` and `FloatRange` accept `a/b`, with defined errors for zero denominators and malformed input | `types.py` |
+
+The five tasks touch four kinds of behaviour: interactive prompts, command lookup, help output and parameter
+conversion. They are reached through different public interfaces: `click.confirm`, `click.Option`, `click.Group`,
+`click.Context` and the parameter types.
+
+**What went wrong first, and how it was fixed.** In the first run, all eight accepted tasks changed parameter
+conversion in `types.py` (hex, binary, size suffixes, fractions, timestamps, UUIDs, choice prefixes). Each passed
+the gate, but as a set they are too alike to count as distinct. The proposer had been given the existing titles,
+yet it kept finding new input formats in the same file. The fix was one hint in the recipe, telling the proposer to
+leave parameter conversion and pick behaviour elsewhere. It is an instruction to a role, not an edit to a task
+(decision 29). The second run's six candidates all landed outside `types.py`. The factory has no automatic check
+for spread across code areas; that is a limitation (§8).
 
 ## 8. Evidence and its limits
 
@@ -161,7 +182,9 @@ Known limitations, stated plainly:
    ("author review").
 5. **Single new-feature type.** Every task is a new feature or a change in behaviour. Each reference changes a
    small part of the code; the size is in each card.
-6. **The verifier resets the whole test folder.** A solver that adds its own tests elsewhere keeps them, but they
+6. **No automatic check for spread.** Variation came from the proposer's instructions and a hint in the recipe;
+   the five were picked by the team, helped by the Gemini variation reviewer. Nothing in the gate measures it.
+7. **The verifier resets the whole test folder.** A solver that adds its own tests elsewhere keeps them, but they
    are not graded.
 
 ## 9. How to run it
