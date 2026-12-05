@@ -1,6 +1,6 @@
 # Coding Task Factory: progress
 
-*Generated 2026-12-05 12:41 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-12-05 13:25 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
@@ -19,11 +19,11 @@ Each title opens the task's evidence card; [GALLERY.md](GALLERY.md) has all of t
 
 | Task | Repository | Fail without the feature | Still passing | Wrong versions caught | Hunter | Cost |
 |---|---|---|---|---|---|---|
-| [Fraction input for float parameters](output/tasks/click-fraction-input-for-float-parameters/CARD.md) | click | 43 | 2410 | 30 of 30 | 0 → 10 of 10 | $0.12 |
-| [Inline help for confirmation prompts](output/tasks/click-inline-help-for-confirmation-prompts/CARD.md) | click | 42 | 2410 | 25 of 25 | 0 → 10 of 10 | $0.11 |
-| [Limit failed option prompt attempts](output/tasks/click-limit-failed-option-prompt-attempts/CARD.md) | click | 68 | 2410 | 42 of 42 | 0 → 10 of 10 | $0.25 |
-| [Opt-in abbreviated group commands](output/tasks/click-opt-in-abbreviated-group-commands/CARD.md) | click | 17 | 2410 | 41 of 42 | 1 → 9 of 10 | $0.20 |
-| [Show environment variables throughout command help](output/tasks/click-show-environment-variables-throughout-command-he/CARD.md) | click | 27 | 2410 | 27 of 27 | 0 → 10 of 10 | $0.22 |
+| [Fraction input for float parameters](output/tasks/click-fraction-input-for-float-parameters/CARD.md) | click | 43 | 2434 | 30 of 30 | 0 → 10 of 10 | $0.12 |
+| [Inline help for confirmation prompts](output/tasks/click-inline-help-for-confirmation-prompts/CARD.md) | click | 42 | 2434 | 25 of 25 | 0 → 10 of 10 | $0.11 |
+| [Limit failed option prompt attempts](output/tasks/click-limit-failed-option-prompt-attempts/CARD.md) | click | 68 | 2434 | 42 of 42 | 0 → 10 of 10 | $0.25 |
+| [Opt-in abbreviated group commands](output/tasks/click-opt-in-abbreviated-group-commands/CARD.md) | click | 17 | 2434 | 41 of 42 | 1 → 9 of 10 | $0.20 |
+| [Show environment variables throughout command help](output/tasks/click-show-environment-variables-throughout-command-he/CARD.md) | click | 27 | 2434 | 27 of 27 | 0 → 10 of 10 | $0.22 |
 
 ## Rejected candidates
 
