@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Coding Task Factory: Innodata AI Hackathon, Track 1 (team NEXKRIT, solo). A repo-agnostic pipeline that turns a
+Coding Task Factory: Innodata AI Hackathon, Track 1 (team NEXKRIT: Tarun Prajapati, leader, and Shubham Jain). A repo-agnostic pipeline that turns a
 real repository into validated coding tasks (instruction + reference solution + tests + evidence) for evaluating
 AI coding systems. Deadline **6 Dec 2026** (submission planned 5 Dec; code freeze was 3 Dec).
 
@@ -41,7 +41,8 @@ Long runs go through GitHub Actions: **Task factory** workflow (`.github/workflo
   `dashboard.py`, `cards.py`, `packaging/`, `repo/` (hardened git, diff parsing).
 - `recipes/*.toml`: one per target repo (django-oscar, spring-petclinic, express, flaskr). All repo-specific facts
   live here, never in code.
-- `output/tasks/` accepted packages, `output/rejected/` rejected ones with `rejection.json`.
+- `output/tasks/` accepted packages, `output/rejected/` rejected ones with `rejection.json`. Only click (the
+  submission repository) belongs here; earlier-stack packages are in `examples/earlier-stacks/`.
 - `demo/flaskr/`: recorded model replies for `demo --replay`. `examples/handwritten/`: hand-written checker fixture,
   not generator output.
 - `.claude/agents/`: reviewer personas (task-* panel, benchmark auditor, hackathon-judge, principal-investigator).

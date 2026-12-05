@@ -26,6 +26,8 @@ checking result.output, result.exit_code and result.exception. pytest runs with 
 new warning fails a test. The whole suite takes seconds; run single test files while working.
 A task adds a new feature or changes existing behaviour on purpose; it is never a bug fix.
 Tests must not depend on the real terminal, its width or colours, the network, the clock or the platform.
+When two errors can apply to the same input, the ticket must say which one wins, and the tests must follow it.
+Tests check behaviour the ticket states; they do not target arbitrary special values the ticket never mentions.
 Good areas: options and their sources (environment variables, defaults, flags), parameter types and their
 conversion and error messages, help and usage output, context settings, groups and command lookup,
 prompts and confirmation through CliRunner input, shell completion results, exit codes and errors.

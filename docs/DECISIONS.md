@@ -235,3 +235,16 @@ variation curator on Gemini (`gemini-3.8-flash`), a different model family from 
 instructions are its persona file in `.claude/agents/`. The same files drove the Claude Code panel that reviewed the
 eight earlier tasks on 5 Dec; its notes are in `workspace/panel/`, which is not committed. The panel is advisory, as
 decision 4 says: it writes `review/panel.md` and never edits, moves, accepts or rejects a package.
+
+### Team of two (decision 27, corrects decision 1)
+
+The team is **Tarun Prajapati (leader) and Shubham Jain**, not one person as decision 1 recorded. Teams of one to
+four are allowed. Both names go on the deck and in the technical explanation. "Author review" in this log means
+review by the team members who built the factory.
+
+### Earlier-stack tasks moved out of output/ (decision 28)
+
+The guide does not permit Django, Flask or Java projects. The eight accepted and three rejected packages on
+django-oscar, Spring PetClinic, Express and flaskr therefore moved from `output/` to `examples/earlier-stacks/`,
+with a snapshot of their gallery. Now `output/` holds only the click packages, and a judge who runs Harbor over
+`output/tasks/` meets only submission tasks.

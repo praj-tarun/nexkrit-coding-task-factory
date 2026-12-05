@@ -1,6 +1,6 @@
 # Status and next steps
 
-**Updated:** 2026-11-30 (owner decisions 21 and 22). **Deadline:** 6 Dec 2026 (6 days; submission planned for 5 Dec, code freeze 3 Dec). **Team:** one person.
+**Updated:** 2026-11-30 (owner decisions 21 and 22). **Deadline:** 6 Dec 2026 (6 days; submission planned for 5 Dec, code freeze 3 Dec). **Team:** two people, Tarun Prajapati (leader) and Shubham Jain (decision 27).
 
 For the numbers and the roadmap at a glance see [DASHBOARD.md](../DASHBOARD.md), which is generated; the
 plan behind it is [roadmap.toml](roadmap.toml). This page is the entry point for the detail: where each part of the planning is written down, what state the project is in,

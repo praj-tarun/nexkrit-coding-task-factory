@@ -1,6 +1,6 @@
 # Technical explanation: Coding Task Factory (team NEXKRIT)
 
-Innodata AI Hackathon, Track 1. Team leader: Tarun Prajapati.
+Innodata AI Hackathon, Track 1. Team NEXKRIT: Tarun Prajapati (leader) and Shubham Jain.
 
 This page is the technical explanation the participant guide asks for. It covers the design decisions, the core
 assumptions, the reused components, the model choices and the variation strategy. It also lists the evidence
@@ -55,8 +55,8 @@ The full log, with dates, is in [docs/DECISIONS.md](docs/DECISIONS.md).
 - **Repository-agnostic.** All repository-specific facts live in one recipe file
   ([recipes/click.toml](recipes/click.toml)): base image, setup, test commands and where the tests live. Before
   click, the same code produced eight accepted tasks on django-oscar (Python), Spring PetClinic (Java), Express
-  (JavaScript) and the Flask tutorial app. Those tasks stay in `output/tasks/` as evidence of portability. They
-  are not the submission's sample tasks, because the guide permits only the three starter repositories.
+  (JavaScript) and the Flask tutorial app. Those tasks are kept in [examples/earlier-stacks/](examples/earlier-stacks/) as evidence of portability.
+  They are not the submission's sample tasks, because the guide permits only the three starter repositories.
 - **Invented features, not removed ones.** The proposer invents a feature that changes existing behaviour, so
   the answer does not exist upstream (the guide requires this). Bug fixes are excluded by the recipe's
   instructions, as the guide asks.
@@ -157,8 +157,8 @@ Known limitations, stated plainly:
    found gaps that a human reviewer had found.
 3. **The strengthening round can leak a little.** The sentences that tell the test writer what got past are
    written by a role that has read the reference. Every such sentence is stored in the evidence.
-4. **Advisory review only.** The reviewer panel advises. The owner's review is the decision, and the owner is
-   also the builder ("author review").
+4. **Advisory review only.** The reviewer panel advises. The team's review is the decision, and the team also built the factory
+   ("author review").
 5. **Single new-feature type.** Every task is a new feature or a change in behaviour. Each reference changes a
    small part of the code; the size is in each card.
 6. **The verifier resets the whole test folder.** A solver that adds its own tests elsewhere keeps them, but they
