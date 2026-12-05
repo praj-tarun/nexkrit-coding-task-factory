@@ -29,6 +29,7 @@ from .generation.pipeline import Factory, GridOptions, Roles, existing_titles, f
 from .ledger import Budget, Ledger
 from .llm.client import get_client
 from .llm.recording import RecordingClient, ReplayClient
+from .packaging.harbor import HarborExportError, export_harbor
 from .packaging.writer import read_package, write_evidence
 from .repo.analyzer import analyze_repo
 from .repo.loader import fetch_repo, fresh_copy
@@ -247,10 +248,76 @@ def cmd_validate(args, cfg: FactoryConfig) -> int:
             report.environment = {**(report.environment or {}), "check_repeated": repeated}
         report.wrong_versions = _earlier_grid(pkg_dir)
         write_evidence(report, pkg_dir)
+        if report.valid:
+            try:
+                export_harbor(pkg_dir, recipe)
+            except HarborExportError as exc:
+                print(f"{pkg_dir.name}: no Harbor files: {exc}")
         print(format_report(report))
         reports.append(report)
     print(summarize(reports))
     return 0 if all(r.valid for r in reports) else 1
+
+
+def cmd_harbor(args, cfg: FactoryConfig) -> int:
+    """Add the Harbor 0.25 files to checked packages. No container, no model."""
+    recipe = load_recipe(args.recipe)
+    failed = 0
+    for pkg_dir in map(Path, args.packages):
+        try:
+            done = export_harbor(pkg_dir, recipe)
+            print(f"{pkg_dir.name}: Harbor files written ({done['fail_to_pass']} fail-to-pass, "
+                  f"{done['pass_to_pass']} pass-to-pass)")
+        except HarborExportError as exc:
+            failed += 1
+            print(f"{pkg_dir.name}: {exc}")
+    return 1 if failed else 0
+
+
+def _harbor_reward(out: Path) -> float | None:
+    """The reward of the one trial under `out`: its verifier's reward.txt, else the trial's result.json."""
+    for path in sorted(out.rglob("reward.txt")):
+        try:
+            return float(path.read_text().strip())
+        except ValueError:
+            pass
+    for path in sorted(out.rglob("result.json")):
+        try:
+            rewards = ((json.loads(path.read_text()).get("verifier_result") or {}).get("rewards") or {})
+        except (OSError, ValueError, AttributeError):
+            continue
+        if "reward" in rewards:
+            return float(rewards["reward"])
+    return None
+
+
+def cmd_harbor_check(args, cfg: FactoryConfig) -> int:
+    """The organisers' validation matrix: `harbor run` with the nop agent (reward 0.0 expected) and with the
+    oracle agent (1.0 expected), on each package. Needs docker and the harbor command (pip install "harbor==0.25.*")."""
+    import subprocess
+
+    expected = {"nop": 0.0, "oracle": 1.0}
+    all_ok = True
+    for pkg_dir in map(Path, args.packages):
+        record: dict = {"checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "runs": {}}
+        for agent, want in expected.items():
+            out = Path(args.out) / pkg_dir.name / agent
+            shutil.rmtree(out, ignore_errors=True)
+            out.mkdir(parents=True, exist_ok=True)
+            cmd = ["harbor", "run", "-p", str(pkg_dir), "-a", agent, "-k", "1", "-o", str(out), "--no-delete", "-y"]
+            started = time.time()
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=args.timeout)
+            reward = _harbor_reward(out)
+            ok = reward is not None and abs(reward - want) < 1e-9
+            all_ok &= ok
+            record["runs"][agent] = {"command": " ".join(cmd), "exit_code": proc.returncode, "reward": reward,
+                                     "expected": want, "ok": ok, "seconds": round(time.time() - started, 1),
+                                     "log_tail": (proc.stdout + proc.stderr)[-1500:]}
+            print(f"{pkg_dir.name}: {agent} reward {reward} (expected {want}) {'ok' if ok else 'MISMATCH'}")
+        record["ok"] = all(r["ok"] for r in record["runs"].values())
+        (pkg_dir / "validation").mkdir(exist_ok=True)
+        (pkg_dir / "validation" / "harbor.json").write_text(json.dumps(record, indent=2) + "\n")
+    return 0 if all_ok else 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -321,10 +388,20 @@ def main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("dashboard", help="rebuild DASHBOARD.md, GALLERY.md and the evidence cards")
     d.add_argument("--out", default="DASHBOARD.md")
 
+    hb = sub.add_parser("harbor", help="add the Harbor 0.25 files to checked packages (no container, no model)")
+    hb.add_argument("packages", nargs="+")
+    hb.add_argument("--recipe", required=True)
+
+    hc = sub.add_parser("harbor-check", help="run `harbor run` with the nop and oracle agents on packages")
+    hc.add_argument("packages", nargs="+")
+    hc.add_argument("--out", default="workspace/harbor-runs", help="where Harbor writes its trial folders")
+    hc.add_argument("--timeout", type=int, default=3600, help="seconds per harbor run")
+
     args = p.parse_args(argv)
     cfg = FactoryConfig.load(args.config)
     handlers = {"analyze": cmd_analyze, "generate": cmd_generate, "harden": cmd_harden, "validate": cmd_validate,
-                "env": cmd_env, "dashboard": cmd_dashboard, "demo": cmd_demo}
+                "env": cmd_env, "dashboard": cmd_dashboard, "demo": cmd_demo, "harbor": cmd_harbor,
+                "harbor-check": cmd_harbor_check}
     return handlers[args.command](args, cfg)
 
 

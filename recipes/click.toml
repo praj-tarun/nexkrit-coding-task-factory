@@ -1,0 +1,33 @@
+# pallets/click: toolkit for command-line interfaces (BSD-3-Clause). One of the three starter repositories
+# the organisers allow for Track 1; the submission's tasks come from this recipe.
+# Base: release tag 8.5.1.
+name = "click"
+stack = "Python, click, pytest"
+role = "submission"
+source = "https://github.com/pallets/click"
+license = "BSD-3-Clause"
+commit = "57292a92a56908efe3fd1e5bfaaea4a658181aa8"
+image = "python:3.12-slim"
+setup = ["pip install --no-cache-dir -e . pytest"]
+# pyproject.toml sets testpaths = tests, filterwarnings = error and deselects the "stress" marker.
+test_command = "python -m pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml"
+targeted_command = "python -m pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml {targets}"
+junit = [".tf/junit.xml"]
+timeout_s = 600
+test_paths = ["tests/*"]
+focus = "src/click"
+hints = """
+click is a library for building command-line interfaces: commands and groups, options and arguments,
+parameter types, the help formatter, prompts, shell completion, and a CliRunner for tests. The library is in
+src/click (core.py: Context, Command, Group, Parameter, Option, Argument; types.py: parameter types;
+decorators.py; formatting.py; termui.py; shell_completion.py; testing.py: CliRunner; exceptions.py).
+Tests live in tests/ and drive commands through the `runner` fixture (a CliRunner) from tests/conftest.py,
+checking result.output, result.exit_code and result.exception. pytest runs with filterwarnings = error, so a
+new warning fails a test. The whole suite takes seconds; run single test files while working.
+A task adds a new feature or changes existing behaviour on purpose; it is never a bug fix.
+Tests must not depend on the real terminal, its width or colours, the network, the clock or the platform.
+Good areas: options and their sources (environment variables, defaults, flags), parameter types and their
+conversion and error messages, help and usage output, context settings, groups and command lookup,
+prompts and confirmation through CliRunner input, shell completion results, exit codes and errors.
+The library has no database and no network; do not add dependencies.
+"""
