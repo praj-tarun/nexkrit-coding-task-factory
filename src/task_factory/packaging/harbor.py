@@ -39,13 +39,15 @@ class HarborExportError(ValueError):
 def harbor_lists(grading: dict) -> tuple[list[str], list[str]]:
     """(fail_to_pass, pass_to_pass) for Harbor, from the factory's grading.
 
-    Fail-to-pass: tests that fail without the feature, including those that also pass against an empty
-    stub (they still fail at the base commit). Pass-to-pass: the stable existing tests, plus new tests that
-    pass with and without the feature (guard tests). Tests that were flaky or skipped without the feature
-    are in neither list."""
+    Fail-to-pass: tests that fail without the feature and also fail against an empty stub, the same list
+    the factory counts. Tests that pass against the stub are left out: the reward is the share of
+    fail-to-pass tests that pass, and a solution that only adds the new names must not earn part of it.
+    Pass-to-pass: the stable existing tests, plus new tests that pass with and without the feature (guard
+    tests). Tests that were flaky or skipped without the feature are in neither list."""
     if "pass_to_pass_tests" not in grading:
         raise HarborExportError("the evidence has no pass-to-pass list; run `task-factory validate` on the package first")
-    f2p = sorted({*grading.get("fail_to_pass", []), *(grading.get("passes_against_stub") or [])})
+    stub = set(grading.get("passes_against_stub") or [])
+    f2p = sorted(set(grading.get("fail_to_pass", [])) - stub)
     p2p = sorted({*grading["pass_to_pass_tests"], *grading.get("new_passing_without_feature", [])})
     if not f2p:
         raise HarborExportError("no fail-to-pass test: the package is not a valid task")
@@ -120,8 +122,11 @@ print(f"[verifier] fail-to-pass {len(f2p_passing)}/{len(f2p)}; pass-to-pass brok
 def test_sh(recipe: Recipe, tests_diff: str) -> str:
     touched = " ".join(shlex.quote(p) for p in diffs.files(tests_diff))
     # The test folders as a whole go back to the base commit, so a solver cannot plant a conftest.py there.
+    # If the reset fails (a solver deleted .git, say), no reward is written: grading on an unchecked tree
+    # would trust whatever the solver left. -x also removes ignored files, such as stale .pyc caches.
     folders = sorted({p.split("*", 1)[0].rstrip("/") for p in recipe.test_paths} - {""})
-    reset = "".join(f'git checkout -q "$BASE" -- {shlex.quote(d)} 2>/dev/null; git clean -fdq -- {shlex.quote(d)}\n'
+    reset = "".join(f'git checkout -q "$BASE" -- {shlex.quote(d)} && git clean -fdxq -- {shlex.quote(d)} '
+                    f'|| {{ echo "[verifier] could not reset {d} to the base commit; no reward"; exit 2; }}\n'
                     for d in folders)
     reports = " ".join(shlex.quote(p) for p in recipe.junit)
     return f"""#!/bin/bash

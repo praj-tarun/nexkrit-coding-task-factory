@@ -17,7 +17,7 @@ license = "BSD-3-Clause"
 category = "feature_request"
 language = "python"
 difficulty = "medium"
-fail_to_pass_tests = 40
+fail_to_pass_tests = 27
 pass_to_pass_tests = 2435
 generated_by = "task-factory (Coding Task Factory, team NEXKRIT)"
 

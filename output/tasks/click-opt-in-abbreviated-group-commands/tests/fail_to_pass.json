@@ -11,8 +11,6 @@
   "tests.test_command_abbreviations::test_unique_candidate_uses_full_name_for_context_default_map_and_arguments",
   "tests.test_command_abbreviations_additional::test_group_constructor_accepts_name_positionally_and_by_keyword[False]",
   "tests.test_command_abbreviations_additional::test_group_constructor_accepts_name_positionally_and_by_keyword[True]",
-  "tests.test_command_abbreviations_additional::test_hidden_exact_name_wins_even_if_visible_prefix_candidates_are_ambiguous",
-  "tests.test_command_abbreviations_additional::test_resilient_ambiguous_returns_no_command_and_preserves_tail",
   "tests.test_command_abbreviations_regressions::test_ambiguity_reports_all_candidate_names_in_python_order[all-candidates]",
   "tests.test_command_abbreviations_regressions::test_ambiguity_reports_all_candidate_names_in_python_order[python-string-order]",
   "tests.test_command_abbreviations_regressions::test_ambiguity_reports_all_candidate_names_in_python_order[unicode-repr]",

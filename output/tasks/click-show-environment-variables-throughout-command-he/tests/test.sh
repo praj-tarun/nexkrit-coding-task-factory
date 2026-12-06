@@ -6,7 +6,7 @@ cd /app || exit 2
 BASE=57292a92a56908efe3fd1e5bfaaea4a658181aa8
 
 # 1. Put the test folders and every file the hidden tests touch back to the base commit, then apply the tests.
-git checkout -q "$BASE" -- tests 2>/dev/null; git clean -fdq -- tests
+git checkout -q "$BASE" -- tests && git clean -fdxq -- tests || { echo "[verifier] could not reset tests to the base commit; no reward"; exit 2; }
 for f in tests/test_context_envvar_help.py tests/test_context_envvar_help_additional.py; do
     git checkout -q "$BASE" -- "$f" 2>/dev/null || rm -rf -- "$f"
 done
