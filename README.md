@@ -5,10 +5,11 @@ Team NEXKRIT (Tarun Prajapati, Shubham Jain), Innodata AI Hackathon, **Track 1**
 The factory turns a real repository into **coding tasks for evaluating AI coding agents**. Each task is a
 ticket, a hidden reference solution, hidden tests and machine-checked evidence. A task ships only if four
 things hold:
-- its tests fail without the feature;
-- they pass with the reference solution;
-- nothing that passed before breaks;
-- they catch at least 80% of deliberately wrong solutions.
+- **Without the feature**, on the untouched starting commit, the new feature tests fail. Harbor's nop check scores 0.0.
+- **With the reference solution**, every new test passes. Harbor's oracle check scores 1.0.
+- **No regressions:** all of click's existing tests still pass.
+- **The tests are strong:** they catch at least 80% of deliberately wrong solutions (mutation testing, which the
+  guide recommends).
 
 Models write everything; nobody edits a task by hand.
 
