@@ -17,6 +17,27 @@ from task_factory.sandbox.recipe import load_recipe
 RECIPE = Path(__file__).resolve().parent.parent / "recipes" / "flaskr.toml"
 
 
+
+class MissingPathsAreNamed(unittest.TestCase):
+    """A missing recipe or package gets a one-line error and exit code 2, before docker or a model is tried."""
+
+    def run_cli(self, argv):
+        import contextlib, io
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = main(argv)
+        return code, err.getvalue()
+
+    def test_missing_recipe(self):
+        code, err = self.run_cli(["env", "recipes/no-such-recipe.toml"])
+        self.assertEqual(code, 2)
+        self.assertIn("recipe not found: recipes/no-such-recipe.toml", err)
+
+    def test_missing_package(self):
+        code, err = self.run_cli(["harbor", "output/tasks/no-such-task", "--recipe", "recipes/click.toml"])
+        self.assertEqual(code, 2)
+        self.assertIn("package not found: output/tasks/no-such-task", err)
+
 class DemoChecks(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())

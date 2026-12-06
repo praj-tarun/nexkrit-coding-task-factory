@@ -146,7 +146,7 @@ Pull before working locally afterwards. A second workflow, **CI**, runs the fact
 Run the factory's own tests. The container tests are skipped when docker or the `flaskr` image is missing.
 
 ```bash
-PYTHONPATH=src python3 -m unittest discover -s tests -v
+PYTHONPATH=src python -m unittest discover -s tests -v   # Linux and macOS (CI runs Linux); on Windows use WSL
 ```
 
 ## Layout

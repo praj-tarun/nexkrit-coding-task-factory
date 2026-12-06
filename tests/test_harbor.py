@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -27,7 +28,8 @@ new file mode 100644
 +    assert True
 """
 
-GRADING = {"fail_to_pass": ["tests.test_new::test_a"], "passes_against_stub": ["tests.test_new::test_s"],
+GRADING = {"fail_to_pass": ["tests.test_new::test_a", "tests.test_new::test_s"],
+           "passes_against_stub": ["tests.test_new::test_s"],
            "new_passing_without_feature": ["tests.test_new::test_guard"],
            "pass_to_pass_tests": ["tests.test_old::test_x", "tests.test_old::test_y"], "pass_to_pass": 2}
 
@@ -35,7 +37,7 @@ GRADING = {"fail_to_pass": ["tests.test_new::test_a"], "passes_against_stub": ["
 class HarborListsTests(unittest.TestCase):
     def test_lists(self):
         f2p, p2p = harbor_lists(GRADING)
-        self.assertEqual(f2p, ["tests.test_new::test_a", "tests.test_new::test_s"])
+        self.assertEqual(f2p, ["tests.test_new::test_a"])  # a test the stub passes earns no reward
         self.assertEqual(p2p, ["tests.test_new::test_guard", "tests.test_old::test_x", "tests.test_old::test_y"])
 
     def test_old_evidence_without_pass_to_pass_list_is_refused(self):
@@ -64,7 +66,7 @@ class ExportTests(unittest.TestCase):
 
     def test_files_and_task_toml(self):
         done = export_harbor(self.pkg, RECIPE)
-        self.assertEqual((done["fail_to_pass"], done["pass_to_pass"]), (2, 3))
+        self.assertEqual((done["fail_to_pass"], done["pass_to_pass"]), (1, 3))
         for rel in ("environment/Dockerfile", "solution/solve.sh", "tests/test.sh",
                     "tests/fail_to_pass.json", "tests/pass_to_pass.json"):
             self.assertTrue((self.pkg / rel).is_file(), rel)
@@ -80,8 +82,19 @@ class ExportTests(unittest.TestCase):
         self.assertIn("RUN pip install -e . pytest", dockerfile)
         test_sh = (self.pkg / "tests" / "test.sh").read_text()
         self.assertIn("git checkout -q \"$BASE\" -- tests", test_sh)
+        self.assertIn("git clean -fdxq -- tests || {", test_sh)  # a failed reset writes no reward
         self.assertIn("git apply --whitespace=nowarn /tests/tests.diff", test_sh)
         self.assertIn("tests/test_new.py", test_sh)
+
+    @unittest.skipUnless(shutil.which("bash") and shutil.which("git"), "needs bash and git")
+    def test_a_failed_reset_stops_the_verifier(self):
+        # A solver that deletes .git must not get graded on the tree it left behind.
+        export_harbor(self.pkg, RECIPE)
+        script = (self.pkg / "tests" / "test.sh").read_text().replace("cd /app", f"cd {self.pkg.as_posix()}")
+        script = script.replace("mkdir -p /logs/verifier", "true")
+        run = subprocess.run(["bash", "-c", script], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertIn("could not reset tests", run.stdout)
 
     def test_export_twice_gives_the_same_files(self):
         export_harbor(self.pkg, RECIPE)

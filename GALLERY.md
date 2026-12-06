@@ -28,7 +28,7 @@
 | click | 14 | 12 |
 
 - Model spend on these 14 candidates, grids and strengthening included: **$2.00**, or **$0.17 per accepted task**.
-- All model spend in the ledger, earlier repositories, smoke tests and reviewer panels included: $3.88.
+- All model spend in the ledger, earlier repositories, smoke tests and reviewer panels included: $4.20.
 - Median time to generate and check one candidate: 5 minutes (range 2 to 22); a re-check with the grid adds more.
 
 ## Rejected candidates

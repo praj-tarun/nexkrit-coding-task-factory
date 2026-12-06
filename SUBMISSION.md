@@ -13,7 +13,9 @@ in the Harbor 0.25 format. Tasks are never written by hand.
 
 **Repository and starting point:** `pallets/click` at release **8.5.1**,
 commit `57292a92a56908efe3fd1e5bfaaea4a658181aa8`. The whole suite passes there in the task environment. The
-environment installs `less`, which click's pager tests need (decision 30).
+environment installs `less`, which click's pager tests need. That line in the click recipe is the one manual
+fix in the submission: a change to the environment, made after review and recorded in decision 30. No task file
+was edited.
 
 **Sample tasks:** the five packages in `output/tasks/click-*/`. Two runs on 5 Dec made 14 candidates: 12 were
 accepted and 2 rejected. Five were shipped for spread across click's code; the other seven accepted tasks are
@@ -85,8 +87,9 @@ The full log, with dates, is in [docs/DECISIONS.md](docs/DECISIONS.md).
   - A killed run, a missing report or a patch that does not apply is an error, never a pass or a fail.
   - The tests-only state runs three times; a test that passes in any run is not counted as fail-to-pass.
   - A stub control empties the reference's logic. A test that passes against the stub does not count towards
-    acceptance, because it does not show the feature works. It still fails without the feature, so Harbor's
-    `fail_to_pass.json` keeps it. That is why `task.toml` can list more fail-to-pass tests than the card counts.
+    acceptance, because it does not show the feature works. Since 6 Dec it is also left out of Harbor's
+    `fail_to_pass.json`: the reward is the share of those tests that pass, and a solution that only adds the new
+    names must not earn part of it (before the change it could have earned up to 13 of 40 on one task).
 - **Mutation testing as the acceptance gate.** The guide recommends it; the factory requires it. The tests must
   catch at least 80% of wrong versions, overall and for each kind with at least five versions. The wrong
   versions are:
@@ -103,7 +106,8 @@ The full log, with dates, is in [docs/DECISIONS.md](docs/DECISIONS.md).
   check. Guard tests, which pass with and without the feature, go into pass-to-pass. `tests/test.sh` applies the
   guide's reward rule: 0.0 if any pass-to-pass test fails, otherwise the share of fail-to-pass tests that pass.
   Before applying the hidden tests it resets `tests/` to the base commit, so a `conftest.py` planted there has
-  no effect. Files outside `tests/` are not reset. `task-factory harbor-check` runs `harbor run -a nop` and `-a oracle` on every package, and records
+  no effect; if the reset fails (a solver deleted `.git`, say), no reward is written. Files outside `tests/` are
+  not reset, so a root `conftest.py` or a changed `pyproject.toml` would still load (limitation 7). `task-factory harbor-check` runs `harbor run -a nop` and `-a oracle` on every package, and records
   the rewards in `validation/harbor.json`.
 - **No manual edits** (decision 21). A task that fails review is dropped or regenerated, never fixed by hand.
   Every `task.toml` records `manual_edits = 0`.
@@ -126,7 +130,7 @@ The full log, with dates, is in [docs/DECISIONS.md](docs/DECISIONS.md).
 | Use | Model or tool |
 |---|---|
 | Proposer, implementer, test writer, wrong-version writer, gap hunter, strengthening round | OpenAI `gpt-6.1-terra`, reasoning effort low (decision 20). `gpt-6-luna` was used in the first trials on 21 Nov |
-| Reviewer panel inside the pipeline | Google `gemini-3.8-flash`, a different model family from the generator (decision 26), for four tasks. The fifth task and the set review used `gemini-3.5-flash-lite`, after the key's free tier (20 requests a day) ran out |
+| Reviewer panel inside the pipeline | Google `gemini-3.8-flash`, a different model family from the generator (decision 26). The key's free tier (20 requests a day) ran out on 5 Dec, so the fifth task and the set review first ran on `gemini-3.5-flash-lite`; both were run again on `gemini-3.8-flash` on 6 Dec |
 | Building the factory; persona reviews during the build | Claude Code with Claude Opus 5.5, using the persona definitions in `.claude/agents/` |
 | Task environments and runs | Docker; image `python:3.12-slim` |
 | Task interface and validation | Harbor 0.25 (`harbor run`, nop and oracle agents) |
@@ -135,7 +139,7 @@ The full log, with dates, is in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## 6. Reused components
 
-- **Code:** none copied. The factory uses the Python 3.12 standard library only (`pyproject.toml` lists no
+- **Code:** none copied. The factory uses the Python standard library only (3.11 or later) (`pyproject.toml` lists no
   runtime dependencies). The model adapters call the vendors' HTTP APIs directly.
 - **Tools:** Git, Docker, pytest, Harbor 0.25 and GitHub Actions, as listed above.
 - **Ideas, adapted and credited** (detail in [docs/RELATED_WORK.md](docs/RELATED_WORK.md) §7):
@@ -167,6 +171,12 @@ too similar; it named the two prompt tasks as each other's closest.
 | Opt-in abbreviated group commands | A group setting that accepts a unique prefix of a subcommand name and reports ambiguous prefixes | `core.py` |
 | Show environment variables throughout command help | A context-wide default that shows each option's environment variable in help, with per-option override | `core.py` |
 | Fraction input for float parameters | `FLOAT` and `FloatRange` accept `a/b`, with defined errors for zero denominators and malformed input | `types.py` |
+
+**Prior art, stated plainly.** click's documentation and `examples/aliases/` at the base commit show a sample
+`Group` subclass that accepts a unique command prefix. It is a recipe for users to copy, not a library feature.
+*Opt-in abbreviated group commands* builds it into `click.Group` as a setting, with rules the sample lacks:
+hidden commands are excluded, exact names and token normalisation win, ambiguity is a fixed usage error, and it
+works for chained groups, `CommandCollection` and resilient parsing.
 
 The five tasks touch four kinds of behaviour: interactive prompts, command lookup, help output and parameter
 conversion. They are reached through different public interfaces: `click.confirm`, `click.Option`, `click.Group`,
@@ -202,8 +212,11 @@ Known limitations, stated plainly:
    small part of the code; the size is in each card.
 6. **No automatic check for spread.** Variation came from the proposer's instructions and a hint in the recipe;
    the five were picked by the team, helped by the Gemini variation reviewer. Nothing in the gate measures it.
-7. **The verifier resets the whole test folder.** A solver that adds its own tests elsewhere keeps them, but they
-   are not graded.
+7. **The verifier resets only the test folder.** A solver that adds its own tests elsewhere keeps them, but they
+   are not graded. A root `conftest.py` or a pytest option added to `pyproject.toml` would still load when the
+   hidden tests run; the verifier does not reset files outside `tests/`.
+8. **Our own tests are supported on Linux and macOS.** CI runs them on Linux. On Windows, 11 of them fail on
+   path handling in temporary TOML files and the git sandbox; use WSL there.
 
 ## 9. How to run it
 

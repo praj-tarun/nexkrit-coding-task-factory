@@ -1,6 +1,6 @@
 # Coding Task Factory: progress
 
-*Generated 2026-12-05 13:26 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
+*Generated 2026-12-06 12:59 UTC by `task-factory dashboard`. Do not edit this page: it is rebuilt from `output/`, `ledger/` and `docs/roadmap.toml` after every factory run.*
 
 ## At a glance
 
@@ -9,7 +9,7 @@
 | Shipped tasks (`output/tasks/`) | **5** of 5 wanted on click |
 | Candidates | 14: 12 accepted, 2 rejected. 7 of the accepted are kept in `examples/`, not shipped |
 | Model spend on these candidates | $2.00, or $0.14 a candidate |
-| All model spend in the ledger | **$3.88** of the $5.00 cap; includes $0.74 of reviewer-panel calls on Gemini, priced at list rate though the key was on the free tier |
+| All model spend in the ledger | **$4.20** of the $5.00 cap; includes $1.06 of reviewer-panel calls on Gemini, priced at list rate though the key was on the free tier |
 | Container time | 3.0 hours |
 
 ## Accepted tasks
@@ -57,7 +57,7 @@ Packages in `output/` and in `examples/`, with what their candidates cost.
 | flaskr | Python, Flask, pytest | fast fixture | 3 | 1 | $0.07 |
 | spring-petclinic | Java, Spring Boot, Maven | second stack | 2 | 2 | $0.27 |
 
-Spend by model: `gpt-6.1-terra` $3.10; `gemini-3.8-flash` $0.72; `gpt-6-luna` $0.04; `gemini-3.5-flash-lite` $0.02.
+Spend by model: `gpt-6.1-terra` $3.10; `gemini-3.8-flash` $1.04; `gpt-6-luna` $0.04; `gemini-3.5-flash-lite` $0.02.
 
 ## Roadmap
 
