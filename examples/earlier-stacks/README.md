@@ -11,7 +11,7 @@ made between 21 and 30 Nov, before the guide arrived, by the same code with a di
 | Express | JavaScript, Node.js, mocha | 3 | 0 |
 | Flask tutorial app (flaskr) | Python, Flask, pytest | 1 | 2 |
 
-Model spend for all eleven candidates and their grids: $1.14.
+All model spend up to 30 Nov, including smoke tests and re-checks as well as these eleven candidates: $1.14.
 
 These packages were made before the Harbor export existed, so they use the factory's own layout (evidence in
 `validation/evidence.json`, card in `CARD.md`) and have no Harbor files. To check one again, run:

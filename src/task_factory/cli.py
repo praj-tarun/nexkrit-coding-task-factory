@@ -297,8 +297,9 @@ def cmd_harbor_check(args, cfg: FactoryConfig) -> int:
     import subprocess
 
     if shutil.which("harbor") is None:
-        raise SystemExit('task-factory: error: the harbor command is not installed: pip install "harbor==0.25.*" '
-                         "(it also needs docker)")
+        print('task-factory: error: the harbor command is not installed: pip install "harbor==0.25.*" '
+              "(it also needs docker)", file=sys.stderr)
+        return 2
     expected = {"nop": 0.0, "oracle": 1.0}
     all_ok = True
     for pkg_dir in map(Path, args.packages):
@@ -467,6 +468,11 @@ def main(argv: list[str] | None = None) -> int:
     handlers = {"analyze": cmd_analyze, "generate": cmd_generate, "harden": cmd_harden, "validate": cmd_validate,
                 "env": cmd_env, "dashboard": cmd_dashboard, "demo": cmd_demo, "harbor": cmd_harbor,
                 "harbor-check": cmd_harbor_check, "review": cmd_review}
+    # A missing recipe or package is named before anything slower (docker, a model) is tried.
+    for label, value in (("recipe", getattr(args, "recipe", None)), *(("package", v) for v in getattr(args, "packages", None) or [])):
+        if isinstance(value, str) and value and not Path(value).exists():
+            print(f"task-factory: error: {label} not found: {value}", file=sys.stderr)
+            return 2
     try:
         return handlers[args.command](args, cfg)
     except (SandboxError, ModelError, BudgetExceeded, FileNotFoundError) as e:

@@ -268,3 +268,15 @@ had recorded them as "always failing" and left them out of the regression set, b
 commit where all existing tests pass. The click recipe now installs `less`. The five shipped tasks were checked
 again with `task-factory validate` and Harbor's nop and oracle runs; their tickets, references and tests are
 unchanged, so this is an environment fix, not an edit to a task (decision 21).
+
+### Verifier: no reward after a failed reset; stub-passing tests not scored (decision 31)
+
+The submission-day review (6 Dec) found two weaknesses in the Harbor verifier, `tests/test.sh`. First, it put
+`tests/` back to the base commit but ignored a failure, so a solver that deleted `.git` kept whatever it had
+planted there. Second, `fail_to_pass.json` listed the tests that pass against an empty stub; the reward is the
+share of those tests that pass, so a solution that only added the new names could earn part of it (up to 13 of
+40 on the environment-variable task). The exporter now writes no reward when the reset fails, cleans ignored
+files in `tests/` too, and leaves stub-passing tests out of `fail_to_pass.json`, matching the count the factory
+uses. The five packages were re-exported and checked again with Harbor's nop and oracle runs. Their tickets,
+references and tests are unchanged (decision 21). Files outside `tests/` are still not reset (limitation 7 in
+SUBMISSION.md).

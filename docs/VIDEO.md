@@ -17,7 +17,7 @@ Open these tabs before recording:
 | Time | Screen | Say |
 |---|---|---|
 | 0:00–0:20 | README top | "This is NEXKRIT's Coding Task Factory for Track 1. It reads a real repository, pallets/click at release 8.5.1, and produces feature-development tasks in the Harbor format, each validated before it ships." |
-| 0:20–0:50 | Deck slide 5 (process flow) | "Separate model roles propose a feature, write the ticket, build a reference solution, and write tests from the ticket alone. The test writer never sees the reference. Every step runs in Docker, with no network." |
+| 0:20–0:50 | Deck slide 5 (process flow) | "Separate model roles propose a feature, write the ticket, build a reference solution, and write tests from the ticket alone. The test writer never sees the reference. Every check runs in Docker with the network off." |
 | 0:50–1:40 | Actions run log: scroll through one candidate | "Here is a real run on GitHub's servers. The environment is built and the baseline recorded. Then one candidate: proposed, implemented, tested. The three-state check runs per test: the baseline passes, the reference passes, and with the feature removed the new tests fail. Then the wrong-version grid: the tests must catch at least 80% of deliberately wrong implementations, including ones written by a model that read the tests." Point at the ACCEPTED and REJECTED lines. |
 | 1:40–2:20 | instruction.md | "This is what a coding agent sees: a ticket with numbered requirements and an interface section. Nothing else." Scroll once. |
 | 2:20–2:55 | CARD.md | "Each task carries its evidence: how many tests fail without the feature, how many existing tests keep passing, which wrong versions were caught, the cost, and zero manual edits." |

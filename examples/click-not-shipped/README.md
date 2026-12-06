@@ -6,7 +6,8 @@ are in `output/rejected/`). The five shipped tasks in `output/tasks/` were chose
 code (decision 29 in [docs/DECISIONS.md](../../docs/DECISIONS.md)).
 
 The seven tasks here passed the same gate (three states, at least 80% of wrong versions caught, Harbor nop
-0.0 and oracle 1.0), and nobody edited them. They are not shipped because six add a new input format to a
+0.0 and oracle 1.0), and nobody edited them. They were checked before `less` was added to the environment
+(decision 30) and have not been re-checked since; their Harbor files are from the older exporter. They are not shipped because six add a new input format to a
 parameter type in `src/click/types.py`, too close to each other and to the shipped *Fraction input for float
 parameters*. The seventh, *Explicit prefix selection for choices*, overlaps with the shipped *Opt-in
 abbreviated group commands* (prefix matching).
