@@ -46,8 +46,8 @@ Each state ran in a fresh container with the network switched off.
 
 | State | What runs | Expected | Result | Time |
 |---|---|---|---|---|
-| baseline | the existing suite, untouched | pass | ✅ pass | 11 s |
-| reference applied | new tests and the whole suite, with the reference | pass | ✅ pass | 6 s |
+| baseline | the existing suite, untouched | pass | ✅ pass | 13 s |
+| reference applied | new tests and the whole suite, with the reference | pass | ✅ pass | 7 s |
 | feature removed | the new tests, without the reference | fail | ✅ fail | 2 s |
 | stub applied | the new tests, against a stub of the reference that defines its names and does nothing | fail | ✅ fail | 1 s |
 
