@@ -12,6 +12,7 @@ cp -R site/vendor _site/vendor
 cp -R site/fonts _site/fonts
 cp site/replay-output.txt _site/replay-output.txt
 cp site/NEXKRIT-deck.pdf _site/NEXKRIT-deck.pdf
+cp site/deck-cover.jpg _site/deck-cover.jpg
 cp README.md _site/README.src.md  # some static hosts (Vercel) refuse to serve a root README.md
 printf '.vercel\n.env*\n' > _site/.vercelignore  # never upload the Vercel link or its token
 python3 -c 'import json,sys; print(json.dumps(sys.stdin.read().split()))' < _site/.files > _site/files.json

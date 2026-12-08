@@ -155,6 +155,21 @@ h3 { font-size: 17px; margin: 24px 0 8px; }
 .tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
 .toolbar { display: flex; justify-content: flex-end; gap: 8px; margin: -8px 0 10px; font-size: 14px; }
 
+/* terms box, example groups, deck */
+.terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 24px; margin: 8px 0 0; }
+.terms div { font-size: 14px; color: var(--muted); }
+.terms dt { color: var(--text); font: 600 13px/1.4 "JetBrains Mono", monospace; }
+.terms dd { margin: 2px 0 0; }
+.groups { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+.groups a { text-decoration: none; color: var(--text); }
+.groups a:hover { border-color: var(--accent); }
+.groups p { color: var(--muted); font-size: 15px; margin: 6px 0 0; }
+.note { border-left: 3px solid var(--accent); }
+.cover { display: block; max-width: 760px; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+.cover img { display: block; width: 100%; height: auto; }
+@media (max-width: 860px) { .deck { display: none; } }
+.res { white-space: nowrap; }
+
 /* documents */
 .doc { overflow-wrap: anywhere; }
 .doc h1 { font-size: 28px; }
@@ -249,7 +264,6 @@ footer a { color: var(--muted); }
     <a href="#/" data-nav="home">Overview</a>
     <a href="#/tasks" data-nav="tasks">Tasks</a>
     <a href="#/run" data-nav="run">Recorded run</a>
-    <a href="#/output" data-nav="output">Run output</a>
     <a href="#/try" data-nav="try">Run it yourself</a>
     <a href="#/SUBMISSION.md" data-nav="SUBMISSION.md">Technical explanation</a>
     <a href="https://github.com/praj-tarun/nexkrit-coding-task-factory" target="_blank" rel="noopener">GitHub</a>
@@ -339,12 +353,24 @@ function resolve(base, href) {
 }
 const isDir = p => { const d = p.replace(/\/$/, "") + "/"; for (const f of FILES) if (f.startsWith(d)) return true; return false; };
 
-// A shipped task's own files open as tabs of its task page; other published files open in the file viewer.
+// A task's own files open as tabs of its task page; other published files open in the file viewer.
 const TASK_FILES = {"CARD.md": "", "instruction.md": "/ticket", "solution/solution.diff": "/reference",
   "tests/tests.diff": "/tests", "validation/evidence.json": "/evidence", "review/panel.md": "/review"};
+// Shipped tasks live in output/tasks/<id>; kept examples in examples/<group>/tasks/<id>.
+const routeOf = base => {
+  const m = base.match(/^output\/tasks\/([^/]+)\/$/) || [];
+  const e = base.match(/^examples\/([^/]+)\/tasks\/([^/]+)\/$/) || [];
+  return m[1] ? `#/task/${m[1]}` : `#/example/${e[1]}/${e[2]}`;
+};
+const groupTasks = g => [...FILES].map(f => f.match(new RegExp(`^examples/${g}/tasks/([^/]+)/generation\\.json$`))?.[1])
+  .filter(Boolean).sort().map(id => `examples/${g}/tasks/${id}/`);
+const GROUPS = () => [...new Set([...FILES].map(f => f.match(/^examples\/([^/]+)\//)?.[1]).filter(Boolean))].sort();
 function siteHref(p) {
-  const m = p.match(/^output\/tasks\/([^/]+)\/?(.*)$/);
-  if (m && m[2] in TASK_FILES) return `#/task/${m[1]}${TASK_FILES[m[2]]}`;
+  const m = p.match(/^(output\/tasks\/[^/]+\/|examples\/[^/]+\/tasks\/[^/]+\/)(.*)$/) || (isDir(p) && p.match(/^(output\/tasks\/[^/]+|examples\/[^/]+\/tasks\/[^/]+)\/?$/));
+  if (m) { const base = m[1].replace(/\/?$/, "/"), rest = m[2] || ""; if (FILES.has(base + "generation.json") && rest in TASK_FILES) return routeOf(base) + TASK_FILES[rest]; }
+  const g = p.match(/^examples\/([^/]+)\/?$/);
+  if (g && groupTasks(g[1]).length) return `#/examples/${g[1]}`;
+  if (/^examples\/?$/.test(p)) return "#/examples";
   if (FILES.has(p)) return "#/" + p;
   if (isDir(p)) return "#/" + p.replace(/\/$/, "") + "/";
   return null;
@@ -377,20 +403,25 @@ const codebox = code => `<div class="codebox"><pre><code>${esc(code)}</code></pr
 
 const taskIds = () => [...FILES].map(f => f.match(/^output\/tasks\/([^/]+)\/generation\.json$/)?.[1]).filter(Boolean).sort();
 const TASKS = new Map();
-function task(id) {
-  if (!TASKS.has(id)) TASKS.set(id, (async () => {
-    const base = `output/tasks/${id}/`, opt = p => FILES.has(base + p) ? json(base + p) : Promise.resolve(null);
+// A task by its id (shipped) or by its folder path ending in "/" (any task).
+function task(key) {
+  const base = key.endsWith("/") ? key : `output/tasks/${key}/`, id = base.split("/").slice(-2)[0];
+  if (!TASKS.has(base)) TASKS.set(base, (async () => {
+    const opt = p => FILES.has(base + p) ? json(base + p) : Promise.resolve(null);
     const [gen, ev, harbor, hard, ticket] = await Promise.all([json(base + "generation.json"), opt("validation/evidence.json"),
       opt("validation/harbor.json"), opt("hardening.json"), text(base + "instruction.md")]);
-    return {id, base, gen, ev: ev || {}, harbor, ticket, title: gen.title || id,
+    return {id, base, href: routeOf(base), gen, ev: ev || {}, harbor, ticket, title: gen.title || id,
       cost: (gen.cost_usd || 0) + ((hard && hard.cost_usd) || 0)};
   })());
-  return TASKS.get(id);
+  return TASKS.get(base);
 }
 // First sentence of the ticket's first paragraph.
 function ask(ticket) {
   const p = ticket.split(/\n\s*\n/).map(b => b.trim()).find(b => b && !/^[#|\-*>]/.test(b));
-  return p ? p.replace(/\s+/g, " ").split(/(?<=[.!?])\s/)[0] : "";
+  if (!p) return "";
+  // Plain text: no Markdown code marks, emphasis or link syntax.
+  const plain = p.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[`*_]/g, "").replace(/\s+/g, " ");
+  return plain.split(/(?<=[.!?])\s/)[0];
 }
 const judgedOf = w => w.judged ?? ((w.caught || 0) + (w.survived || 0));
 function checks(t) {
@@ -461,10 +492,23 @@ async function home() {
       <ol>
         <li><a href="#/tasks">Open the tasks</a> and pick one: its page shows the four checks with the numbers behind them.</li>
         <li>On that page, read the <b>Ticket</b>, the hidden <b>Reference</b> and the hidden <b>Tests</b> tabs.</li>
-        <li><a href="#/run">Step through a recorded run</a>: every model reply and tool call, role by role.</li>
-        <li>See <a href="#/output">the factory's real terminal output</a> when that run is replayed today.</li>
+        <li><a href="#/run">Step through a recorded run</a>: every model reply and tool call, role by role, then
+          <a href="#/run/output">the factory's terminal output</a> when that run is replayed today.</li>
+        <li>See <a href="#/examples">the examples</a>: accepted tasks that were not shipped, and the tasks from earlier repositories.</li>
         <li><a href="#/try">Run it yourself</a> in GitHub Codespaces, with no key.</li>
       </ol>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <b>Terms used on this site</b>
+      <dl class="terms">
+        <div><dt>Harbor</dt><dd>The task format and runner the organisers require (version 0.25).</dd></div>
+        <div><dt>nop / oracle</dt><dd>Harbor's two sanity runs: an agent that does nothing must score 0.0, the hidden reference solution 1.0.</dd></div>
+        <div><dt>Wrong version</dt><dd>A deliberately broken solution. Strong tests must fail it (mutation testing).</dd></div>
+        <div><dt>Gate</dt><dd>A check a candidate must pass, or it is rejected and kept with the reason.</dd></div>
+        <div><dt>Stub</dt><dd>The new names defined with no behaviour. Tests that pass against it prove nothing, so they are not counted.</dd></div>
+        <div><dt>Regression</dt><dd>An existing click test that passed before the change and fails after it.</dd></div>
+      </dl>
     </div>
 
     <div class="pipe-head"><h2>How a task is made</h2>
@@ -491,7 +535,7 @@ async function home() {
 function taskCard(t) {
   const w = t.ev.wrong_versions || {}, g = t.ev.grading || {}, cs = checks(t), judged = judgedOf(w);
   const pct = judged ? Math.round(100 * w.caught / judged) : 0;
-  return `<a class="card task reveal" href="#/task/${t.id}">
+  return `<a class="card task reveal" href="${t.href}">
     <h3>${esc(t.title)}</h3>
     <p>${esc(ask(t.ticket))}</p>
     <div class="badges">${cs.map(c => `<span class="badge ${c.ok ? "pass" : "fail"}" title="${esc(c.name)}: ${esc(c.detail)}">${icon(c.ok ? "check" : "x")}${esc(c.short)}</span>`).join("")}</div>
@@ -511,8 +555,8 @@ async function tasksView() {
     <div class="tasks" style="margin-top:24px">${ts.map(taskCard).join("")}</div>
     <h2>Funnel</h2><div class="doc" id="funnel"></div>
     <h2>Rejected candidates</h2><div class="doc" id="rejected"></div>
-    <p class="muted">Seven more accepted tasks are kept, unedited, in <a href="#/examples/click-not-shipped/">examples/click-not-shipped</a>;
-      tasks from earlier stacks are in <a href="#/examples/earlier-stacks/">examples/earlier-stacks</a>. The full table: <a href="#/GALLERY.md">GALLERY.md</a>.</p>`;
+    <p class="muted">Seven more accepted tasks are kept, unedited, in <a href="#/examples/click-not-shipped">accepted, not shipped</a>;
+      tasks from earlier repositories are in <a href="#/examples/earlier-stacks">earlier stacks</a>. The full table: <a href="#/GALLERY.md">GALLERY.md</a>.</p>`;
   for (const [id, title] of [["funnel", "Funnel"], ["rejected", "Rejected candidates"]]) {
     const el = view.querySelector("#" + id); el.innerHTML = md(section(gal, title)); fixLinks(el, "GALLERY.md");
   }
@@ -520,17 +564,17 @@ async function tasksView() {
 
 const TABS = [["", "Overview", "CARD.md"], ["ticket", "Ticket", "instruction.md"], ["reference", "Reference", "solution/solution.diff"],
   ["tests", "Tests", "tests/tests.diff"], ["evidence", "Evidence", "validation/evidence.json"], ["review", "Review", "review/panel.md"]];
-async function taskView(id, tab) {
-  const t = await task(id), cs = checks(t);
+async function taskView(key, tab, crumbs) {
+  const t = await task(key), cs = checks(t);
   const tabs = TABS.filter(([, , f]) => FILES.has(t.base + f)), cur = tabs.find(([k]) => k === tab) || tabs[0], file = cur[2];
   view.innerHTML = `
-    <div class="crumbs"><a href="#/tasks">Tasks</a> ${icon("chev")} <span class="mono">${esc(t.id)}</span></div>
+    <div class="crumbs">${crumbs || `<a href="#/tasks">Tasks</a>`} ${icon("chev")} <span class="mono">${esc(t.id)}</span></div>
     <h1>${esc(t.title)}</h1>
     <p class="lede">${esc(ask(t.ticket))}</p>
     <div class="checks">${cs.map(c => `<div class="card check"><span class="dot ${c.ok ? "pass" : "fail"}">${icon(c.ok ? "check" : "x", c.ok ? "passed" : "failed")}</span>
       <div><b>${esc(c.name)}</b><span>${esc(c.detail)}</span></div></div>`).join("")}</div>
     <nav class="tabs" aria-label="Task sections">${tabs.map(([k, label]) =>
-      `<a href="#/task/${id}${k ? "/" + k : ""}" ${k === cur[0] ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
+      `<a href="${t.href}${k ? "/" + k : ""}" ${k === cur[0] ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
     <div class="toolbar">${ext(`${REPO}/blob/main/${t.base}${file}`, `View on GitHub ${icon("ext")}`)}</div>
     <div id="pane"><p class="muted">Loading…</p></div>`;
   const pane = view.querySelector("#pane");
@@ -538,23 +582,40 @@ async function taskView(id, tab) {
   else if (file.endsWith(".json")) pane.innerHTML = evidenceView(t);
   else {
     pane.innerHTML = `<div class="doc">${md(await text(t.base + file))}</div>`;
-    if (!tab) pane.querySelector(".doc > h1:first-child")?.remove();  // the card repeats the task's title, already the page heading
+    pane.querySelector(".doc > h1:first-child")?.remove();  // the file's own title repeats the page heading
     fixLinks(pane, t.base + file);
   }
 }
 
+const STATES = {
+  baseline: ["Untouched code", "click's existing tests, before any change"],
+  reference_applied: ["Reference applied", "the hidden solution and the new tests, then the whole suite"],
+  feature_removed: ["Feature removed", "the new tests alone, on the untouched code"],
+  stub_applied: ["Empty stub applied", "the new names defined with no behaviour"],
+};
+const KINDS = {
+  partial: ["Part left out", "the reference with one of its changes removed"],
+  operator: ["Small mutation", "one operator or value changed in an added line"],
+  model: ["Written to break a rule", "by a model told which requirement to get wrong"],
+  targeted: ["Gap hunter", "by a model that read the tests, to slip past them"],
+};
+const outcome = (s, word) => s === "pass" ? (word ? "passed" : "pass") : s === "fail" ? (word ? "failed" : "fail") : s;
 function evidenceView(t) {
   const e = t.ev, g = e.grading || {}, w = e.wrong_versions || {}, env = e.environment || {};
   return `
     <h3>The states, each run in a fresh container with the network off</h3>
-    <div class="tablewrap"><table><thead><tr><th>State</th><th>Expected</th><th>Actual</th><th>Time</th></tr></thead><tbody>
-      ${(e.states || []).map(s => `<tr><td class="mono">${esc(s.name)}</td><td>${esc(s.expected)}</td>
-        <td><span class="badge ${s.ok ? "pass" : "fail"}">${icon(s.ok ? "check" : "x")}${esc(s.actual)}</span></td><td>${Number(s.duration_s || 0).toFixed(1)} s</td></tr>`).join("")}
+    <p class="muted">Each state has an expected outcome. "Failed, as expected" is a pass: the new tests must fail without the feature.</p>
+    <div class="tablewrap"><table><thead><tr><th>State</th><th>What runs</th><th>Result</th><th>Time</th></tr></thead><tbody>
+      ${(e.states || []).map(s => { const [label, what] = STATES[s.name] || [s.name, ""]; return `<tr><td><b>${esc(label)}</b></td><td class="muted">${esc(what)}</td>
+        <td class="res"><span class="badge ${s.ok ? "pass" : "fail"}">${icon(s.ok ? "check" : "x")}${s.ok ? `${outcome(s.actual, 1)}, as expected` : `${esc(s.actual)}, expected ${esc(outcome(s.expected, 1))}`}</span></td>
+        <td>${Number(s.duration_s || 0).toFixed(1)} s</td></tr>`; }).join("")}
     </tbody></table></div>
     <h3>Wrong-version grid</h3>
-    <div class="tablewrap"><table><thead><tr><th>Kind</th><th>Caught</th><th>Got past</th></tr></thead><tbody>
-      ${Object.entries(w.by_kind || {}).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.caught ?? 0}</td><td>${v.survived ?? 0}</td></tr>`).join("")}
-      <tr><td><b>Total</b></td><td><b>${w.caught ?? 0}</b></td><td><b>${w.survived ?? 0}</b> (${w.survivors_judged_unobservable || 0} judged unobservable)</td></tr>
+    <p class="muted">Deliberately wrong solutions run against the new tests. Caught means at least one test failed, as it should.
+      At least ${Math.round((w.required_caught_rate || .8) * 100)}% must be caught, overall and for each kind.</p>
+    <div class="tablewrap"><table><thead><tr><th>Kind</th><th>What it is</th><th>Caught</th><th>Got past</th></tr></thead><tbody>
+      ${Object.entries(w.by_kind || {}).map(([k, v]) => { const [label, what] = KINDS[k] || [k, ""]; return `<tr><td><b>${esc(label)}</b></td><td class="muted">${esc(what)}</td><td>${v.caught ?? 0}</td><td>${v.survived ?? 0}</td></tr>`; }).join("")}
+      <tr><td><b>Total</b></td><td></td><td><b>${w.caught ?? 0}</b></td><td><b>${w.survived ?? 0}</b>${w.survivors_judged_unobservable ? ` (${w.survivors_judged_unobservable} change only a docstring or type hint, so no test can see them)` : ""}</td></tr>
     </tbody></table></div>
     <h3>Grading and environment</h3>
     <div class="tablewrap"><table><tbody>
@@ -565,7 +626,7 @@ function evidenceView(t) {
       <tr><td>Container image</td><td class="mono">${esc(env.image || "")}</td></tr>
       <tr><td>Network</td><td class="mono">${esc(env.network || "")}</td></tr>
     </tbody></table></div>
-    <details id="rawbox" data-task="${esc(t.id)}"><summary class="small">The raw evidence.json (large)</summary><pre><code>Loading…</code></pre></details>`;
+    <details id="rawbox" data-task="${esc(t.base)}"><summary class="small">The raw evidence.json (large)</summary><pre><code>Loading…</code></pre></details>`;
 }
 // The raw JSON is large, so it is only rendered when opened.
 document.addEventListener("toggle", async e => {
@@ -580,6 +641,7 @@ function diffView(src) {
   let f = null, o = 0, n = 0;
   for (const l of src.split("\n")) {
     if (l.startsWith("diff --git ")) { f = {path: l.replace(/^diff --git a\/(\S+) b\/.*/, "$1"), rows: [], add: 0, del: 0}; files.push(f); continue; }
+    if (f && l.startsWith("new file")) f.isNew = true;
     if (!f || /^(index |--- |\+\+\+ |new file|deleted file|similarity|rename )/.test(l)) continue;
     const h = l.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
     if (h) { o = +h[1]; n = +h[2]; f.rows.push(["h", "", "", l]); }
@@ -592,9 +654,11 @@ function diffView(src) {
   const add = files.reduce((s, f) => s + f.add, 0), del = files.reduce((s, f) => s + f.del, 0);
   return `<p class="muted">${files.length} file(s) · <span style="color:var(--add)">+${add}</span> <span style="color:var(--del)">−${del}</span></p>` +
     files.map(f => `<details class="dfile" open><summary>${icon("chev", "", "i chev")}<span class="path">${esc(f.path)}</span>
-      <span class="plus">+${f.add}</span><span class="minus">−${f.del}</span></summary>
-      <div class="dscroll"><table class="diff"><tbody>${f.rows.map(([c, a, b, l]) =>
-        `<tr class="${c}"><td class="n">${a}</td><td class="n">${b}</td><td class="c">${esc(l)}</td></tr>`).join("")}</tbody></table></div></details>`).join("");
+      ${f.isNew ? `<span class="badge pass">new file · ${f.add} lines</span>` : `<span class="plus">+${f.add}</span><span class="minus">−${f.del}</span>`}</summary>
+      <div class="dscroll"><table class="diff"><tbody>${f.isNew
+        // A new file is all additions: show it as plain code with line numbers.
+        ? f.rows.filter(([c]) => c === "a").map(([, , b, l]) => `<tr><td class="n">${b}</td><td class="c">${esc(l.slice(1))}</td></tr>`).join("")
+        : f.rows.map(([c, a, b, l]) => `<tr class="${c}"><td class="n">${a}</td><td class="n">${b}</td><td class="c">${esc(l)}</td></tr>`).join("")}</tbody></table></div></details>`).join("");
 }
 
 const ROLES = [
@@ -613,6 +677,9 @@ function callHtml(c) {
   return `<div class="call"><span class="chip">${esc(c.name)}</span><span class="arg">${short}</span>${body}</div>`;
 }
 
+const RUN_TABS = (cur) => `<nav class="tabs" aria-label="Recorded run views">
+  <a href="#/run" ${cur === "replies" ? 'aria-current="page"' : ""}>Model replies</a>
+  <a href="#/run/output" ${cur === "output" ? 'aria-current="page"' : ""}>Terminal output</a></nav>`;
 async function run() {
   const meta = await json("demo/flaskr/meta.json");
   const roles = await Promise.all(ROLES.map(async ([key]) =>
@@ -626,6 +693,7 @@ async function run() {
       <b>${meta.accepted ? "Accepted" : "Rejected"}: “${esc(meta.task)}”</b>
       <p class="muted" style="margin:4px 0 0">${esc(meta.reason)}. Model cost ${money(meta.cost_usd)}, ${esc(meta.minutes)} minutes end to end,
       ${esc([...new Set(Object.values(meta.models))].join(", "))} for every role.</p></div></div>
+    ${RUN_TABS("replies")}
     <nav class="stepper" aria-label="Steps">${ROLES.map(([k, name], i) => `<a href="#role-${k}" data-jump><span class="num">${i + 1}</span>${name}</a>`).join("")}
       <a href="#checker" data-jump><span class="num">5</span>Checker</a></nav>`;
   ROLES.forEach(([key, name, why], i) => {
@@ -646,7 +714,7 @@ async function run() {
   });
   html += `<h2 id="checker">5. Then the checker</h2><p>The factory, not a model, then runs the states in fresh containers with
     the network off (baseline, reference applied, feature removed), runs every wrong version against the tests, and writes the
-    evidence card. See <a href="#/output">the terminal output of this run replayed today</a>, or any shipped task's
+    evidence card. See <a href="#/run/output">the terminal output of this run replayed today</a>, or any shipped task's
     <a href="#/tasks">evidence</a>. Anyone can <a href="#/try">replay this recording</a> with no key; every factory run on GitHub's
     servers is public in the ${ext(`${REPO}/actions/workflows/factory.yml`, "Actions log")}.</p>`;
   view.innerHTML = html;
@@ -664,11 +732,12 @@ async function output() {
     return e;
   };
   view.innerHTML = `
-    <p class="eyebrow">Real run output · 8 Dec 2026</p>
-    <h1>The factory's own terminal output</h1>
-    <p class="lede"><code>task-factory demo --replay</code> on the current code. The containers and every check ran for real; only
-      the model's replies came from the <a href="#/run">recording</a>, so the model cost is $0.</p>
-    <div class="term" style="margin-top:22px"><div class="top"><i></i><i></i><i></i><span>$ task-factory demo --replay</span></div>
+    <p class="eyebrow">Recorded run · replayed 8 Dec 2026</p>
+    <h1>One task, made and checked end to end</h1>
+    <p class="lede">The factory's own terminal output for <code>task-factory demo --replay</code> on the current code. The containers and
+      every check ran for real; only the model's replies came from the <a href="#/run">recording</a>, so the model cost is $0.</p>
+    ${RUN_TABS("output")}
+    <div class="term"><div class="top"><i></i><i></i><i></i><span>$ task-factory demo --replay</span></div>
       <pre><code>${term.trimEnd().split("\n").map(line).join("\n")}</code></pre></div>
     ${i > 0 ? `<h2>The evidence card it wrote</h2><div class="doc card" id="card"></div>` : ""}`;
   if (i > 0) { const c = view.querySelector("#card"); c.innerHTML = md(log.slice(i)); fixLinks(c, "workspace/card.md"); }
@@ -706,9 +775,37 @@ function deck() {
   view.innerHTML = `
     <p class="eyebrow">Deck</p>
     <h1>The NEXKRIT deck</h1>
-    <div class="cta" style="margin:0 0 18px">${ext(DECK, `${icon("file")} Open the PDF`, "btn primary")}</div>
+    <div class="cta" style="margin:0 0 18px">${ext(DECK, `${icon("file")} Open the PDF (11 slides)`, "btn primary")}</div>
+    <a class="cover" href="${DECK}" target="_blank" rel="noopener"><img src="deck-cover.jpg" alt="Deck title slide: Innodata AI Hackathon, team NEXKRIT (Tarun Prajapati, Shubham Jain), Track 1, Coding Task Factory" width="1280" height="720"></a>
+    <h2>All slides</h2>
     <object class="deck" data="${DECK}" type="application/pdf" aria-label="NEXKRIT deck">
-      <p class="muted">This browser can't show the PDF inline. ${ext(DECK, "Open the deck")} instead.</p></object>`;
+      <p class="muted">This browser can't show the PDF inline. ${ext(DECK, "Open the deck")} instead.</p></object>
+    <p class="muted" style="font-size:14px">On a phone, open the PDF to see every slide.</p>`;
+}
+
+async function examplesView() {
+  const groups = await Promise.all(GROUPS().map(async g => {
+    const readme = FILES.has(`examples/${g}/README.md`) ? await text(`examples/${g}/README.md`) : "";
+    const title = (readme.match(/^# (.+)$/m) || [, g])[1];
+    const para = readme.split(/\n\s*\n/).map(b => b.trim()).find(b => b && !/^[#|\-*>]/.test(b)) || "";
+    const n = groupTasks(g).length;
+    const href = n ? `#/examples/${g}` : `#/examples/${g}/`;
+    return `<a class="card reveal" href="${href}"><b>${esc(title)}</b>${n ? ` <span class="badge pass">${n} tasks</span>` : ""}
+      <p>${esc(para.replace(/\s+/g, " ").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/`/g, "").slice(0, 220))}${para.length > 220 ? "…" : ""}</p></a>`;
+  }));
+  view.innerHTML = `<p class="eyebrow">Examples</p><h1>Beyond the five shipped tasks</h1>
+    <p class="lede">Everything here passed or failed the same gates and is kept unedited, so the evidence for every claim is on record.</p>
+    <div class="groups" style="margin-top:24px">${groups.join("")}</div>`;
+}
+
+async function groupView(g) {
+  const ts = await Promise.all(groupTasks(g).map(task));
+  const readme = FILES.has(`examples/${g}/README.md`) ? await text(`examples/${g}/README.md`) : "";
+  view.innerHTML = `<div class="crumbs"><a href="#/examples">Examples</a> ${icon("chev")} <span class="mono">${esc(g)}</span></div>
+    <div class="doc card note" id="readme"></div>
+    <h2>${ts.length} tasks</h2><div class="tasks">${ts.map(taskCard).join("")}</div>
+    <p class="muted">All files: <a href="#/examples/${g}/">browse the folder</a>.</p>`;
+  const r = view.querySelector("#readme"); r.innerHTML = md(readme); fixLinks(r, `examples/${g}/README.md`);
 }
 
 async function file(p) {
@@ -731,10 +828,15 @@ function listing(dir) {
     if (!seen.has(head)) seen.set(head, rest.includes("/") ? `#/${pre}${head}/` : `#/${pre}${head}`);
   }
   const up = d.includes("/") ? `#/${d.split("/").slice(0, -1).join("/")}/` : "#/";
+  const readme = FILES.has(pre + "README.md") ? pre + "README.md" : null;
   view.innerHTML = `<div class="crumbs"><a href="#/">Home</a> ${icon("chev")} <span class="mono">${esc(pre)}</span></div>
     <div class="toolbar">${ext(`${REPO}/tree/main/${d}`, `View on GitHub ${icon("ext")}`)}</div>
     <div class="list"><a href="${up}">${icon("folder")} ..</a>${[...seen].sort().map(([n, h]) =>
       `<a href="${h}">${icon(h.endsWith("/") ? "folder" : "file")} ${esc(n)}</a>`).join("")}</div>`;
+  if (readme) text(readme).then(src => {
+    const box = document.createElement("div"); box.className = "doc card note"; box.style.marginBottom = "16px";
+    box.innerHTML = md(src); fixLinks(box, readme); view.querySelector(".list")?.before(box);
+  });
 }
 
 // ---- shell ---------------------------------------------------------------------------------------------
@@ -743,18 +845,22 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 async function route() {
   const p = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
-  const key = p.startsWith("task/") ? "tasks" : (p || "home");
+  const key = p.startsWith("task/") || p.startsWith("example") ? "tasks" : p.startsWith("run") || p === "output" ? "run" : (p || "home");
   for (const a of document.querySelectorAll("nav.main a[data-nav]"))
     a.dataset.nav === key ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   closeMenu();
   view.innerHTML = `<p class="muted">Loading…</p>`;
   try {
-    const m = p.match(/^task\/([^/]+)\/?([a-z]*)$/);
+    const m = p.match(/^task\/([^/]+)\/?([a-z]*)$/), x = p.match(/^example\/([^/]+)\/([^/]+)\/?([a-z]*)$/), gp = p.match(/^examples\/([^/]+)$/);
     if (!p) await home();
     else if (p === "tasks") await tasksView();
     else if (m && taskIds().includes(m[1])) await taskView(m[1], m[2]);
+    else if (x && groupTasks(x[1]).some(b => b.endsWith(`/${x[2]}/`))) await taskView(`examples/${x[1]}/tasks/${x[2]}/`, x[3],
+      `<a href="#/examples">Examples</a> ${icon("chev")} <a href="#/examples/${x[1]}">${esc(x[1])}</a>`);
+    else if (p === "examples") await examplesView();
+    else if (gp && groupTasks(gp[1]).length) await groupView(gp[1]);
     else if (p === "run") await run();
-    else if (p === "output") await output();
+    else if (p === "run/output" || p === "output") await output();
     else if (p === "try") tryIt();
     else if (p === "deck") deck();
     else if (FILES.has(p)) await file(p);
