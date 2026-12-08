@@ -1,100 +1,258 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coding Task Factory</title>
 <meta name="description" content="Team NEXKRIT, Innodata AI Hackathon 2026, Track 1: a factory that turns a real repository into verified coding tasks for evaluating AI coding agents.">
+<meta name="color-scheme" content="dark light">
+<script>
+  // Apply a stored theme before first paint; storage can be unavailable (private mode), so it is optional.
+  try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <style>
-:root {
-  --bg: #fbfbfa; --surface: #ffffff; --text: #1d1f23; --muted: #5d636e; --border: #e3e4e8;
-  --accent: #2f5bd3; --accent-ink: #ffffff; --code-bg: #f3f4f6; --add: #1f7a3a; --add-bg: #e9f6ec;
-  --del: #b42318; --del-bg: #fdeceb; --chip: #eef1f8;
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 600; font-display: swap; src: url(fonts/jetbrains-mono-latin-600-normal.woff2) format("woff2"); }
+
+:root, :root[data-theme="dark"] {
+  --bg: #0f172a; --surface: #1b2336; --surface-2: #232d44; --text: #f8fafc; --muted: #a3b1c6; --border: #334155;
+  --accent: #22c55e; --on-accent: #0f172a; --link: #7cb4ff; --code-bg: #111a2e; --focus: #ffffff;
+  --pass: #4ade80; --pass-bg: rgba(34, 197, 94, .14); --fail: #f87171; --fail-bg: rgba(239, 68, 68, .14);
+  --warn: #fbbf24; --add: #86efac; --add-bg: rgba(34, 197, 94, .12); --del: #fca5a5; --del-bg: rgba(239, 68, 68, .12);
+  --hunk: #93c5fd; --shadow: 0 1px 2px rgba(0, 0, 0, .3);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #14161a; --surface: #1b1e23; --text: #e6e8eb; --muted: #9aa1ad; --border: #2c3038;
-    --accent: #7c9cff; --accent-ink: #0f1115; --code-bg: #22262d; --add: #6fd08c; --add-bg: #17301f;
-    --del: #ff8b80; --del-bg: #3a1c1a; --chip: #262b35;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #14161a; --surface: #1b1e23; --text: #e6e8eb; --muted: #9aa1ad; --border: #2c3038;
-  --accent: #7c9cff; --accent-ink: #0f1115; --code-bg: #22262d; --add: #6fd08c; --add-bg: #17301f;
-  --del: #ff8b80; --del-bg: #3a1c1a; --chip: #262b35;
+:root[data-theme="light"] {
+  --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+  --accent: #15803d; --on-accent: #ffffff; --link: #1d4ed8; --code-bg: #f1f5f9; --focus: #0f172a;
+  --pass: #15803d; --pass-bg: #dcfce7; --fail: #b91c1c; --fail-bg: #fee2e2;
+  --warn: #a16207; --add: #166534; --add-bg: #dcfce7; --del: #991b1b; --del-bg: #fee2e2;
+  --hunk: #1d4ed8; --shadow: 0 1px 2px rgba(15, 23, 42, .06);
 }
 * { box-sizing: border-box; }
+html { scroll-padding-top: 72px; }
 body { margin: 0; background: var(--bg); color: var(--text);
-  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-a { color: var(--accent); }
-header { position: sticky; top: 0; z-index: 1; background: var(--surface); border-bottom: 1px solid var(--border); }
-.bar { max-width: 1040px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 8px 18px; align-items: center; flex-wrap: wrap; }
-.brand { font-weight: 700; text-decoration: none; color: var(--text); margin-right: auto; }
-.brand small { font-weight: 400; color: var(--muted); }
-nav a { text-decoration: none; color: var(--muted); font-size: 15px; }
-nav a:hover, nav a.on { color: var(--text); }
-nav { display: flex; gap: 14px; flex-wrap: wrap; }
-main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
-h1 { font-size: 30px; line-height: 1.25; margin: 8px 0 12px; }
-h2 { font-size: 21px; margin: 32px 0 10px; }
-h3 { font-size: 17px; margin: 22px 0 8px; }
-.lede { font-size: 18px; color: var(--muted); max-width: 760px; }
-.cta { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0 8px; }
-.btn { display: inline-block; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border);
-  text-decoration: none; color: var(--text); background: var(--surface); font-weight: 600; font-size: 15px; }
-.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
-.card b { display: block; margin-bottom: 4px; }
-.card p { margin: 0; color: var(--muted); font-size: 15px; }
-.doc table, .tablewrap table { border-collapse: collapse; font-size: 14px; overflow-wrap: normal; }
-.tablewrap, .doc .tablewrap { overflow-x: auto; margin: 12px 0; }
-th, td { border: 1px solid var(--border); padding: 6px 9px; text-align: left; vertical-align: top; }
-th { background: var(--code-bg); white-space: nowrap; }
-code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
-pre { background: var(--code-bg); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
-pre code { background: none; padding: 0; }
-.diff .a { color: var(--add); background: var(--add-bg); display: block; }
-.diff .d { color: var(--del); background: var(--del-bg); display: block; }
-.diff .h { color: var(--accent); display: block; }
-.crumbs { font-size: 14px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
-.doc { overflow-wrap: anywhere; }
-.doc img { max-width: 100%; }
-blockquote { margin: 12px 0; padding: 4px 14px; border-left: 3px solid var(--border); color: var(--muted); }
-.list a { display: block; padding: 6px 0; border-bottom: 1px solid var(--border); text-decoration: none; }
-.role { margin-top: 28px; }
-.role h2 { margin-bottom: 2px; }
-.role .why { color: var(--muted); margin: 0 0 10px; }
-.turn { border-left: 2px solid var(--border); margin: 0 0 0 6px; padding: 4px 0 10px 16px; }
-.turn .meta { font-size: 13px; color: var(--muted); }
-.call { margin: 6px 0; }
-.chip { display: inline-block; background: var(--chip); border-radius: 6px; padding: 1px 8px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
-.call .arg { color: var(--muted); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
-details > summary { cursor: pointer; color: var(--muted); font-size: 14px; }
-details pre { max-height: 420px; }
-.verdict { border-left: 4px solid var(--add); }
-.tour { margin: 18px 0 4px; }
-.tour ol { margin: 6px 0 0; padding-left: 20px; }
-.tour li { margin: 3px 0; }
+  font: 16px/1.6 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--link); text-underline-offset: 2px; }
+code, pre, .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--on-accent); padding: 8px 14px; border-radius: 8px; z-index: 10; }
+.skip:focus { left: 16px; }
+svg.i { width: 18px; height: 18px; flex: none; vertical-align: -3px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* header and navigation */
+header { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+.bar { max-width: 1120px; margin: 0 auto; padding: 0 16px; height: 60px; display: flex; align-items: center; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; color: var(--text); margin-right: auto; white-space: nowrap; }
+.brand .logo { width: 28px; height: 28px; border-radius: 7px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+.brand small { color: var(--muted); font-weight: 400; }
+nav.main { display: flex; gap: 4px; align-items: center; }
+nav.main a { color: var(--muted); text-decoration: none; padding: 8px 10px; border-radius: 8px; font-size: 15px; }
+nav.main a:hover { color: var(--text); background: var(--surface); }
+nav.main a[aria-current="page"] { color: var(--text); background: var(--surface); }
+.iconbtn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); cursor: pointer; }
+.iconbtn:hover { background: var(--surface-2); }
+.menu { display: none; }
+@media (max-width: 960px) {
+  .menu { display: inline-grid; }
+  nav.main { display: none; position: absolute; top: 60px; left: 0; right: 0; flex-direction: column; align-items: stretch;
+    background: var(--bg); border-bottom: 1px solid var(--border); padding: 8px 16px 16px; }
+  nav.main.open { display: flex; }
+  nav.main a { padding: 12px 10px; }
+  .brand small { display: none; }
+}
+
+main { max-width: 1120px; margin: 0 auto; padding: 32px 16px 72px; }
+main:focus { outline: none; }
+h1 { font-size: 34px; line-height: 1.2; margin: 4px 0 14px; letter-spacing: -0.01em; }
+h2 { font-size: 22px; line-height: 1.3; margin: 40px 0 12px; }
+h3 { font-size: 17px; margin: 24px 0 8px; }
+.lede { font-size: 18px; color: var(--muted); max-width: 760px; margin: 0; }
+.eyebrow { color: var(--accent); font: 600 13px/1 "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 10px; }
 .muted { color: var(--muted); }
-.err { color: var(--del); }
-footer { max-width: 1040px; margin: 0 auto; padding: 0 16px 40px; color: var(--muted); font-size: 14px; }
-@media (max-width: 600px) { h1 { font-size: 24px; } .lede { font-size: 16px; } }
+.err { color: var(--fail); }
+
+/* buttons, cards, badges */
+.cta { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0 0; }
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); text-decoration: none; font-weight: 600; font-size: 15px;
+  cursor: pointer; transition: background-color .15s, border-color .15s; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow); }
+.grid { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 "JetBrains Mono", monospace; padding: 6px 9px; border-radius: 999px; white-space: nowrap; }
+.badge.pass { color: var(--pass); background: var(--pass-bg); }
+.badge.fail { color: var(--fail); background: var(--fail-bg); }
+.badge svg.i { width: 14px; height: 14px; vertical-align: 0; }
+.stats { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-top: 28px; }
+.stat b { display: block; font: 600 30px/1.1 "JetBrains Mono", monospace; color: var(--text); }
+.stat span { color: var(--muted); font-size: 14px; }
+.stat b em { color: var(--accent); font-style: normal; }
+.cond b { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.cond b svg.i { color: var(--accent); }
+.cond p { margin: 0; color: var(--muted); font-size: 15px; }
+.tour ol { margin: 8px 0 0; padding-left: 22px; }
+.tour li { margin: 4px 0; }
+.video { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #000; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.split { display: grid; gap: 24px; grid-template-columns: 1.1fr 1fr; align-items: start; margin-top: 8px; }
+@media (max-width: 860px) { .split, .grid { grid-template-columns: 1fr; } h1 { font-size: 27px; } .lede { font-size: 16px; } }
+
+/* pipeline flow */
+.flow { display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); align-items: start; counter-reset: step; }
+.flow .step { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 14px 12px; }
+.flow .step b { display: block; font-size: 15px; }
+.flow .step span { color: var(--muted); font-size: 13px; }
+.flow .step.gate { border-color: var(--accent); }
+.flow .step.pair { display: grid; gap: 8px; padding: 8px; background: transparent; border-style: dashed; }
+.flow .step.pair > div { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.flow .step.pair span { display: block; }
+.flow .step::before { counter-increment: step; content: counter(step); position: absolute; top: -10px; left: -8px; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font: 600 12px/20px "JetBrains Mono", monospace; text-align: center; }
+.flow-note { color: var(--muted); font-size: 14px; margin-top: 12px; }
+@media (max-width: 860px) { .flow { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .flow { grid-template-columns: 1fr; } }
+
+/* task cards */
+.tasks { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+.task { display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: var(--text); transition: border-color .15s; }
+.task:hover { border-color: var(--accent); }
+.task h3 { margin: 0; font-size: 18px; color: var(--text); }
+.task p { margin: 0; color: var(--muted); font-size: 15px; }
+.task .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.meter { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+.meter i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 13px; color: var(--muted); }
+.kv b { display: block; color: var(--text); font: 600 15px/1.3 "JetBrains Mono", monospace; }
+.row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+.row b { color: var(--text); font: 600 13px "JetBrains Mono", monospace; }
+
+/* task page */
+.crumbs { font-size: 14px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.crumbs a { color: var(--muted); }
+.crumbs svg.i { width: 14px; height: 14px; }
+.checks { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 20px 0 6px; }
+.check { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; }
+.check .dot { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.check .dot.pass { background: var(--pass-bg); color: var(--pass); }
+.check .dot.fail { background: var(--fail-bg); color: var(--fail); }
+.check b { display: block; font-size: 15px; }
+.check span { color: var(--muted); font-size: 13px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 24px 0 20px; overflow-x: auto; }
+.tabs a { padding: 10px 14px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 600; font-size: 15px; }
+.tabs a:hover { color: var(--text); }
+.tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
+.toolbar { display: flex; justify-content: flex-end; gap: 8px; margin: -8px 0 10px; font-size: 14px; }
+
+/* documents */
+.doc { overflow-wrap: anywhere; }
+.doc h1 { font-size: 28px; }
+.doc table, .tablewrap table { border-collapse: collapse; font-size: 14px; overflow-wrap: normal; }
+.tablewrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--border); border-radius: 10px; }
+.tablewrap table { width: 100%; }
+th, td { border-bottom: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { background: var(--surface-2); white-space: nowrap; font-weight: 600; }
+code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; font-size: .88em; }
+pre { background: var(--code-bg); border: 1px solid var(--border); padding: 14px 16px; border-radius: 12px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+pre code { background: none; padding: 0; font-size: inherit; }
+blockquote { margin: 14px 0; padding: 4px 16px; border-left: 3px solid var(--accent); color: var(--muted); }
+.codebox { position: relative; }
+.codebox pre { padding-right: 96px; }
+.codebox .copy { position: absolute; top: 8px; right: 8px; }
+.copy { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--muted); font: 600 12px/1 "IBM Plex Sans", sans-serif; cursor: pointer; }
+.copy:hover { color: var(--text); }
+
+/* diff viewer */
+.dfile { border: 1px solid var(--border); border-radius: 12px; margin: 0 0 14px; overflow: hidden; background: var(--code-bg); }
+.dfile > summary { display: flex; gap: 10px; align-items: center; padding: 10px 14px; background: var(--surface); cursor: pointer; list-style: none; font: 600 13px/1.4 "JetBrains Mono", monospace; }
+.dfile > summary::-webkit-details-marker { display: none; }
+.dfile > summary .chev { transition: transform .15s; }
+.dfile[open] > summary .chev { transform: rotate(90deg); }
+.dfile > summary .path { overflow-wrap: anywhere; margin-right: auto; }
+.dfile .plus { color: var(--add); } .dfile .minus { color: var(--del); }
+.dscroll { overflow-x: auto; }
+table.diff { border-collapse: collapse; width: 100%; font: 12.5px/1.55 "JetBrains Mono", monospace; }
+table.diff td { border: 0; padding: 0 10px; white-space: pre; vertical-align: top; }
+table.diff td.n { width: 1%; color: var(--muted); text-align: right; user-select: none; }
+table.diff tr.a td { background: var(--add-bg); } table.diff tr.a td.c { color: var(--add); }
+table.diff tr.d td { background: var(--del-bg); } table.diff tr.d td.c { color: var(--del); }
+table.diff tr.h td { color: var(--hunk); background: var(--surface-2); padding-top: 3px; padding-bottom: 3px; }
+
+/* recorded run */
+.stepper { position: sticky; top: 60px; z-index: 3; display: flex; gap: 6px; overflow-x: auto; padding: 10px 0; margin: 20px 0 8px;
+  background: var(--bg); border-bottom: 1px solid var(--border); }
+.stepper a { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 8px 12px; border-radius: 99px; border: 1px solid var(--border);
+  color: var(--text); text-decoration: none; font-size: 14px; background: var(--surface); }
+.stepper a .num { font: 600 12px/1 "JetBrains Mono", monospace; color: var(--accent); }
+.role { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); margin: 16px 0; }
+.role > summary { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 16px 18px; cursor: pointer; list-style: none; }
+.role > summary::-webkit-details-marker { display: none; }
+.role > summary .num { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--pass-bg); color: var(--pass); font: 600 14px/1 "JetBrains Mono", monospace; }
+.role > summary b { display: block; font-size: 17px; }
+.role > summary span { color: var(--muted); font-size: 14px; }
+.role > summary .chev { transition: transform .15s; }
+.role[open] > summary .chev { transform: rotate(90deg); }
+.role .body { padding: 0 18px 16px 66px; }
+.turn { border-left: 2px solid var(--border); padding: 6px 0 12px 16px; }
+.turn .meta { font: 12px/1.5 "JetBrains Mono", monospace; color: var(--muted); }
+.call { margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.chip { display: inline-block; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 1px 8px; font: 600 12px/1.6 "JetBrains Mono", monospace; color: var(--text); }
+.call .arg { color: var(--muted); font: 12.5px/1.5 "JetBrains Mono", monospace; overflow-wrap: anywhere; }
+.call details { flex-basis: 100%; }
+details > summary.small { cursor: pointer; color: var(--muted); font-size: 13px; }
+details pre { max-height: 420px; }
+.toolsum { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.verdict { display: flex; gap: 14px; align-items: flex-start; border-color: var(--accent); }
+.verdict .dot { width: 40px; height: 40px; border-radius: 50%; background: var(--pass-bg); color: var(--pass); display: grid; place-items: center; flex: none; }
+@media (max-width: 600px) { .role .body { padding-left: 18px; } .role > summary { grid-template-columns: auto 1fr; } .role > summary .side { display: none; } }
+
+/* terminal */
+.term { background: #0b1120; color: #e2e8f0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.term .top { display: flex; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 1px solid #1e293b; color: #94a3b8; font: 12px "JetBrains Mono", monospace; }
+.term .top i { width: 11px; height: 11px; border-radius: 50%; background: #334155; display: inline-block; }
+.term pre { margin: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font-size: 12.5px; }
+.term .ok { color: #4ade80; } .term .warn { color: #fbbf24; } .term .hl { color: #fff; font-weight: 600; } .term .dim { color: #94a3b8; }
+.term svg.i { width: 14px; height: 14px; color: #4ade80; vertical-align: -2px; }
+
+.list a { display: flex; gap: 8px; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--border); text-decoration: none; }
+.deck { width: 100%; height: 78vh; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+footer { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+footer a { color: var(--muted); }
+
+.reveal { animation: rise .35s ease-out both; }
+.reveal:nth-child(2) { animation-delay: .04s; } .reveal:nth-child(3) { animation-delay: .08s; } .reveal:nth-child(4) { animation-delay: .12s; }
+.reveal:nth-child(n+5) { animation-delay: .16s; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
+<a class="skip" href="#view" id="skip">Skip to content</a>
 <header><div class="bar">
-  <a class="brand" href="#/">Coding Task Factory <small>· Team NEXKRIT</small></a>
-  <nav>
+  <a class="brand" href="#/"><span class="logo" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="m8 9-3 3 3 3M16 9l3 3-3 3M14 5l-4 14"/></svg></span>
+    Coding Task Factory <small>· Team NEXKRIT</small></a>
+  <nav class="main" id="nav" aria-label="Main">
     <a href="#/" data-nav="home">Overview</a>
-    <a href="#/GALLERY.md" data-nav="GALLERY.md">Tasks</a>
+    <a href="#/tasks" data-nav="tasks">Tasks</a>
     <a href="#/run" data-nav="run">Recorded run</a>
+    <a href="#/output" data-nav="output">Run output</a>
     <a href="#/try" data-nav="try">Run it yourself</a>
     <a href="#/SUBMISSION.md" data-nav="SUBMISSION.md">Technical explanation</a>
-    <a href="https://github.com/praj-tarun/nexkrit-coding-task-factory">GitHub</a>
+    <a href="https://github.com/praj-tarun/nexkrit-coding-task-factory" target="_blank" rel="noopener">GitHub</a>
   </nav>
+  <button class="iconbtn" id="theme" type="button" aria-label="Switch to light theme"></button>
+  <button class="iconbtn menu" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 </div></header>
-<main id="view">
+<main id="view" tabindex="-1">
   <noscript>
     <h1>Coding Task Factory</h1>
     <p>This page needs JavaScript to render. The same content is on GitHub:</p>
@@ -105,24 +263,52 @@ footer { max-width: 1040px; margin: 0 auto; padding: 0 16px 40px; color: var(--m
     </ul>
   </noscript>
 </main>
-<footer>Innodata AI Hackathon 2026, Track 1 · Tarun Prajapati and Shubham Jain · Every page here is rendered from the
-  files in the repository at the time of the last deploy.</footer>
+<footer>
+  <span>Innodata AI Hackathon 2026, Track 1 · Team NEXKRIT: Tarun Prajapati and Shubham Jain</span>
+  <span>Every page is rendered from the repository's files at the last deploy ·
+    <a href="https://github.com/praj-tarun/nexkrit-coding-task-factory" target="_blank" rel="noopener">Source</a></span>
+</footer>
 
 <script src="vendor/marked.min.js"></script>  <!-- marked 12.0.2, MIT -->
 <script src="vendor/purify.min.js"></script>  <!-- DOMPurify 3.1.6, Apache-2.0 or MPL-2.0 -->
 <script>
 const REPO = "https://github.com/praj-tarun/nexkrit-coding-task-factory";
 const CODESPACES = "https://codespaces.new/praj-tarun/nexkrit-coding-task-factory?quickstart=1";
-const VIDEO = "https://www.youtube.com/watch?v=Eo00EJikZYk";  // walkthrough video link; the button appears once set
-const DECK = "NEXKRIT-deck.pdf";   // deck link; the button appears once set
+const VIDEO_ID = "Eo00EJikZYk";
+const VIDEO = `https://www.youtube.com/watch?v=${VIDEO_ID}`;
+const DECK = "NEXKRIT-deck.pdf";
 const view = document.getElementById("view");
 let FILES = new Set();
 
+// Lucide-style icons, drawn inline so the page loads nothing else.
+const PATHS = {
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  chev: '<path d="m9 18 6-6-6-6"/>',
+  ext: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  folder: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  terminal: '<path d="m4 17 6-6-6-6M12 19h8"/>',
+  presentation: '<path d="M2 3h20M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3M7 21l5-5 5 5"/>',
+};
+const icon = (n, label, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${PATHS[n]}</svg>`;
+
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+// Vercel will not serve a root README.md, so the build publishes it a second time under this name.
 const text = async p => { const r = await fetch(p === "README.md" ? "README.src.md" : p); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.text(); };
+const json = async p => JSON.parse(await text(p));
 const md = s => DOMPurify.sanitize(marked.parse(s));
-const money = x => "$" + Number(x || 0).toFixed(3);
+const money = x => "$" + Number(x || 0).toFixed(2);
+const num = x => Number(x).toLocaleString("en-US");
 const slug = s => s.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
+const ext = (href, label, cls = "") => `<a class="${cls}" href="${href}" target="_blank" rel="noopener">${label}</a>`;
 
 // The Markdown between a heading and the next heading of the same or a higher level.
 function section(src, title) {
@@ -138,7 +324,6 @@ function section(src, title) {
   return out.join("\n");
 }
 
-// Path of `href` relative to the directory of `base`, without ./ and ../
 function resolve(base, href) {
   const parts = base.split("/").slice(0, -1);
   for (const seg of href.split("/")) {
@@ -148,7 +333,17 @@ function resolve(base, href) {
 }
 const isDir = p => { const d = p.replace(/\/$/, "") + "/"; for (const f of FILES) if (f.startsWith(d)) return true; return false; };
 
-// Links inside rendered files stay in the site when the target is published, else go to GitHub.
+// A shipped task's own files open as tabs of its task page; other published files open in the file viewer.
+const TASK_FILES = {"CARD.md": "", "instruction.md": "/ticket", "solution/solution.diff": "/reference",
+  "tests/tests.diff": "/tests", "validation/evidence.json": "/evidence", "review/panel.md": "/review"};
+function siteHref(p) {
+  const m = p.match(/^output\/tasks\/([^/]+)\/?(.*)$/);
+  if (m && m[2] in TASK_FILES) return `#/task/${m[1]}${TASK_FILES[m[2]]}`;
+  if (FILES.has(p)) return "#/" + p;
+  if (isDir(p)) return "#/" + p.replace(/\/$/, "") + "/";
+  return null;
+}
+
 function fixLinks(root, base) {
   for (const h of root.querySelectorAll("h1,h2,h3,h4")) h.id = slug(h.textContent);
   for (const t of root.querySelectorAll("table")) {
@@ -163,62 +358,234 @@ function fixLinks(root, base) {
       a.addEventListener("click", e => { e.preventDefault(); document.getElementById(href.slice(1))?.scrollIntoView(); });
       continue;
     }
-    const p = resolve(base, href.split("#")[0]);
-    if (FILES.has(p)) a.href = "#/" + p;
-    else if (isDir(p)) a.href = "#/" + p.replace(/\/$/, "") + "/";
+    const p = resolve(base, href.split("#")[0]), local = siteHref(p);
+    if (local) a.href = local;
     else { a.href = `${REPO}/${p.endsWith("/") ? "tree" : "blob"}/main/${p}`; a.target = "_blank"; a.rel = "noopener"; }
   }
 }
 
-function diffHtml(src) {
-  return src.split("\n").map(l => {
-    const c = l.startsWith("+++") || l.startsWith("---") || l.startsWith("@@") || l.startsWith("diff ") ? "h"
-      : l.startsWith("+") ? "a" : l.startsWith("-") ? "d" : "";
-    return c ? `<span class="${c}">${esc(l)}</span>` : esc(l) + "\n";
-  }).join("");
+const codebox = code => `<div class="codebox"><pre><code>${esc(code)}</code></pre>
+  <button class="copy" type="button" data-copy="${esc(code)}">${icon("copy")} Copy</button></div>`;
+
+// ---- data ----------------------------------------------------------------------------------------------
+
+const taskIds = () => [...FILES].map(f => f.match(/^output\/tasks\/([^/]+)\/generation\.json$/)?.[1]).filter(Boolean).sort();
+const TASKS = new Map();
+function task(id) {
+  if (!TASKS.has(id)) TASKS.set(id, (async () => {
+    const base = `output/tasks/${id}/`, opt = p => FILES.has(base + p) ? json(base + p) : Promise.resolve(null);
+    const [gen, ev, harbor, hard, ticket] = await Promise.all([json(base + "generation.json"), opt("validation/evidence.json"),
+      opt("validation/harbor.json"), opt("hardening.json"), text(base + "instruction.md")]);
+    return {id, base, gen, ev: ev || {}, harbor, ticket, title: gen.title || id,
+      cost: (gen.cost_usd || 0) + ((hard && hard.cost_usd) || 0)};
+  })());
+  return TASKS.get(id);
+}
+// First sentence of the ticket's first paragraph.
+function ask(ticket) {
+  const p = ticket.split(/\n\s*\n/).map(b => b.trim()).find(b => b && !/^[#|\-*>]/.test(b));
+  return p ? p.replace(/\s+/g, " ").split(/(?<=[.!?])\s/)[0] : "";
+}
+const judgedOf = w => w.judged ?? ((w.caught || 0) + (w.survived || 0));
+function checks(t) {
+  const g = t.ev.grading || {}, w = t.ev.wrong_versions || {}, runs = (t.harbor && t.harbor.runs) || {};
+  const nop = runs.nop, oracle = runs.oracle, f2p = (g.fail_to_pass || []).length;
+  return [
+    {short: "nop 0.0", name: "Fails without the feature", ok: nop ? nop.ok : t.ev.valid === true,
+     detail: nop ? `Harbor nop reward ${nop.reward.toFixed(1)} · ${f2p} new tests fail` : `${f2p} new tests fail at the base commit`},
+    {short: "oracle 1.0", name: "Passes with the reference", ok: oracle ? oracle.ok : t.ev.valid === true,
+     detail: oracle ? `Harbor oracle reward ${oracle.reward.toFixed(1)}` : "every new test passes"},
+    {short: "no regressions", name: "No regressions", ok: (g.regressions || []).length === 0 && t.ev.valid === true,
+     detail: `${num(g.pass_to_pass || 0)} existing tests still pass`},
+    {short: "strong tests", name: "Strong tests", ok: !!w.passed,
+     detail: `${w.caught ?? "?"} of ${judgedOf(w)} wrong versions caught (at least ${Math.round((w.required_caught_rate || .8) * 100)}% required)`},
+  ];
 }
 
+// ---- views ---------------------------------------------------------------------------------------------
+
 async function home() {
-  const [dash, gal, readme] = await Promise.all([text("DASHBOARD.md"), text("GALLERY.md"), text("README.md")]);
-  const pipeline = (section(readme, "Pipeline").match(/```\n([\s\S]*?)```/) || [, ""])[1];
+  const [gal, ...ts] = await Promise.all([text("GALLERY.md"), ...taskIds().map(task)]);
+  const funnel = gal.match(/(\d+) candidates generated, \*\*(\d+) accepted\*\*/) || [];
+  const per = (gal.match(/\*\*(\$[\d.]+) per accepted task\*\*/) || [])[1];
+  const caught = ts.reduce((s, t) => s + ((t.ev.wrong_versions || {}).caught || 0), 0);
+  const judged = ts.reduce((s, t) => s + judgedOf(t.ev.wrong_versions || {}), 0);
+  const p2p = Math.max(...ts.map(t => (t.ev.grading || {}).pass_to_pass || 0));
+  const allOk = ts.every(t => checks(t).every(c => c.ok));
   view.innerHTML = `
-    <h1>Real repositories in, verified coding tasks out.</h1>
-    <p class="lede">The factory turns a real repository into coding tasks for evaluating AI coding agents. Each task
-      is a ticket, a hidden reference solution, hidden tests and machine-checked evidence. Models write everything;
-      nobody edits a task by hand. The submission: five tasks on <b>pallets/click 8.5.1</b>, in the Harbor 0.25 format.</p>
+    <p class="eyebrow">Innodata AI Hackathon 2026 · Track 1</p>
+    <h1>Real repositories in,<br>verified coding tasks out.</h1>
+    <p class="lede">The factory turns a real repository into coding tasks for evaluating AI coding agents. Each task is a
+      ticket, a hidden reference solution, hidden tests and machine-checked evidence. Models write everything; nobody edits a
+      task by hand. The submission: ${ts.length} tasks on <b>pallets/click 8.5.1</b>, in the Harbor 0.25 format.</p>
     <div class="cta">
-      <a class="btn primary" href="#/GALLERY.md">Browse the 5 tasks</a>
-      <a class="btn" href="#/run">Watch a recorded run</a>
-      <a class="btn" href="#/try">Run it yourself</a>
-      <a class="btn" href="#/SUBMISSION.md">Technical explanation</a>
-      ${VIDEO ? `<a class="btn" href="${VIDEO}" target="_blank" rel="noopener">Demo video</a>` : ""}
-      ${DECK ? `<a class="btn" href="${DECK}" target="_blank" rel="noopener">Deck</a>` : ""}
+      <a class="btn primary" href="#/tasks">Browse the ${ts.length} tasks</a>
+      <a class="btn" href="#/run">${icon("play")} Watch a recorded run</a>
+      <a class="btn" href="#/try">${icon("terminal")} Run it yourself</a>
+      <a class="btn" href="#/deck">${icon("presentation")} Deck</a>
     </div>
-    <div class="card tour"><b>A 5-minute tour for evaluators</b><ol>
-      <li><a href="#/GALLERY.md">Open the tasks</a> and pick one; its evidence card shows the four checks below with the numbers.</li>
-      <li>Read the task's <a href="#/output/tasks/click-opt-in-abbreviated-group-commands/instruction.md">ticket</a>,
-        the <a href="#/output/tasks/click-opt-in-abbreviated-group-commands/solution/solution.diff">hidden reference</a> and
-        the <a href="#/output/tasks/click-opt-in-abbreviated-group-commands/tests/tests.diff">hidden tests</a>.</li>
-      <li><a href="#/run">Step through a recorded run</a>: every model reply and tool call, role by role.</li>
-      <li>See <a href="#/output">the factory's real terminal output</a> when that run is replayed today.</li>
-      <li><a href="#/try">Run it yourself</a> in GitHub Codespaces, with no key.</li>
-    </ol></div>
-    <h2>A task ships only if all four hold</h2>
-    <div class="grid4">
-      <div class="card"><b>Fails without the feature</b><p>On the untouched starting commit the new tests fail. Harbor's nop check scores 0.0.</p></div>
-      <div class="card"><b>Passes with the reference</b><p>Every new test passes with the hidden solution. Harbor's oracle check scores 1.0.</p></div>
-      <div class="card"><b>No regressions</b><p>All of click's existing tests still pass with the change applied.</p></div>
-      <div class="card"><b>Strong tests</b><p>The tests catch at least 80% of deliberately wrong solutions (mutation testing).</p></div>
+    <div class="stats">
+      <div class="card stat reveal"><b>${ts.length}</b><span>tasks shipped${allOk ? ", every check passing" : ""}</span></div>
+      <div class="card stat reveal"><b>${funnel[2] || "?"}<em>/</em>${funnel[1] || "?"}</b><span>candidates accepted by the gate</span></div>
+      <div class="card stat reveal"><b>${caught}<em>/</em>${judged}</b><span>deliberately wrong solutions caught by the tests</span></div>
+      <div class="card stat reveal"><b>${num(p2p)}</b><span>existing click tests kept passing</span></div>
+      <div class="card stat reveal"><b>${per || "?"}</b><span>model cost per accepted task</span></div>
     </div>
-    <h2>At a glance</h2><div class="doc" id="glance"></div>
-    <h2>Shipped tasks</h2><div class="doc" id="tasks"></div>
-    <h2>How a task is made</h2><pre><code>${esc(pipeline)}</code></pre>
-    <p class="muted">More: <a href="#/README.md">README</a> · <a href="#/DASHBOARD.md">Dashboard</a> ·
-      <a href="#/docs/ARCHITECTURE.md">Architecture</a> · <a href="#/docs/DECISIONS.md">Decisions</a> ·
-      <a href="#/examples/">Examples and earlier stacks</a></p>`;
-  const glance = view.querySelector("#glance"), tasks = view.querySelector("#tasks");
-  glance.innerHTML = md(section(dash, "At a glance")); fixLinks(glance, "DASHBOARD.md");
-  tasks.innerHTML = md(section(gal, "Accepted tasks")); fixLinks(tasks, "GALLERY.md");
+
+    <div class="split">
+      <div>
+        <h2>A task ships only if all four hold</h2>
+        <div class="grid">
+          <div class="card cond"><b>${icon("ban")} Fails without the feature</b><p>On the untouched commit the new tests fail. Harbor's nop check scores 0.0.</p></div>
+          <div class="card cond"><b>${icon("check")} Passes with the reference</b><p>Every new test passes with the hidden solution. Harbor's oracle scores 1.0.</p></div>
+          <div class="card cond"><b>${icon("shield")} No regressions</b><p>All of click's existing tests still pass with the change applied.</p></div>
+          <div class="card cond"><b>${icon("target")} Strong tests</b><p>The tests catch at least 80% of deliberately wrong solutions (mutation testing).</p></div>
+        </div>
+      </div>
+      <div>
+        <h2>Walkthrough video</h2>
+        <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${VIDEO_ID}" title="Coding Task Factory walkthrough video"
+          loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+        <p class="muted" style="font-size:14px">Not loading? ${ext(VIDEO, "Watch on YouTube")}.</p>
+      </div>
+    </div>
+
+    <div class="card tour" style="margin-top:28px">
+      <b>A 5-minute tour for evaluators</b>
+      <ol>
+        <li><a href="#/tasks">Open the tasks</a> and pick one: its page shows the four checks with the numbers behind them.</li>
+        <li>On that page, read the <b>Ticket</b>, the hidden <b>Reference</b> and the hidden <b>Tests</b> tabs.</li>
+        <li><a href="#/run">Step through a recorded run</a>: every model reply and tool call, role by role.</li>
+        <li>See <a href="#/output">the factory's real terminal output</a> when that run is replayed today.</li>
+        <li><a href="#/try">Run it yourself</a> in GitHub Codespaces, with no key.</li>
+      </ol>
+    </div>
+
+    <h2>How a task is made</h2>
+    <div class="flow">
+      <div class="step reveal"><b>Recipe</b><span>click @ 8.5.1, one TOML file per repository</span></div>
+      <div class="step reveal"><b>Environment</b><span>Docker image and a baseline of the existing suite</span></div>
+      <div class="step reveal"><b>Proposer</b><span>reads the code, writes the ticket</span></div>
+      <div class="step pair reveal"><div><b>Implementer</b><span>reference solution, no test files</span></div>
+        <div><b>Test writer</b><span>tests from the ticket alone</span></div></div>
+      <div class="step gate reveal"><b>Three-state check</b><span>per test, network off, one repair round</span></div>
+      <div class="step gate reveal"><b>Wrong-version grid</b><span>catch at least 80%; one strengthening round</span></div>
+      <div class="step reveal"><b>Harbor package</b><span>nop 0.0 · oracle 1.0</span></div>
+      <div class="step reveal"><b>Review</b><span>reviewer panel on Gemini, then the authors: ship or drop</span></div>
+    </div>
+    <p class="flow-note">Outlined in green: the gates. A candidate that fails one is rejected and kept with the reason, never fixed by hand.
+      Every model call is priced before it is sent and refused if it could pass the spending cap.
+      More: <a href="#/README.md">README</a> · <a href="#/docs/ARCHITECTURE.md">Architecture</a> · <a href="#/docs/DECISIONS.md">Decisions</a> ·
+      <a href="#/DASHBOARD.md">Dashboard</a></p>`;
+}
+
+function taskCard(t) {
+  const w = t.ev.wrong_versions || {}, g = t.ev.grading || {}, cs = checks(t), judged = judgedOf(w);
+  const pct = judged ? Math.round(100 * w.caught / judged) : 0;
+  return `<a class="card task reveal" href="#/task/${t.id}">
+    <h3>${esc(t.title)}</h3>
+    <p>${esc(ask(t.ticket))}</p>
+    <div class="badges">${cs.map(c => `<span class="badge ${c.ok ? "pass" : "fail"}" title="${esc(c.name)}: ${esc(c.detail)}">${icon(c.ok ? "check" : "x")}${esc(c.short)}</span>`).join("")}</div>
+    <div><div class="row"><span>Wrong versions caught</span><b>${w.caught ?? "?"} / ${judged}</b></div>
+      <div class="meter" role="img" aria-label="${pct}% of wrong versions caught"><i style="width:${pct}%"></i></div></div>
+    <div class="kv"><span><b>${(g.fail_to_pass || []).length}</b>new tests fail without it</span><span><b>${num(g.pass_to_pass || 0)}</b>kept passing</span><span><b>${money(t.cost)}</b>model cost</span></div>
+  </a>`;
+}
+
+async function tasksView() {
+  const [gal, ...ts] = await Promise.all([text("GALLERY.md"), ...taskIds().map(task)]);
+  view.innerHTML = `
+    <p class="eyebrow">The submission</p>
+    <h1>${ts.length} tasks on pallets/click 8.5.1</h1>
+    <p class="lede">Each one invents a feature that changes existing behaviour. Open a task for its ticket, the hidden reference
+      solution and tests, and the evidence behind each check.</p>
+    <div class="tasks" style="margin-top:24px">${ts.map(taskCard).join("")}</div>
+    <h2>Funnel</h2><div class="doc" id="funnel"></div>
+    <h2>Rejected candidates</h2><div class="doc" id="rejected"></div>
+    <p class="muted">Seven more accepted tasks are kept, unedited, in <a href="#/examples/click-not-shipped/">examples/click-not-shipped</a>;
+      tasks from earlier stacks are in <a href="#/examples/earlier-stacks/">examples/earlier-stacks</a>. The full table: <a href="#/GALLERY.md">GALLERY.md</a>.</p>`;
+  for (const [id, title] of [["funnel", "Funnel"], ["rejected", "Rejected candidates"]]) {
+    const el = view.querySelector("#" + id); el.innerHTML = md(section(gal, title)); fixLinks(el, "GALLERY.md");
+  }
+}
+
+const TABS = [["", "Overview", "CARD.md"], ["ticket", "Ticket", "instruction.md"], ["reference", "Reference", "solution/solution.diff"],
+  ["tests", "Tests", "tests/tests.diff"], ["evidence", "Evidence", "validation/evidence.json"], ["review", "Review", "review/panel.md"]];
+async function taskView(id, tab) {
+  const t = await task(id), cs = checks(t);
+  const tabs = TABS.filter(([, , f]) => FILES.has(t.base + f)), cur = tabs.find(([k]) => k === tab) || tabs[0], file = cur[2];
+  view.innerHTML = `
+    <div class="crumbs"><a href="#/tasks">Tasks</a> ${icon("chev")} <span class="mono">${esc(t.id)}</span></div>
+    <h1>${esc(t.title)}</h1>
+    <p class="lede">${esc(ask(t.ticket))}</p>
+    <div class="checks">${cs.map(c => `<div class="card check"><span class="dot ${c.ok ? "pass" : "fail"}">${icon(c.ok ? "check" : "x", c.ok ? "passed" : "failed")}</span>
+      <div><b>${esc(c.name)}</b><span>${esc(c.detail)}</span></div></div>`).join("")}</div>
+    <nav class="tabs" aria-label="Task sections">${tabs.map(([k, label]) =>
+      `<a href="#/task/${id}${k ? "/" + k : ""}" ${k === cur[0] ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
+    <div class="toolbar">${ext(`${REPO}/blob/main/${t.base}${file}`, `View on GitHub ${icon("ext")}`)}</div>
+    <div id="pane"><p class="muted">Loading…</p></div>`;
+  const pane = view.querySelector("#pane");
+  if (file.endsWith(".diff")) pane.innerHTML = diffView(await text(t.base + file));
+  else if (file.endsWith(".json")) pane.innerHTML = evidenceView(t);
+  else {
+    pane.innerHTML = `<div class="doc">${md(await text(t.base + file))}</div>`;
+    if (!tab) pane.querySelector(".doc > h1:first-child")?.remove();  // the card repeats the task's title, already the page heading
+    fixLinks(pane, t.base + file);
+  }
+}
+
+function evidenceView(t) {
+  const e = t.ev, g = e.grading || {}, w = e.wrong_versions || {}, env = e.environment || {};
+  return `
+    <h3>The states, each run in a fresh container with the network off</h3>
+    <div class="tablewrap"><table><thead><tr><th>State</th><th>Expected</th><th>Actual</th><th>Time</th></tr></thead><tbody>
+      ${(e.states || []).map(s => `<tr><td class="mono">${esc(s.name)}</td><td>${esc(s.expected)}</td>
+        <td><span class="badge ${s.ok ? "pass" : "fail"}">${icon(s.ok ? "check" : "x")}${esc(s.actual)}</span></td><td>${Number(s.duration_s || 0).toFixed(1)} s</td></tr>`).join("")}
+    </tbody></table></div>
+    <h3>Wrong-version grid</h3>
+    <div class="tablewrap"><table><thead><tr><th>Kind</th><th>Caught</th><th>Got past</th></tr></thead><tbody>
+      ${Object.entries(w.by_kind || {}).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.caught ?? 0}</td><td>${v.survived ?? 0}</td></tr>`).join("")}
+      <tr><td><b>Total</b></td><td><b>${w.caught ?? 0}</b></td><td><b>${w.survived ?? 0}</b> (${w.survivors_judged_unobservable || 0} judged unobservable)</td></tr>
+    </tbody></table></div>
+    <h3>Grading and environment</h3>
+    <div class="tablewrap"><table><tbody>
+      <tr><td>New tests that fail without the feature</td><td>${(g.fail_to_pass || []).length}</td></tr>
+      <tr><td>Existing tests kept passing</td><td>${num(g.pass_to_pass || 0)}</td></tr>
+      <tr><td>Regressions</td><td>${(g.regressions || []).length}</td></tr>
+      <tr><td>New tests passing against an empty stub (not counted)</td><td>${(g.passes_against_stub || []).length}</td></tr>
+      <tr><td>Container image</td><td class="mono">${esc(env.image || "")}</td></tr>
+      <tr><td>Network</td><td class="mono">${esc(env.network || "")}</td></tr>
+    </tbody></table></div>
+    <details id="rawbox" data-task="${esc(t.id)}"><summary class="small">The raw evidence.json (large)</summary><pre><code>Loading…</code></pre></details>`;
+}
+// The raw JSON is large, so it is only rendered when opened.
+document.addEventListener("toggle", async e => {
+  const d = e.target;
+  if (d.id !== "rawbox" || !d.open || d.dataset.done) return;
+  d.querySelector("code").textContent = JSON.stringify((await task(d.dataset.task)).ev, null, 2); d.dataset.done = 1;
+}, true);
+
+// Unified diff → one collapsible table per file, with old and new line numbers.
+function diffView(src) {
+  const files = [];
+  let f = null, o = 0, n = 0;
+  for (const l of src.split("\n")) {
+    if (l.startsWith("diff --git ")) { f = {path: l.replace(/^diff --git a\/(\S+) b\/.*/, "$1"), rows: [], add: 0, del: 0}; files.push(f); continue; }
+    if (!f || /^(index |--- |\+\+\+ |new file|deleted file|similarity|rename )/.test(l)) continue;
+    const h = l.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+    if (h) { o = +h[1]; n = +h[2]; f.rows.push(["h", "", "", l]); }
+    else if (l.startsWith("+")) { f.add++; f.rows.push(["a", "", n++, l]); }
+    else if (l.startsWith("-")) { f.del++; f.rows.push(["d", o++, "", l]); }
+    else if (l.startsWith("\\")) f.rows.push(["h", "", "", l]);
+    else if (l !== "") f.rows.push(["", o++, n++, l]);
+  }
+  if (!files.length) return `<pre><code>${esc(src)}</code></pre>`;
+  const add = files.reduce((s, f) => s + f.add, 0), del = files.reduce((s, f) => s + f.del, 0);
+  return `<p class="muted">${files.length} file(s) · <span style="color:var(--add)">+${add}</span> <span style="color:var(--del)">−${del}</span></p>` +
+    files.map(f => `<details class="dfile" open><summary>${icon("chev", "", "i chev")}<span class="path">${esc(f.path)}</span>
+      <span class="plus">+${f.add}</span><span class="minus">−${f.del}</span></summary>
+      <div class="dscroll"><table class="diff"><tbody>${f.rows.map(([c, a, b, l]) =>
+        `<tr class="${c}"><td class="n">${a}</td><td class="n">${b}</td><td class="c">${esc(l)}</td></tr>`).join("")}</tbody></table></div></details>`).join("");
 }
 
 const ROLES = [
@@ -228,101 +595,123 @@ const ROLES = [
   ["wrong", "Wrong-version writer", "Writes deliberately wrong solutions, each breaking one requirement, to check that the tests notice."],
 ];
 const SHOW = {path: 1, pattern: 1, targets: 1, query: 1, command: 1};
-
 function callHtml(c) {
   const args = c.arguments || {}, keys = Object.keys(args);
   const short = keys.filter(k => SHOW[k] || (typeof args[k] === "string" && args[k].length < 80 && !/content|text|new|old/.test(k)))
     .map(k => `${k}: ${esc(Array.isArray(args[k]) ? args[k].join(", ") : args[k])}`).join(" · ");
   const long = keys.some(k => typeof args[k] !== "string" || args[k].length >= 80);
-  const body = long ? `<details><summary>arguments</summary><pre><code>${esc(JSON.stringify(args, null, 2).slice(0, 6000))}</code></pre></details>` : "";
-  return `<div class="call"><span class="chip">${esc(c.name)}</span> <span class="arg">${short}</span>${body}</div>`;
+  const body = long ? `<details><summary class="small">arguments</summary><pre><code>${esc(JSON.stringify(args, null, 2).slice(0, 6000))}</code></pre></details>` : "";
+  return `<div class="call"><span class="chip">${esc(c.name)}</span><span class="arg">${short}</span>${body}</div>`;
 }
 
 async function run() {
-  view.innerHTML = `<p class="muted">Loading the recording…</p>`;
-  const meta = JSON.parse(await text("demo/flaskr/meta.json"));
+  const meta = await json("demo/flaskr/meta.json");
   const roles = await Promise.all(ROLES.map(async ([key]) =>
     (await text(`demo/flaskr/${key}.jsonl`)).split("\n").filter(Boolean).map(l => JSON.parse(l))));
   let html = `
-    <h1>A recorded run, step by step</h1>
-    <p class="lede">One candidate task, made and checked end to end on GitHub's servers on ${esc(meta.recorded_at.slice(0, 10))}.
-      Below is every reply each model gave, with the tools it called. The run was recorded on the Flask tutorial app,
+    <p class="eyebrow">Recorded run · ${esc(meta.recorded_at.slice(0, 10))}</p>
+    <h1>One task, made and checked end to end</h1>
+    <p class="lede">Every reply each model gave on GitHub's servers, with the tools it called. The run is on the Flask tutorial app,
       the factory's small test fixture; the shipped tasks use the same pipeline on click.</p>
-    <div class="card verdict"><b>${meta.accepted ? "Accepted" : "Rejected"}: “${esc(meta.task)}”</b>
-      <p>${esc(meta.reason)}. Model cost ${money(meta.cost_usd)}, ${esc(meta.minutes)} minutes end to end,
-      model ${esc([...new Set(Object.values(meta.models))].join(", "))} for every role.</p></div>
-    <p>See <a href="#/output">the terminal output of this run, replayed today</a>. Anyone can <a href="#/try">replay this recording</a>: the containers and every check run again, and only the
-      model's replies come from the recording, so it needs no key. Every factory run on GitHub's servers is public in the
-      <a href="${REPO}/actions/workflows/factory.yml" target="_blank" rel="noopener">Actions log</a>.</p>`;
+    <div class="card verdict" style="margin-top:20px"><span class="dot">${icon(meta.accepted ? "check" : "x")}</span><div>
+      <b>${meta.accepted ? "Accepted" : "Rejected"}: “${esc(meta.task)}”</b>
+      <p class="muted" style="margin:4px 0 0">${esc(meta.reason)}. Model cost ${money(meta.cost_usd)}, ${esc(meta.minutes)} minutes end to end,
+      ${esc([...new Set(Object.values(meta.models))].join(", "))} for every role.</p></div></div>
+    <nav class="stepper" aria-label="Steps">${ROLES.map(([k, name], i) => `<a href="#role-${k}" data-jump><span class="num">${i + 1}</span>${name}</a>`).join("")}
+      <a href="#checker" data-jump><span class="num">5</span>Checker</a></nav>`;
   ROLES.forEach(([key, name, why], i) => {
-    const turns = roles[i], cost = turns.reduce((s, t) => s + (t.usage?.cost_usd || 0), 0);
-    html += `<section class="role"><h2>${i + 1}. ${name}</h2><p class="why">${why} ${turns.length} replies, ${money(cost)}.</p>`;
+    const turns = roles[i], cost = turns.reduce((s, t) => s + (t.usage?.cost_usd || 0), 0), tools = {};
+    for (const t of turns) for (const c of t.tool_calls || []) tools[c.name] = (tools[c.name] || 0) + 1;
+    html += `<details class="role" id="role-${key}" ${i === 0 ? "open" : ""}><summary>
+      <span class="num">${i + 1}</span>
+      <div><b>${name}</b><span>${why}</span>
+        <div class="toolsum">${Object.entries(tools).map(([n, c]) => `<span class="chip">${esc(n)} ×${c}</span>`).join("")}</div></div>
+      <span class="muted side" style="text-align:right;font-size:14px">${turns.length} replies<br>${money(cost)} ${icon("chev", "", "i chev")}</span>
+      </summary><div class="body">`;
     turns.forEach((t, n) => {
       const u = t.usage || {};
-      html += `<div class="turn"><div class="meta">Reply ${n + 1} · ${u.input_tokens ?? "?"} tokens in, ${u.output_tokens ?? "?"} out · ${money(u.cost_usd)}</div>
+      html += `<div class="turn"><div class="meta">Reply ${n + 1} · ${num(u.input_tokens ?? 0)} tokens in, ${num(u.output_tokens ?? 0)} out · $${Number(u.cost_usd || 0).toFixed(3)}</div>
         ${t.text ? `<p>${esc(t.text)}</p>` : ""}${(t.tool_calls || []).map(callHtml).join("")}</div>`;
     });
-    html += `</section>`;
+    html += `</div></details>`;
   });
-  html += `<h2>Then the checker</h2><p>The factory, not a model, then runs the three states in fresh containers with
-    the network off (baseline, reference applied, feature removed), runs every wrong version against the tests, and
-    writes the evidence card. See any shipped task's card, for example
-    <a href="#/output/tasks/click-opt-in-abbreviated-group-commands/CARD.md">Opt-in abbreviated group commands</a>.</p>`;
+  html += `<h2 id="checker">5. Then the checker</h2><p>The factory, not a model, then runs the states in fresh containers with
+    the network off (baseline, reference applied, feature removed), runs every wrong version against the tests, and writes the
+    evidence card. See <a href="#/output">the terminal output of this run replayed today</a>, or any shipped task's
+    <a href="#/tasks">evidence</a>. Anyone can <a href="#/try">replay this recording</a> with no key; every factory run on GitHub's
+    servers is public in the ${ext(`${REPO}/actions/workflows/factory.yml`, "Actions log")}.</p>`;
   view.innerHTML = html;
 }
 
 async function output() {
-  const log = await text("replay-output.txt"), i = log.search(/^# /m);
+  const log = await text("replay-output.txt"), i = log.search(/^# /m), term = i > 0 ? log.slice(0, i) : log;
+  const line = l => {
+    const e = esc(l);
+    if (/^\s*✅/.test(l)) return `<span class="ok">${e.replace("✅", icon("check", "passed"))}</span>`;
+    if (/^ACCEPTED/.test(l)) return `<span class="ok hl">${e}</span>`;
+    if (/^\s*warning:/.test(l)) return `<span class="warn">${e}</span>`;
+    if (/-&gt; VALID$/.test(e) || /^demo finished/.test(l)) return `<span class="hl">${e}</span>`;
+    if (/^(replaying|spending cap)/.test(l)) return `<span class="dim">${e}</span>`;
+    return e;
+  };
   view.innerHTML = `
-    <h1>Real run output</h1>
-    <p class="lede">The factory's own terminal output for <code>task-factory demo --replay</code>, run on 8 Dec 2026
-      on the current code. The containers and every check ran for real; only the model's replies came from the
-      <a href="#/run">recording</a>, so the model cost is $0.</p>
-    <pre><code>${esc(i > 0 ? log.slice(0, i) : log)}</code></pre>
-    ${i > 0 ? `<h2>The evidence card it wrote</h2><div class="doc" id="card"></div>` : ""}`;
+    <p class="eyebrow">Real run output · 8 Dec 2026</p>
+    <h1>The factory's own terminal output</h1>
+    <p class="lede"><code>task-factory demo --replay</code> on the current code. The containers and every check ran for real; only
+      the model's replies came from the <a href="#/run">recording</a>, so the model cost is $0.</p>
+    <div class="term" style="margin-top:22px"><div class="top"><i></i><i></i><i></i><span>$ task-factory demo --replay</span></div>
+      <pre><code>${term.trimEnd().split("\n").map(line).join("\n")}</code></pre></div>
+    ${i > 0 ? `<h2>The evidence card it wrote</h2><div class="doc card" id="card"></div>` : ""}`;
   if (i > 0) { const c = view.querySelector("#card"); c.innerHTML = md(log.slice(i)); fixLinks(c, "workspace/card.md"); }
 }
 
 function tryIt() {
   view.innerHTML = `
+    <p class="eyebrow">No key needed</p>
     <h1>Run it yourself</h1>
-    <p class="lede">The factory is a command-line tool that runs every check in Docker. GitHub Codespaces gives you a
-      ready machine in the browser, with Docker, the factory and Harbor installed. No model key is needed.</p>
-    <div class="cta"><a class="btn primary" href="${CODESPACES}" target="_blank" rel="noopener">Open in GitHub Codespaces</a>
-      <a class="btn" href="${REPO}" target="_blank" rel="noopener">Source on GitHub</a></div>
-    <p class="muted">Needs a GitHub account; Codespaces is free within GitHub's monthly allowance. The first start takes a
-      few minutes while it installs.</p>
+    <p class="lede">The factory is a command-line tool that runs every check in Docker. GitHub Codespaces gives you a ready machine
+      in the browser, with Docker, the factory and Harbor installed.</p>
+    <div class="cta">${ext(CODESPACES, `${icon("play")} Open in GitHub Codespaces`, "btn primary")}
+      ${ext(REPO, `Source on GitHub ${icon("ext")}`, "btn")}</div>
+    <p class="muted" style="font-size:14px">Needs a GitHub account; Codespaces is free within GitHub's monthly allowance. The first start
+      takes a few minutes while it installs.</p>
     <h2>1. Replay a recorded run</h2>
-    <pre><code>task-factory demo --replay</code></pre>
-    <p>Generates and checks one candidate end to end, as in the <a href="#/run">recorded run</a>: the proposer's
-      ticket, the reference, the tests, the three states in containers, the wrong-version grid, and the evidence card.
-      Only the model's replies come from the recording, so it costs nothing. About 3 to 5 minutes.</p>
-    <h2>2. Check the five shipped tasks with Harbor</h2>
-    <pre><code>task-factory harbor-check output/tasks/click-*</code></pre>
+    ${codebox("task-factory demo --replay")}
+    <p>Generates and checks one candidate end to end, as in the <a href="#/run">recorded run</a>: the ticket, the reference, the tests,
+      the states in containers, the wrong-version grid, and the evidence card. Only the model's replies come from the
+      recording, so it costs nothing. About 3 to 5 minutes; <a href="#/output">here is its output</a>.</p>
+    <h2>2. Check the shipped tasks with Harbor</h2>
+    ${codebox("task-factory harbor-check output/tasks/click-*")}
     <p>Harbor's own checks on each task: nop (do nothing) must score 0.0, oracle (the reference) must score 1.0.</p>
     <h2>3. The factory's own tests</h2>
-    <pre><code>python -m pytest -q</code></pre>
+    ${codebox("python -m pytest -q")}
     <h2>On your own machine</h2>
-    <pre><code>git clone ${REPO}.git && cd nexkrit-coding-task-factory
+    ${codebox(`git clone ${REPO}.git && cd nexkrit-coding-task-factory
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]" "harbor==0.25.*"     # Docker must be running
-task-factory demo --replay</code></pre>
+task-factory demo --replay`)}
     <p>Generating new tasks needs a model key and a spending cap; see the <a href="#/README.md">README</a>.</p>`;
 }
 
+function deck() {
+  view.innerHTML = `
+    <p class="eyebrow">Deck</p>
+    <h1>The NEXKRIT deck</h1>
+    <div class="cta" style="margin:0 0 18px">${ext(DECK, `${icon("file")} Open the PDF`, "btn primary")}</div>
+    <object class="deck" data="${DECK}" type="application/pdf" aria-label="NEXKRIT deck">
+      <p class="muted">This browser can't show the PDF inline. ${ext(DECK, "Open the deck")} instead.</p></object>`;
+}
+
 async function file(p) {
-  view.innerHTML = `<p class="muted">Loading ${esc(p)}…</p>`;
-  const crumbs = `<div class="crumbs"><span>${esc(p)}</span><a href="${REPO}/blob/main/${esc(p)}" target="_blank" rel="noopener">View on GitHub</a></div>`;
+  const top = `<div class="crumbs"><a href="#/">Home</a> ${icon("chev")} <span class="mono">${esc(p)}</span></div>
+    <div class="toolbar">${ext(`${REPO}/blob/main/${p}`, `View on GitHub ${icon("ext")}`)}</div>`;
   const src = await text(p);
-  if (p.endsWith(".md")) {
-    view.innerHTML = crumbs + `<div class="doc">${md(src)}</div>`;
-    fixLinks(view.querySelector(".doc"), p);
-  } else if (/\.(diff|patch)$/.test(p)) {
-    view.innerHTML = crumbs + `<pre class="diff"><code>${diffHtml(src)}</code></pre>`;
-  } else {
+  if (p.endsWith(".md")) { view.innerHTML = top + `<div class="doc">${md(src)}</div>`; fixLinks(view.querySelector(".doc"), p); }
+  else if (/\.(diff|patch)$/.test(p)) view.innerHTML = top + diffView(src);
+  else {
     let body = src;
-    if (p.endsWith(".json")) { try { body = JSON.stringify(JSON.parse(src), null, 2); } catch (e) { /* show as is */ } }
-    view.innerHTML = crumbs + `<pre><code>${esc(body)}</code></pre>`;
+    if (p.endsWith(".json")) { try { body = JSON.stringify(JSON.parse(src), null, 2); } catch (e) { /* not JSON after all: show as is */ } }
+    view.innerHTML = top + `<pre><code>${esc(body)}</code></pre>`;
   }
 }
 
@@ -332,31 +721,85 @@ function listing(dir) {
     const rest = f.slice(pre.length), head = rest.split("/")[0];
     if (!seen.has(head)) seen.set(head, rest.includes("/") ? `#/${pre}${head}/` : `#/${pre}${head}`);
   }
-  const up = d.includes("/") ? `<a href="#/${d.split("/").slice(0, -1).join("/")}/">..</a>` : `<a href="#/">..</a>`;
-  view.innerHTML = `<div class="crumbs"><span>${esc(pre || "/")}</span><a href="${REPO}/tree/main/${esc(d)}" target="_blank" rel="noopener">View on GitHub</a></div>
-    <div class="list">${up}${[...seen].sort().map(([n, h]) => `<a href="${h}">${esc(n)}${h.endsWith("/") ? "/" : ""}</a>`).join("")}</div>`;
+  const up = d.includes("/") ? `#/${d.split("/").slice(0, -1).join("/")}/` : "#/";
+  view.innerHTML = `<div class="crumbs"><a href="#/">Home</a> ${icon("chev")} <span class="mono">${esc(pre)}</span></div>
+    <div class="toolbar">${ext(`${REPO}/tree/main/${d}`, `View on GitHub ${icon("ext")}`)}</div>
+    <div class="list"><a href="${up}">${icon("folder")} ..</a>${[...seen].sort().map(([n, h]) =>
+      `<a href="${h}">${icon(h.endsWith("/") ? "folder" : "file")} ${esc(n)}</a>`).join("")}</div>`;
 }
+
+// ---- shell ---------------------------------------------------------------------------------------------
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 async function route() {
   const p = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
-  for (const a of document.querySelectorAll("nav a[data-nav]"))
-    a.classList.toggle("on", a.dataset.nav === (p || "home"));
-  window.scrollTo(0, 0);
+  const key = p.startsWith("task/") ? "tasks" : (p || "home");
+  for (const a of document.querySelectorAll("nav.main a[data-nav]"))
+    a.dataset.nav === key ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  closeMenu();
+  view.innerHTML = `<p class="muted">Loading…</p>`;
   try {
+    const m = p.match(/^task\/([^/]+)\/?([a-z]*)$/);
     if (!p) await home();
+    else if (p === "tasks") await tasksView();
+    else if (m && taskIds().includes(m[1])) await taskView(m[1], m[2]);
     else if (p === "run") await run();
-    else if (p === "try") tryIt();
     else if (p === "output") await output();
+    else if (p === "try") tryIt();
+    else if (p === "deck") deck();
     else if (FILES.has(p)) await file(p);
     else if (isDir(p)) listing(p);
-    else view.innerHTML = `<h1>Not found</h1><p>${esc(p)} is not published here. <a href="${REPO}/blob/main/${esc(p)}">Try GitHub</a>.</p>`;
+    else view.innerHTML = `<h1>Not found</h1><p>${esc(p)} is not published here. ${ext(`${REPO}/blob/main/${esc(p)}`, "Try GitHub")}.</p>`;
   } catch (e) {
     view.innerHTML = `<p class="err">Could not load this page: ${esc(e.message)}</p>`;
   }
+  document.title = p ? `${view.querySelector("h1")?.textContent.trim() || p} · Coding Task Factory` : "Coding Task Factory";
+  window.scrollTo(0, 0);
+  if (route.done) view.focus({preventScroll: true});  // move focus to the new content for keyboard and screen-reader users
+  route.done = true;
 }
 
+// Step links and the skip link scroll within the page; they never change the route.
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[data-jump], #skip");
+  if (a) {
+    e.preventDefault();
+    const el = document.getElementById(a.getAttribute("href").slice(1));
+    if (el) { if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({behavior: reduce ? "auto" : "smooth"}); if (el === view) view.focus(); }
+    return;
+  }
+  const c = e.target.closest("button.copy");
+  if (c) {
+    const done = ok => { c.innerHTML = `${icon(ok ? "check" : "x")} ${ok ? "Copied" : "Copy failed"}`; setTimeout(() => c.innerHTML = `${icon("copy")} Copy`, 1600); };
+    (navigator.clipboard ? navigator.clipboard.writeText(c.dataset.copy) : Promise.reject()).then(() => done(true), () => done(false));
+  }
+});
+
+const menu = document.getElementById("menu"), nav = document.getElementById("nav");
+function closeMenu() { nav.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); menu.setAttribute("aria-label", "Open menu"); }
+menu.addEventListener("click", () => {
+  const open = !nav.classList.contains("open");
+  nav.classList.toggle("open", open); menu.setAttribute("aria-expanded", String(open)); menu.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+});
+addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { closeMenu(); menu.focus(); } });
+
+const themeBtn = document.getElementById("theme");
+function paintTheme() {
+  const dark = document.documentElement.dataset.theme !== "light";
+  themeBtn.innerHTML = icon(dark ? "sun" : "moon");
+  themeBtn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+}
+themeBtn.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch (e) { /* not stored: the choice lasts for this visit */ }
+  paintTheme();
+});
+paintTheme();
+
 (async () => {
-  try { FILES = new Set(JSON.parse(await text("files.json"))); }
+  try { FILES = new Set(await json("files.json")); }
   catch (e) { view.innerHTML = `<p class="err">Could not load the file list: ${esc(e.message)}</p>`; return; }
   addEventListener("hashchange", route);
   route();
