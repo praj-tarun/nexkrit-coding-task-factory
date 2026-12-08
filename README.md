@@ -2,7 +2,7 @@
 
 Team NEXKRIT (Tarun Prajapati, Shubham Jain), Innodata AI Hackathon, **Track 1**.
 
-**Try it:** the prototype site, https://nexkrit.shubhm.in, shows the tasks, their
+**Try it:** the prototype site, https://nexkrit-factory.vercel.app, shows the tasks, their
 evidence and a recorded run step by step. To run the factory itself in the browser with no model key:
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/praj-tarun/nexkrit-coding-task-factory?quickstart=1),
 then `task-factory demo --replay`.
