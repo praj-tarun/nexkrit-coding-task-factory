@@ -9,6 +9,7 @@ git ls-files README.md SUBMISSION.md GALLERY.md DASHBOARD.md 'docs/*.md' output 
 rsync -a --files-from=_site/.files . _site/
 cp site/index.html _site/index.html
 cp -R site/vendor _site/vendor
+cp site/replay-output.txt _site/replay-output.txt
 cp README.md _site/README.src.md  # some static hosts (Vercel) refuse to serve a root README.md
 printf '.vercel\n.env*\n' > _site/.vercelignore  # never upload the Vercel link or its token
 python3 -c 'import json,sys; print(json.dumps(sys.stdin.read().split()))' < _site/.files > _site/files.json

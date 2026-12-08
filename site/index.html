@@ -73,6 +73,9 @@ blockquote { margin: 12px 0; padding: 4px 14px; border-left: 3px solid var(--bor
 details > summary { cursor: pointer; color: var(--muted); font-size: 14px; }
 details pre { max-height: 420px; }
 .verdict { border-left: 4px solid var(--add); }
+.tour { margin: 18px 0 4px; }
+.tour ol { margin: 6px 0 0; padding-left: 20px; }
+.tour li { margin: 3px 0; }
 .muted { color: var(--muted); }
 .err { color: var(--del); }
 footer { max-width: 1040px; margin: 0 auto; padding: 0 16px 40px; color: var(--muted); font-size: 14px; }
@@ -110,6 +113,8 @@ footer { max-width: 1040px; margin: 0 auto; padding: 0 16px 40px; color: var(--m
 <script>
 const REPO = "https://github.com/praj-tarun/nexkrit-coding-task-factory";
 const CODESPACES = "https://codespaces.new/praj-tarun/nexkrit-coding-task-factory?quickstart=1";
+const VIDEO = "";  // walkthrough video link; the button appears once set
+const DECK = "";   // deck link; the button appears once set
 const view = document.getElementById("view");
 let FILES = new Set();
 
@@ -186,7 +191,18 @@ async function home() {
       <a class="btn" href="#/run">Watch a recorded run</a>
       <a class="btn" href="#/try">Run it yourself</a>
       <a class="btn" href="#/SUBMISSION.md">Technical explanation</a>
+      ${VIDEO ? `<a class="btn" href="${VIDEO}" target="_blank" rel="noopener">Demo video</a>` : ""}
+      ${DECK ? `<a class="btn" href="${DECK}" target="_blank" rel="noopener">Deck</a>` : ""}
     </div>
+    <div class="card tour"><b>A 5-minute tour for evaluators</b><ol>
+      <li><a href="#/GALLERY.md">Open the tasks</a> and pick one; its evidence card shows the four checks below with the numbers.</li>
+      <li>Read the task's <a href="#/output/tasks/click-opt-in-abbreviated-group-commands/instruction.md">ticket</a>,
+        the <a href="#/output/tasks/click-opt-in-abbreviated-group-commands/solution/solution.diff">hidden reference</a> and
+        the <a href="#/output/tasks/click-opt-in-abbreviated-group-commands/tests/tests.diff">hidden tests</a>.</li>
+      <li><a href="#/run">Step through a recorded run</a>: every model reply and tool call, role by role.</li>
+      <li>See <a href="#/output">the factory's real terminal output</a> when that run is replayed today.</li>
+      <li><a href="#/try">Run it yourself</a> in GitHub Codespaces, with no key.</li>
+    </ol></div>
     <h2>A task ships only if all four hold</h2>
     <div class="grid4">
       <div class="card"><b>Fails without the feature</b><p>On the untouched starting commit the new tests fail. Harbor's nop check scores 0.0.</p></div>
@@ -235,7 +251,7 @@ async function run() {
     <div class="card verdict"><b>${meta.accepted ? "Accepted" : "Rejected"}: “${esc(meta.task)}”</b>
       <p>${esc(meta.reason)}. Model cost ${money(meta.cost_usd)}, ${esc(meta.minutes)} minutes end to end,
       model ${esc([...new Set(Object.values(meta.models))].join(", "))} for every role.</p></div>
-    <p>Anyone can <a href="#/try">replay this recording</a>: the containers and every check run again, and only the
+    <p>See <a href="#/output">the terminal output of this run, replayed today</a>. Anyone can <a href="#/try">replay this recording</a>: the containers and every check run again, and only the
       model's replies come from the recording, so it needs no key. Every factory run on GitHub's servers is public in the
       <a href="${REPO}/actions/workflows/factory.yml" target="_blank" rel="noopener">Actions log</a>.</p>`;
   ROLES.forEach(([key, name, why], i) => {
@@ -253,6 +269,18 @@ async function run() {
     writes the evidence card. See any shipped task's card, for example
     <a href="#/output/tasks/click-opt-in-abbreviated-group-commands/CARD.md">Opt-in abbreviated group commands</a>.</p>`;
   view.innerHTML = html;
+}
+
+async function output() {
+  const log = await text("replay-output.txt"), i = log.search(/^# /m);
+  view.innerHTML = `
+    <h1>Real run output</h1>
+    <p class="lede">The factory's own terminal output for <code>task-factory demo --replay</code>, run on 8 Dec 2026
+      on the current code. The containers and every check ran for real; only the model's replies came from the
+      <a href="#/run">recording</a>, so the model cost is $0.</p>
+    <pre><code>${esc(i > 0 ? log.slice(0, i) : log)}</code></pre>
+    ${i > 0 ? `<h2>The evidence card it wrote</h2><div class="doc" id="card"></div>` : ""}`;
+  if (i > 0) { const c = view.querySelector("#card"); c.innerHTML = md(log.slice(i)); fixLinks(c, "workspace/card.md"); }
 }
 
 function tryIt() {
@@ -318,6 +346,7 @@ async function route() {
     if (!p) await home();
     else if (p === "run") await run();
     else if (p === "try") tryIt();
+    else if (p === "output") await output();
     else if (FILES.has(p)) await file(p);
     else if (isDir(p)) listing(p);
     else view.innerHTML = `<h1>Not found</h1><p>${esc(p)} is not published here. <a href="${REPO}/blob/main/${esc(p)}">Try GitHub</a>.</p>`;

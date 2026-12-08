@@ -1,0 +1,143 @@
+replaying demo/flaskr: recorded 2026-11-29T18:45:06Z with {'proposer': 'gpt-6.1-terra', 'implementer': 'gpt-6.1-terra', 'tests': 'gpt-6.1-terra', 'wrong': 'gpt-6.1-terra'}
+spending cap $1.00; spent so far $0.0000; models {'proposer': 'gpt-6.1-terra (replay)', 'implementer': 'gpt-6.1-terra (replay)', 'test_writer': 'gpt-6.1-terra (replay)', 'wrong_version_writer': 'gpt-6.1-terra (replay)'}
+Task flaskr-preview-a-post-before-saving @ 49943b5a94 -> VALID
+  ✅ baseline           expected=pass  actual=pass  (1.4s)
+  ✅ reference_applied  expected=pass  actual=pass  (3.2s)
+  ✅ feature_removed    expected=fail  actual=fail  (4.0s)
+  ✅ stub_applied       expected=fail  actual=fail  (1.5s)
+  fail-to-pass: 27 (27 failed); pass-to-pass: 24; regressions: 0; new tests passing without the feature: 31
+  wrong versions: 27 caught, 1 got past the tests (0 of those judged unobservable), 0 discarded; caught rate 0.964, required 0.8
+  stub control: 3 test(s) pass against the stub; state 3 ran 3 time(s)
+  warning: 3 new test(s) pass against a stub that only defines the new names; they are not counted as fail-to-pass
+  warning: only 27 of 61 new tests depend on the feature
+ACCEPTED flaskr-preview-a-post-before-saving: passed the three-state check; the tests catch 27 of 28 wrong versions -> workspace/demo/output/tasks/flaskr-preview-a-post-before-saving
+  note: implementer, repair round 1: UNFAIR: Four preview tests compare nodes from separate HTML parses by identity, so their ordering assertion always raises ValueError.
+demo finished in 2.0 min; model cost $0.0000
+
+# Preview a post before saving
+
+*Evidence card for `flaskr-preview-a-post-before-saving`, generated from the files in this folder and the cost ledger. Do not edit: it is rebuilt after every factory run.*
+
+| | |
+|---|---|
+| Repository | [pallets/flask](https://github.com/pallets/flask/tree/49943b5a94413a530761350f04e896f76e8d620e) at `49943b5a9441` (Python, Flask, pytest) |
+| Verdict | **Accepted** |
+| Made by | `gpt-6.1-terra (replay)`; manual edits: **0** |
+| Rounds | reference repaired 0×, tests repaired 1×, tests strengthened after the grid 1× |
+| Model cost | **$0.000** over 1 run(s), 0 s of model time |
+| Container time | 1.8 min |
+
+## The task
+
+> Authors need to check how a post will appear before publishing or changing it, without accidentally saving a draft or overwriting the current version.
+
+8 numbered requirements. Full ticket: [instruction.md](instruction.md).
+
+## What the reference solution changes
+
+4 file(s), 19 lines added and 2 removed ([solution.diff](solution/solution.diff)), in existing code:
+
+- `examples/tutorial/flaskr/blog.py`
+- `examples/tutorial/flaskr/templates/blog/create.html`
+- `examples/tutorial/flaskr/templates/blog/preview.html`
+- `examples/tutorial/flaskr/templates/blog/update.html`
+
+## The tests
+
+61 new tests in 2 new file(s) ([tests.diff](tests/tests.diff)):
+
+- `examples/tutorial/tests/test_preview.py`
+- `examples/tutorial/tests/test_preview_regressions.py`
+
+| | |
+|---|---|
+| Fail without the feature, pass with it | **27** (27 failed); failed in each of 3 runs |
+| Fail without the feature but pass against a stub that only defines the new names (not counted) | 3 |
+| Pass either way (guard tests: they pin down behaviour that must not change) | 31 |
+| Existing tests that keep passing | **24** |
+| Existing tests that stop passing | **0** |
+| Existing tests left out of the check because they were unstable or always failed before the change | 0 unstable, 0 always failing |
+
+## The three-state check
+
+Each state ran in a fresh container with the network switched off.
+
+| State | What runs | Expected | Result | Time |
+|---|---|---|---|---|
+| baseline | the existing suite, untouched | pass | ✅ pass | 1 s |
+| reference applied | new tests and the whole suite, with the reference | pass | ✅ pass | 3 s |
+| feature removed | the new tests, without the reference | fail | ✅ fail | 4 s |
+| stub applied | the new tests, against a stub of the reference that defines its names and does nothing | fail | ✅ fail | 1 s |
+
+Warnings recorded by the check:
+
+- 3 new test(s) pass against a stub that only defines the new names; they are not counted as fail-to-pass
+- only 27 of 61 new tests depend on the feature
+
+## Wrong versions: do the tests tell a correct solution from a wrong one?
+
+The tests catch **27 of 28** wrong versions of the reference (required: 80% overall and per kind). 0 more could not be run and do not count.
+
+| Kind | Caught | Got past the tests | Could not be run |
+|---|---|---|---|
+| Written by a model that had not seen the tests | 10 (before strengthening: 9) | 0 | 0 |
+| Reference with one small change to an added line | 3 | 0 | 0 |
+| Reference with one part of the change left out | 5 | 0 | 0 |
+| Written by a model that had read the tests (gap hunter) | 9 (before strengthening: 0) | 1 | 0 |
+
+The wrong behaviours the models wrote, in the ticket's words:
+
+| Wrong behaviour | Requirement | Result |
+|---|---|---|
+| On the new-post page, the Preview submit control is not offered. | 1 | caught by `test_form_offers_preview_and_save_controls[/create]` |
+| A first action value of `Preview` is treated as a preview instead of retaining save behavior on the new-post page. | 2 | caught by `test_only_exact_first_preview_action_avoids_save[actions1-/create]` |
+| On the edit-post page, a later `preview` action value overrides a different first action value. | 2 | caught by `test_first_preview_action_wins_over_later_save[/1/update]` |
+| A preview body containing HTML markup is rendered as HTML instead of text. | 3 | caught by `test_preview_renders_text_in_order_and_preserves_form_without_saving[…` |
+| A preview body does not have the same body styling and whitespace treatment as a post on the index. | 3 | caught by `test_preview_body_uses_index_body_styling_and_whitespace[one\n two-/1…` |
+| An edit preview with an empty submitted body shows the stored body in the form instead of preserving the empty body. | 4 | caught by `test_preview_renders_text_in_order_and_preserves_form_without_saving[…` |
+| A new-post preview whose title consists only of whitespace shows `Title is required.` instead of displaying the preview. | 5 | caught by `test_whitespace_title_is_nonempty_and_unchanged[/create]` |
+| An authenticated non-author can preview an existing post on its edit page instead of receiving 403. | 6 | caught by `test_existence_and_ownership_precede_preview_form_handling[data0]` |
+| A new-post preview with a title but no body field displays a preview instead of returning 400. | 7 | caught by `test_missing_fields_return_400_before_validation[data1-/create]` |
+| A successful new-post save redirects to the new-post page instead of `/`. | 8 | caught by `test_only_exact_first_preview_action_avoids_save[actions0-/create]` |
+| An action of PREVIEW incorrectly opens a preview instead of saving. | 2 | caught by `test_only_exact_case_sensitive_untrimmed_action_previews[PREVIEW-/cre…` |
+| An action of preview followed by a newline incorrectly opens a preview instead of saving. | 2 | caught by `test_only_exact_case_sensitive_untrimmed_action_previews[preview\n-/1…` |
+| A preview title containing an SVG element is interpreted as HTML rather than text. | 3 | caught by `test_preview_shows_complete_values_as_text[<svg><circle></circle></sv…` |
+| A preview body containing a bold element is interpreted as HTML rather than text. | 3 | caught by `test_preview_shows_complete_values_as_text[plain title-<b>bold</b>-/1…` |
+| A preview with a title longer than 500 characters displays a truncated title. | 3 | caught by `test_preview_shows_complete_values_as_text[title2-plain body-/1/updat…` |
+| A preview with a body longer than 1000 characters displays a truncated body. | 3 | caught by `test_preview_shows_complete_values_as_text[plain title-body3-/1/updat…` |
+| A title consisting of a single tab is incorrectly rejected as empty. | 5 | caught by `test_tab_title_is_nonempty[/create]` |
+| An edit preview with a body consisting of a single space replaces that form value with the stored body. | 4 | caught by `test_edit_preview_preserves_single_space_body` |
+| A preview with the title Private incorrectly displays an author in the preview. | 3 | **got past the tests** |
+| A preview with a body containing a tab does not use the index body styling. | 3 | caught by `test_preview_body_uses_index_body_styling_and_whitespace[one\ttwo-/1/…` |
+
+## Requirements and the tests shown to check them
+
+From the wrong-version grid: each model-written wrong version was told which requirement to break, and the tests that failed against it are the tests shown to check that requirement. **7 of 8** requirements covered, 1 partly covered.
+
+| # | Requirement | Wrong versions aimed at it | Caught by | Status |
+|---|---|---|---|---|
+| 1 | On both the new-post and edit-post pages, offer a Preview submit control in the existing post form. Selecting… | 1 of 1 caught | `test_form_offers_preview_and_save_controls[/create]` | covered |
+| 2 | A POST to either page is a preview only when the first submitted `action` value is exactly `preview`, compare… | 4 of 4 caught | `test_first_preview_action_wins_over_later_save[/1/update]` and 4 more | covered |
+| 3 | For a preview with a nonempty title, return status 200 on the same form page and show a preview containing th… | 7 of 8 caught | `test_preview_renders_text_in_order_and_preserves_form_witho…` and 13 more | **partly covered** |
+| 4 | A preview must not insert or update a post, even when the submitted values differ from the stored post. Keep… | 2 of 2 caught | `test_preview_renders_text_in_order_and_preserves_form_witho…` and 3 more | covered |
+| 5 | For a preview with an empty title, return status 200, show `Title is required.`, do not show the preview, and… | 2 of 2 caught | `test_whitespace_title_is_nonempty_and_unchanged[/create]` and 1 more | covered |
+| 6 | Unchanged: authentication and post existence and ownership checks run before form handling, including for pre… | 1 of 1 caught | `test_existence_and_ownership_precede_preview_form_handling[…` and 2 more | covered |
+| 7 | Unchanged: if either `title` or `body` is missing from a POST that reaches form handling, return 400 rather t… | 1 of 1 caught | `test_missing_fields_return_400_before_validation[data1-/cre…` | covered |
+| 8 | Unchanged: a successful save redirects to `/`; visiting either form with GET does not display a preview. The… | 1 of 1 caught | `test_only_exact_first_preview_action_avoids_save[actions0-/…` and 4 more | covered |
+
+## Statements by the model roles
+
+Recorded as the roles wrote them; not verified.
+
+- implementer, repair round 1: UNFAIR: Four preview tests compare nodes from separate HTML parses by identity, so their ordering assertion always raises ValueError.
+
+## Re-run the evidence
+
+No model key is needed to repeat the three-state check:
+
+```bash
+task-factory env recipes/flaskr.toml
+task-factory validate output/tasks/flaskr-preview-a-post-before-saving --recipe recipes/flaskr.toml
+```
+
+Environment: image built from `python:3.12-slim`, network `none`. New tests: `pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests/test_preview.py examples/tutorial/tests/test_preview_regressions.py`. Whole suite: `pytest -q -p no:cacheprovider --junitxml=.tf/junit.xml examples/tutorial/tests`.
