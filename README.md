@@ -2,6 +2,11 @@
 
 Team NEXKRIT (Tarun Prajapati, Shubham Jain), Innodata AI Hackathon, **Track 1**.
 
+**Try it:** the prototype site, https://praj-tarun.github.io/nexkrit-coding-task-factory/, shows the tasks, their
+evidence and a recorded run step by step. To run the factory itself in the browser with no model key:
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/praj-tarun/nexkrit-coding-task-factory?quickstart=1),
+then `task-factory demo --replay`.
+
 The factory turns a real repository into **coding tasks for evaluating AI coding agents**. Each task is a
 ticket, a hidden reference solution, hidden tests and machine-checked evidence. A task ships only if four
 things hold:

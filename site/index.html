@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding Task Factory</title>
+<meta name="description" content="Team NEXKRIT, Innodata AI Hackathon 2026, Track 1: a factory that turns a real repository into verified coding tasks for evaluating AI coding agents.">
+<style>
+:root {
+  --bg: #fbfbfa; --surface: #ffffff; --text: #1d1f23; --muted: #5d636e; --border: #e3e4e8;
+  --accent: #2f5bd3; --accent-ink: #ffffff; --code-bg: #f3f4f6; --add: #1f7a3a; --add-bg: #e9f6ec;
+  --del: #b42318; --del-bg: #fdeceb; --chip: #eef1f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161a; --surface: #1b1e23; --text: #e6e8eb; --muted: #9aa1ad; --border: #2c3038;
+    --accent: #7c9cff; --accent-ink: #0f1115; --code-bg: #22262d; --add: #6fd08c; --add-bg: #17301f;
+    --del: #ff8b80; --del-bg: #3a1c1a; --chip: #262b35;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14161a; --surface: #1b1e23; --text: #e6e8eb; --muted: #9aa1ad; --border: #2c3038;
+  --accent: #7c9cff; --accent-ink: #0f1115; --code-bg: #22262d; --add: #6fd08c; --add-bg: #17301f;
+  --del: #ff8b80; --del-bg: #3a1c1a; --chip: #262b35;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+header { position: sticky; top: 0; z-index: 1; background: var(--surface); border-bottom: 1px solid var(--border); }
+.bar { max-width: 1040px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 8px 18px; align-items: center; flex-wrap: wrap; }
+.brand { font-weight: 700; text-decoration: none; color: var(--text); margin-right: auto; }
+.brand small { font-weight: 400; color: var(--muted); }
+nav a { text-decoration: none; color: var(--muted); font-size: 15px; }
+nav a:hover, nav a.on { color: var(--text); }
+nav { display: flex; gap: 14px; flex-wrap: wrap; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 30px; line-height: 1.25; margin: 8px 0 12px; }
+h2 { font-size: 21px; margin: 32px 0 10px; }
+h3 { font-size: 17px; margin: 22px 0 8px; }
+.lede { font-size: 18px; color: var(--muted); max-width: 760px; }
+.cta { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0 8px; }
+.btn { display: inline-block; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border);
+  text-decoration: none; color: var(--text); background: var(--surface); font-weight: 600; font-size: 15px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.card b { display: block; margin-bottom: 4px; }
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+.doc table, .tablewrap table { border-collapse: collapse; font-size: 14px; overflow-wrap: normal; }
+.tablewrap, .doc .tablewrap { overflow-x: auto; margin: 12px 0; }
+th, td { border: 1px solid var(--border); padding: 6px 9px; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); white-space: nowrap; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+pre { background: var(--code-bg); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+pre code { background: none; padding: 0; }
+.diff .a { color: var(--add); background: var(--add-bg); display: block; }
+.diff .d { color: var(--del); background: var(--del-bg); display: block; }
+.diff .h { color: var(--accent); display: block; }
+.crumbs { font-size: 14px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
+.doc { overflow-wrap: anywhere; }
+.doc img { max-width: 100%; }
+blockquote { margin: 12px 0; padding: 4px 14px; border-left: 3px solid var(--border); color: var(--muted); }
+.list a { display: block; padding: 6px 0; border-bottom: 1px solid var(--border); text-decoration: none; }
+.role { margin-top: 28px; }
+.role h2 { margin-bottom: 2px; }
+.role .why { color: var(--muted); margin: 0 0 10px; }
+.turn { border-left: 2px solid var(--border); margin: 0 0 0 6px; padding: 4px 0 10px 16px; }
+.turn .meta { font-size: 13px; color: var(--muted); }
+.call { margin: 6px 0; }
+.chip { display: inline-block; background: var(--chip); border-radius: 6px; padding: 1px 8px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.call .arg { color: var(--muted); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+details > summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+details pre { max-height: 420px; }
+.verdict { border-left: 4px solid var(--add); }
+.muted { color: var(--muted); }
+.err { color: var(--del); }
+footer { max-width: 1040px; margin: 0 auto; padding: 0 16px 40px; color: var(--muted); font-size: 14px; }
+@media (max-width: 600px) { h1 { font-size: 24px; } .lede { font-size: 16px; } }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="#/">Coding Task Factory <small>· Team NEXKRIT</small></a>
+  <nav>
+    <a href="#/" data-nav="home">Overview</a>
+    <a href="#/GALLERY.md" data-nav="GALLERY.md">Tasks</a>
+    <a href="#/run" data-nav="run">Recorded run</a>
+    <a href="#/try" data-nav="try">Run it yourself</a>
+    <a href="#/SUBMISSION.md" data-nav="SUBMISSION.md">Technical explanation</a>
+    <a href="https://github.com/praj-tarun/nexkrit-coding-task-factory">GitHub</a>
+  </nav>
+</div></header>
+<main id="view">
+  <noscript>
+    <h1>Coding Task Factory</h1>
+    <p>This page needs JavaScript to render. The same content is on GitHub:</p>
+    <ul>
+      <li><a href="https://github.com/praj-tarun/nexkrit-coding-task-factory">Repository and README</a></li>
+      <li><a href="https://github.com/praj-tarun/nexkrit-coding-task-factory/blob/main/GALLERY.md">The tasks and the funnel</a></li>
+      <li><a href="https://github.com/praj-tarun/nexkrit-coding-task-factory/blob/main/SUBMISSION.md">Technical explanation</a></li>
+    </ul>
+  </noscript>
+</main>
+<footer>Innodata AI Hackathon 2026, Track 1 · Tarun Prajapati and Shubham Jain · Every page here is rendered from the
+  files in the repository at the time of the last deploy.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script>
+const REPO = "https://github.com/praj-tarun/nexkrit-coding-task-factory";
+const CODESPACES = "https://codespaces.new/praj-tarun/nexkrit-coding-task-factory?quickstart=1";
+const view = document.getElementById("view");
+let FILES = new Set();
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const text = async p => { const r = await fetch(p); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.text(); };
+const md = s => DOMPurify.sanitize(marked.parse(s));
+const money = x => "$" + Number(x || 0).toFixed(3);
+const slug = s => s.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
+
+// The Markdown between a heading and the next heading of the same or a higher level.
+function section(src, title) {
+  const lines = src.split("\n"), i = lines.findIndex(l => /^#+ /.test(l) && l.replace(/^#+ /, "") === title);
+  if (i < 0) return "";
+  const level = lines[i].match(/^#+/)[0].length, out = [];
+  let fence = false;
+  for (const l of lines.slice(i + 1)) {
+    if (l.startsWith("```")) fence = !fence;
+    if (!fence && /^#+ /.test(l) && l.match(/^#+/)[0].length <= level) break;
+    out.push(l);
+  }
+  return out.join("\n");
+}
+
+// Path of `href` relative to the directory of `base`, without ./ and ../
+function resolve(base, href) {
+  const parts = base.split("/").slice(0, -1);
+  for (const seg of href.split("/")) {
+    if (seg === "..") parts.pop(); else if (seg !== "." && seg !== "") parts.push(seg);
+  }
+  return parts.join("/") + (href.endsWith("/") ? "/" : "");
+}
+const isDir = p => { const d = p.replace(/\/$/, "") + "/"; for (const f of FILES) if (f.startsWith(d)) return true; return false; };
+
+// Links inside rendered files stay in the site when the target is published, else go to GitHub.
+function fixLinks(root, base) {
+  for (const h of root.querySelectorAll("h1,h2,h3,h4")) h.id = slug(h.textContent);
+  for (const t of root.querySelectorAll("table")) {
+    const head = t.querySelector("thead");
+    if (head && !head.textContent.trim()) head.remove();  // "| | |" key-value tables have an empty header
+    const w = document.createElement("div"); w.className = "tablewrap"; t.replaceWith(w); w.appendChild(t);
+  }
+  for (const a of root.querySelectorAll("a[href]")) {
+    const href = a.getAttribute("href");
+    if (/^[a-z]+:/i.test(href)) { a.target = "_blank"; a.rel = "noopener"; continue; }
+    if (href.startsWith("#")) {
+      a.addEventListener("click", e => { e.preventDefault(); document.getElementById(href.slice(1))?.scrollIntoView(); });
+      continue;
+    }
+    const p = resolve(base, href.split("#")[0]);
+    if (FILES.has(p)) a.href = "#/" + p;
+    else if (isDir(p)) a.href = "#/" + p.replace(/\/$/, "") + "/";
+    else { a.href = `${REPO}/${p.endsWith("/") ? "tree" : "blob"}/main/${p}`; a.target = "_blank"; a.rel = "noopener"; }
+  }
+}
+
+function diffHtml(src) {
+  return src.split("\n").map(l => {
+    const c = l.startsWith("+++") || l.startsWith("---") || l.startsWith("@@") || l.startsWith("diff ") ? "h"
+      : l.startsWith("+") ? "a" : l.startsWith("-") ? "d" : "";
+    return c ? `<span class="${c}">${esc(l)}</span>` : esc(l) + "\n";
+  }).join("");
+}
+
+async function home() {
+  const [dash, gal, readme] = await Promise.all([text("DASHBOARD.md"), text("GALLERY.md"), text("README.md")]);
+  const pipeline = (section(readme, "Pipeline").match(/```\n([\s\S]*?)```/) || [, ""])[1];
+  view.innerHTML = `
+    <h1>Real repositories in, verified coding tasks out.</h1>
+    <p class="lede">The factory turns a real repository into coding tasks for evaluating AI coding agents. Each task
+      is a ticket, a hidden reference solution, hidden tests and machine-checked evidence. Models write everything;
+      nobody edits a task by hand. The submission: five tasks on <b>pallets/click 8.5.1</b>, in the Harbor 0.25 format.</p>
+    <div class="cta">
+      <a class="btn primary" href="#/GALLERY.md">Browse the 5 tasks</a>
+      <a class="btn" href="#/run">Watch a recorded run</a>
+      <a class="btn" href="#/try">Run it yourself</a>
+      <a class="btn" href="#/SUBMISSION.md">Technical explanation</a>
+    </div>
+    <h2>A task ships only if all four hold</h2>
+    <div class="grid4">
+      <div class="card"><b>Fails without the feature</b><p>On the untouched starting commit the new tests fail. Harbor's nop check scores 0.0.</p></div>
+      <div class="card"><b>Passes with the reference</b><p>Every new test passes with the hidden solution. Harbor's oracle check scores 1.0.</p></div>
+      <div class="card"><b>No regressions</b><p>All of click's existing tests still pass with the change applied.</p></div>
+      <div class="card"><b>Strong tests</b><p>The tests catch at least 80% of deliberately wrong solutions (mutation testing).</p></div>
+    </div>
+    <h2>At a glance</h2><div class="doc" id="glance"></div>
+    <h2>Shipped tasks</h2><div class="doc" id="tasks"></div>
+    <h2>How a task is made</h2><pre><code>${esc(pipeline)}</code></pre>
+    <p class="muted">More: <a href="#/README.md">README</a> · <a href="#/DASHBOARD.md">Dashboard</a> ·
+      <a href="#/docs/ARCHITECTURE.md">Architecture</a> · <a href="#/docs/DECISIONS.md">Decisions</a> ·
+      <a href="#/examples/">Examples and earlier stacks</a></p>`;
+  const glance = view.querySelector("#glance"), tasks = view.querySelector("#tasks");
+  glance.innerHTML = md(section(dash, "At a glance")); fixLinks(glance, "DASHBOARD.md");
+  tasks.innerHTML = md(section(gal, "Accepted tasks")); fixLinks(tasks, "GALLERY.md");
+}
+
+const ROLES = [
+  ["proposer", "Proposer", "Reads the repository and writes the ticket (instruction.md). It writes nothing else."],
+  ["implementer", "Implementer", "Writes the reference solution in its own working copy. It may not touch test files."],
+  ["tests", "Test writer", "Writes tests from the ticket alone, in a separate working copy. It never sees the reference solution."],
+  ["wrong", "Wrong-version writer", "Writes deliberately wrong solutions, each breaking one requirement, to check that the tests notice."],
+];
+const SHOW = {path: 1, pattern: 1, targets: 1, query: 1, command: 1};
+
+function callHtml(c) {
+  const args = c.arguments || {}, keys = Object.keys(args);
+  const short = keys.filter(k => SHOW[k] || (typeof args[k] === "string" && args[k].length < 80 && !/content|text|new|old/.test(k)))
+    .map(k => `${k}: ${esc(Array.isArray(args[k]) ? args[k].join(", ") : args[k])}`).join(" · ");
+  const long = keys.some(k => typeof args[k] !== "string" || args[k].length >= 80);
+  const body = long ? `<details><summary>arguments</summary><pre><code>${esc(JSON.stringify(args, null, 2).slice(0, 6000))}</code></pre></details>` : "";
+  return `<div class="call"><span class="chip">${esc(c.name)}</span> <span class="arg">${short}</span>${body}</div>`;
+}
+
+async function run() {
+  view.innerHTML = `<p class="muted">Loading the recording…</p>`;
+  const meta = JSON.parse(await text("demo/flaskr/meta.json"));
+  const roles = await Promise.all(ROLES.map(async ([key]) =>
+    (await text(`demo/flaskr/${key}.jsonl`)).split("\n").filter(Boolean).map(l => JSON.parse(l))));
+  let html = `
+    <h1>A recorded run, step by step</h1>
+    <p class="lede">One candidate task, made and checked end to end on GitHub's servers on ${esc(meta.recorded_at.slice(0, 10))}.
+      Below is every reply each model gave, with the tools it called. The run was recorded on the Flask tutorial app,
+      the factory's small test fixture; the shipped tasks use the same pipeline on click.</p>
+    <div class="card verdict"><b>${meta.accepted ? "Accepted" : "Rejected"}: “${esc(meta.task)}”</b>
+      <p>${esc(meta.reason)}. Model cost ${money(meta.cost_usd)}, ${esc(meta.minutes)} minutes end to end,
+      model ${esc([...new Set(Object.values(meta.models))].join(", "))} for every role.</p></div>
+    <p>Anyone can <a href="#/try">replay this recording</a>: the containers and every check run again, and only the
+      model's replies come from the recording, so it needs no key. Every factory run on GitHub's servers is public in the
+      <a href="${REPO}/actions/workflows/factory.yml" target="_blank" rel="noopener">Actions log</a>.</p>`;
+  ROLES.forEach(([key, name, why], i) => {
+    const turns = roles[i], cost = turns.reduce((s, t) => s + (t.usage?.cost_usd || 0), 0);
+    html += `<section class="role"><h2>${i + 1}. ${name}</h2><p class="why">${why} ${turns.length} replies, ${money(cost)}.</p>`;
+    turns.forEach((t, n) => {
+      const u = t.usage || {};
+      html += `<div class="turn"><div class="meta">Reply ${n + 1} · ${u.input_tokens ?? "?"} tokens in, ${u.output_tokens ?? "?"} out · ${money(u.cost_usd)}</div>
+        ${t.text ? `<p>${esc(t.text)}</p>` : ""}${(t.tool_calls || []).map(callHtml).join("")}</div>`;
+    });
+    html += `</section>`;
+  });
+  html += `<h2>Then the checker</h2><p>The factory, not a model, then runs the three states in fresh containers with
+    the network off (baseline, reference applied, feature removed), runs every wrong version against the tests, and
+    writes the evidence card. See any shipped task's card, for example
+    <a href="#/output/tasks/click-opt-in-abbreviated-group-commands/CARD.md">Opt-in abbreviated group commands</a>.</p>`;
+  view.innerHTML = html;
+}
+
+function tryIt() {
+  view.innerHTML = `
+    <h1>Run it yourself</h1>
+    <p class="lede">The factory is a command-line tool that runs every check in Docker. GitHub Codespaces gives you a
+      ready machine in the browser, with Docker, the factory and Harbor installed. No model key is needed.</p>
+    <div class="cta"><a class="btn primary" href="${CODESPACES}" target="_blank" rel="noopener">Open in GitHub Codespaces</a>
+      <a class="btn" href="${REPO}" target="_blank" rel="noopener">Source on GitHub</a></div>
+    <p class="muted">Needs a GitHub account; Codespaces is free within GitHub's monthly allowance. The first start takes a
+      few minutes while it installs.</p>
+    <h2>1. Replay a recorded run</h2>
+    <pre><code>task-factory demo --replay</code></pre>
+    <p>Generates and checks one candidate end to end, as in the <a href="#/run">recorded run</a>: the proposer's
+      ticket, the reference, the tests, the three states in containers, the wrong-version grid, and the evidence card.
+      Only the model's replies come from the recording, so it costs nothing. About 3 to 5 minutes.</p>
+    <h2>2. Check the five shipped tasks with Harbor</h2>
+    <pre><code>task-factory harbor-check output/tasks/click-*</code></pre>
+    <p>Harbor's own checks on each task: nop (do nothing) must score 0.0, oracle (the reference) must score 1.0.</p>
+    <h2>3. The factory's own tests</h2>
+    <pre><code>python -m pytest -q</code></pre>
+    <h2>On your own machine</h2>
+    <pre><code>git clone ${REPO}.git && cd nexkrit-coding-task-factory
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]" "harbor==0.25.*"     # Docker must be running
+task-factory demo --replay</code></pre>
+    <p>Generating new tasks needs a model key and a spending cap; see the <a href="#/README.md">README</a>.</p>`;
+}
+
+async function file(p) {
+  view.innerHTML = `<p class="muted">Loading ${esc(p)}…</p>`;
+  const crumbs = `<div class="crumbs"><span>${esc(p)}</span><a href="${REPO}/blob/main/${esc(p)}" target="_blank" rel="noopener">View on GitHub</a></div>`;
+  const src = await text(p);
+  if (p.endsWith(".md")) {
+    view.innerHTML = crumbs + `<div class="doc">${md(src)}</div>`;
+    fixLinks(view.querySelector(".doc"), p);
+  } else if (/\.(diff|patch)$/.test(p)) {
+    view.innerHTML = crumbs + `<pre class="diff"><code>${diffHtml(src)}</code></pre>`;
+  } else {
+    let body = src;
+    if (p.endsWith(".json")) { try { body = JSON.stringify(JSON.parse(src), null, 2); } catch (e) { /* show as is */ } }
+    view.innerHTML = crumbs + `<pre><code>${esc(body)}</code></pre>`;
+  }
+}
+
+function listing(dir) {
+  const d = dir.replace(/\/$/, ""), pre = d ? d + "/" : "", seen = new Map();
+  for (const f of FILES) if (f.startsWith(pre)) {
+    const rest = f.slice(pre.length), head = rest.split("/")[0];
+    if (!seen.has(head)) seen.set(head, rest.includes("/") ? `#/${pre}${head}/` : `#/${pre}${head}`);
+  }
+  const up = d.includes("/") ? `<a href="#/${d.split("/").slice(0, -1).join("/")}/">..</a>` : `<a href="#/">..</a>`;
+  view.innerHTML = `<div class="crumbs"><span>${esc(pre || "/")}</span><a href="${REPO}/tree/main/${esc(d)}" target="_blank" rel="noopener">View on GitHub</a></div>
+    <div class="list">${up}${[...seen].sort().map(([n, h]) => `<a href="${h}">${esc(n)}${h.endsWith("/") ? "/" : ""}</a>`).join("")}</div>`;
+}
+
+async function route() {
+  const p = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+  for (const a of document.querySelectorAll("nav a[data-nav]"))
+    a.classList.toggle("on", a.dataset.nav === (p || "home"));
+  window.scrollTo(0, 0);
+  try {
+    if (!p) await home();
+    else if (p === "run") await run();
+    else if (p === "try") tryIt();
+    else if (FILES.has(p)) await file(p);
+    else if (isDir(p)) listing(p);
+    else view.innerHTML = `<h1>Not found</h1><p>${esc(p)} is not published here. <a href="${REPO}/blob/main/${esc(p)}">Try GitHub</a>.</p>`;
+  } catch (e) {
+    view.innerHTML = `<p class="err">Could not load this page: ${esc(e.message)}</p>`;
+  }
+}
+
+(async () => {
+  try { FILES = new Set(JSON.parse(await text("files.json"))); }
+  catch (e) { view.innerHTML = `<p class="err">Could not load the file list: ${esc(e.message)}</p>`; return; }
+  addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
