@@ -103,20 +103,26 @@ h3 { font-size: 17px; margin: 24px 0 8px; }
 .split { display: grid; gap: 24px; grid-template-columns: 1.1fr 1fr; align-items: start; margin-top: 8px; }
 @media (max-width: 860px) { .split, .grid { grid-template-columns: 1fr; } h1 { font-size: 27px; } .lede { font-size: 16px; } }
 
-/* pipeline flow */
-.flow { display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); align-items: start; counter-reset: step; }
-.flow .step { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 14px 12px; }
-.flow .step b { display: block; font-size: 15px; }
-.flow .step span { color: var(--muted); font-size: 13px; }
-.flow .step.gate { border-color: var(--accent); }
-.flow .step.pair { display: grid; gap: 8px; padding: 8px; background: transparent; border-style: dashed; }
-.flow .step.pair > div { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
-.flow .step.pair span { display: block; }
-.flow .step::before { counter-increment: step; content: counter(step); position: absolute; top: -10px; left: -8px; width: 22px; height: 22px;
-  border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font: 600 12px/20px "JetBrains Mono", monospace; text-align: center; }
+/* pipeline: two phases, each a numbered timeline */
+.pipeline { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.phase { padding: 20px 22px 6px; }
+.phase .label { font: 600 12px/1 "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
+.tl { list-style: none; margin: 0; padding: 0; }
+.tl li { position: relative; padding: 0 0 20px 48px; min-height: 52px; }
+.tl li:not(:last-child)::before { content: ""; position: absolute; left: 15px; top: 34px; bottom: 2px; width: 2px; background: var(--border); }
+.tl .dot { position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface-2); border: 1px solid var(--border); font: 600 13px/1 "JetBrains Mono", monospace; color: var(--muted); }
+.tl li.gate .dot { background: var(--pass-bg); border-color: var(--accent); color: var(--pass); }
+.tl b { font-size: 16px; }
+.tl p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.gatepill { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 2px 8px; border-radius: 99px; vertical-align: 2px;
+  background: var(--pass-bg); color: var(--pass); font: 600 11px/1.5 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .04em; }
+.gatepill svg.i { width: 12px; height: 12px; }
+.pipe-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin: 40px 0 14px; }
+.pipe-head h2 { margin: 0; }
+.pipe-head p { margin: 0; color: var(--muted); font-size: 14px; }
 .flow-note { color: var(--muted); font-size: 14px; margin-top: 12px; }
-@media (max-width: 860px) { .flow { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 480px) { .flow { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .pipeline { grid-template-columns: 1fr; } }
 
 /* task cards */
 .tasks { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
@@ -461,20 +467,23 @@ async function home() {
       </ol>
     </div>
 
-    <h2>How a task is made</h2>
-    <div class="flow">
-      <div class="step reveal"><b>Recipe</b><span>click @ 8.5.1, one TOML file per repository</span></div>
-      <div class="step reveal"><b>Environment</b><span>Docker image and a baseline of the existing suite</span></div>
-      <div class="step reveal"><b>Proposer</b><span>reads the code, writes the ticket</span></div>
-      <div class="step pair reveal"><div><b>Implementer</b><span>reference solution, no test files</span></div>
-        <div><b>Test writer</b><span>tests from the ticket alone</span></div></div>
-      <div class="step gate reveal"><b>Three-state check</b><span>per test, network off, one repair round</span></div>
-      <div class="step gate reveal"><b>Wrong-version grid</b><span>catch at least 80%; one strengthening round</span></div>
-      <div class="step reveal"><b>Harbor package</b><span>nop 0.0 · oracle 1.0</span></div>
-      <div class="step reveal"><b>Review</b><span>reviewer panel on Gemini, then the authors: ship or drop</span></div>
+    <div class="pipe-head"><h2>How a task is made</h2>
+      <p><span class="gatepill">${icon("shield")}Gate</span> marks a step the candidate must pass; if it fails, it is rejected and kept with the reason. Nothing is fixed by hand.</p></div>
+    <div class="pipeline">
+      <div class="card phase reveal"><p class="label">Generate</p><ol class="tl">
+        <li><span class="dot">1</span><b>Recipe</b><p>One TOML file per repository: click at release 8.5.1</p></li>
+        <li><span class="dot">2</span><b>Environment</b><p>A Docker image, and a baseline run of click's existing tests</p></li>
+        <li><span class="dot">3</span><b>Proposer</b><p>Reads the code and writes the ticket</p></li>
+        <li><span class="dot">4</span><b>Implementer and test writer</b><p>Work apart: the reference solution, and tests written from the ticket alone</p></li>
+      </ol></div>
+      <div class="card phase reveal"><p class="label">Verify and ship</p><ol class="tl" start="5">
+        <li class="gate"><span class="dot">5</span><b>Three-state check</b><span class="gatepill">${icon("shield")}Gate</span><p>Per test, network off: fails without the feature, passes with it, nothing else breaks</p></li>
+        <li class="gate"><span class="dot">6</span><b>Wrong-version grid</b><span class="gatepill">${icon("shield")}Gate</span><p>The tests must catch at least 80% of deliberately wrong solutions</p></li>
+        <li><span class="dot">7</span><b>Harbor package</b><p>Exported and checked by Harbor: nop 0.0, oracle 1.0</p></li>
+        <li><span class="dot">8</span><b>Review</b><p>A reviewer panel on Gemini, then the authors decide: ship or drop</p></li>
+      </ol></div>
     </div>
-    <p class="flow-note">Outlined in green: the gates. A candidate that fails one is rejected and kept with the reason, never fixed by hand.
-      Every model call is priced before it is sent and refused if it could pass the spending cap.
+    <p class="flow-note">Every model call is priced before it is sent and refused if it could pass the spending cap.
       More: <a href="#/README.md">README</a> · <a href="#/docs/ARCHITECTURE.md">Architecture</a> · <a href="#/docs/DECISIONS.md">Decisions</a> ·
       <a href="#/DASHBOARD.md">Dashboard</a></p>`;
 }
