@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the static prototype site into _site/: the viewer page plus the tracked files it shows, and
-# files.json, the list of those files. Used by .github/workflows/pages.yml and for a local preview:
+# files.json, the list of those files. Deployed to https://nexkrit.shubhm.in (Vercel); local preview:
 #   site/build.sh && python3 -m http.server -d _site 8000
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
