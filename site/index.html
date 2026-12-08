@@ -679,7 +679,7 @@ function tryIt() {
     ${codebox("task-factory demo --replay")}
     <p>Generates and checks one candidate end to end, as in the <a href="#/run">recorded run</a>: the ticket, the reference, the tests,
       the states in containers, the wrong-version grid, and the evidence card. Only the model's replies come from the
-      recording, so it costs nothing. About 3 to 5 minutes; <a href="#/output">here is its output</a>.</p>
+      recording, so it costs nothing. About 5 minutes on Codespaces' smallest machine; <a href="#/output">here is its output</a>.</p>
     <h2>2. Check the shipped tasks with Harbor</h2>
     ${codebox("task-factory harbor-check output/tasks/click-*")}
     <p>Harbor's own checks on each task: nop (do nothing) must score 0.0, oracle (the reference) must score 1.0.</p>
