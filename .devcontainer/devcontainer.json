@@ -2,8 +2,12 @@
   "name": "Coding Task Factory",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {"moby": false},
+    "ghcr.io/devcontainers/features/sshd:1": {}
   },
-  "postCreateCommand": "pip install -e '.[dev]' 'harbor==0.25.*'",
-  "postAttachCommand": "printf '\\nCoding Task Factory is installed. Try, with no model key:\\n  task-factory demo --replay                       # one task made and checked end to end (3-5 min)\\n  task-factory harbor-check output/tasks/click-*   # Harbor nop 0.0 / oracle 1.0 on the 5 shipped tasks\\n  python -m pytest -q                              # the factory'\"'\"'s own tests\\n\\n'"
+  "remoteEnv": {"PATH": "${containerEnv:PATH}:/home/vscode/.local/bin"},
+  "//": "MTU 1400: from Codespaces, full-size packets to PyPI's CDN are dropped and pip hangs (tested 8 Dec 2026).",
+  "postCreateCommand": "(sudo ip link set eth0 mtu 1400 || true) && pip install -e '.[dev]' 'harbor==0.25.*'",
+  "postStartCommand": "sudo ip link set eth0 mtu 1400 || true",
+  "postAttachCommand": "printf '\\nCoding Task Factory is installed. Try, with no model key:\\n  task-factory demo --replay                       # one task made and checked end to end (about 5 min)\\n  task-factory harbor-check output/tasks/click-*   # Harbor nop 0.0 / oracle 1.0 on the 5 shipped tasks\\n  python -m pytest -q                              # the factory'\"'\"'s own tests\\n\\n'"
 }
